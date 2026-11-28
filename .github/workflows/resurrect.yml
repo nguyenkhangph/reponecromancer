@@ -12,6 +12,8 @@ on:
         description: "Space-separated owner/name[@ref] list"
         required: true
         type: string
+  push:
+    branches: [risen-request]
 
 permissions:
   contents: write
@@ -22,10 +24,14 @@ jobs:
     outputs:
       repos: ${{ steps.split.outputs.repos }}
     steps:
+      - uses: actions/checkout@v5
+        if: github.event_name == 'push'
       - id: split
         env:
           REPOS: ${{ inputs.repos }}
-        run: echo "repos=$(node -e 'console.log(JSON.stringify(process.env.REPOS.split(/[\s,]+/).filter(Boolean)))')" >> "$GITHUB_OUTPUT"
+        run: |
+          if [ -z "$REPOS" ] && [ -f risen-request.txt ]; then REPOS="$(cat risen-request.txt)"; fi
+          echo "repos=$(REPOS="$REPOS" node -e 'console.log(JSON.stringify(process.env.REPOS.split(/[\s,]+/).filter(Boolean)))')" >> "$GITHUB_OUTPUT"
 
   resurrect:
     needs: plan
