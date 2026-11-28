@@ -8,3 +8,4 @@ One dated line per Kiro session that changed files. Appended by the `Keep specs 
 - 2026-11-27 — test-generation task 8: golden-master HTTP snapshots — `bad1027` (bug found in review, fixed in `b1794bb`, see `.kiro/specs/golden-master-bugfix/`)
 - 2026-11-27 — migration-plan task 11: callback → async suggestions, flag-only — `d74afe1`
 - 2026-11-27 — resurrection-lab-ui task 9: shareable permalinks — `21400cb`
+- 2026-07-14 — no spec tasks: ran necro MCP tools (exhume_repo, plan_transplant, apply_suture_and_verify) against presets/crypt-keeper-cli; output written to out/crypt-keeper-cli; verify: before 0/10 → after 10/10, pulse 21% → 100%; no source files changed, no tasks ticked
