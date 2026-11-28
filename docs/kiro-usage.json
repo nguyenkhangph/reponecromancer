@@ -1,5 +1,1 @@
-{
-  "note": "Which Kiroween write-up surfaces this repo actually uses. npm run check:claims fails if a 'used' surface has no file behind it, or if property tests exist while 'pbt' is listed as notUsed.",
-  "used": ["specs", "steering", "hooks", "agents", "mcp", "pbt"],
-  "notUsed": ["powers"]
-}
+{"note": "Which Kiroween write-up surfaces this repo actually uses. npm run check:claims fails if a 'used' surface has no file behind it, or if property tests exist while 'pbt' is listed as notUsed.", "used": ["specs", "steering", "hooks", "agents", "mcp", "pbt", "powers"], "notUsed": []}

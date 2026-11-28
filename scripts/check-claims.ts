@@ -23,6 +23,17 @@ const exists = (p: string) => existsSync(join(root, p));
 for (const f of ["README.md", "DEVPOST.md", "EVIDENCE.md", "CLAIMS.md", "docs/KIRO.md", "docs/kiro-usage.json", "docs/kiro-log.md"]) {
   if (!exists(f)) fail(`missing file: ${f}`);
 }
+// Kiro Power: manifest fields, MCP server and skill must line up
+{
+  const root = "powers/reponecromancer";
+  const plugin = JSON.parse(read(`${root}/plugin.json`)) as Record<string, unknown>;
+  for (const k of ["name", "version", "description", "author", "keywords"]) if (!(k in plugin)) fail(`${root}/plugin.json: missing "${k}"`);
+  const pm = JSON.parse(read(`${root}/mcp.json`)) as { mcpServers: Record<string, { args?: string[] }> };
+  const km = JSON.parse(read(".kiro/settings/mcp.json")) as { mcpServers: Record<string, { args?: string[] }> };
+  if (JSON.stringify(pm.mcpServers.necro?.args) !== JSON.stringify(km.mcpServers.necro?.args)) fail(`${root}/mcp.json: necro server differs from .kiro/settings/mcp.json`);
+  if (!exists(`${root}/skills/resurrect-repo/SKILL.md`)) fail(`${root}: skills/resurrect-repo/SKILL.md missing`);
+}
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
@@ -102,7 +113,7 @@ const surfaces: Record<string, string> = {
   agents: ".kiro/agents/coroner.json",
   mcp: ".kiro/settings/mcp.json",
   pbt: "engine/codemods.property.test.ts",
-  powers: "power",
+  powers: "powers/reponecromancer/plugin.json",
 };
 for (const s of [...usage.used, ...usage.notUsed]) if (!(s in surfaces)) fail(`docs/kiro-usage.json: unknown surface "${s}"`);
 for (const s of usage.used) {

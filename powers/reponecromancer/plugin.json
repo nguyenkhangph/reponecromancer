@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "reponecromancer",
+  "version": "1.0.0",
+  "description": "Resurrect dead Node.js repos: exhume dead dependencies, plan the transplant, apply AST codemods and prove it with generated characterization tests.",
+  "author": { "name": "Pham Nguyen Khang & Bui Hoang Long", "url": "https://www.reponecromancer.fun" },
+  "keywords": ["resurrect", "legacy", "dead dependency", "deprecated", "migration", "codemod", "necropsy", "exhume", "node 0.10", "bower", "grunt", "request"],
+  "homepage": "https://www.reponecromancer.fun",
+  "repository": "https://github.com/nguyenkhangph/reponecromancer",
+  "license": "MIT"
+}

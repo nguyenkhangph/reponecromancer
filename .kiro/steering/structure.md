@@ -24,6 +24,7 @@ engine/
   codemods.property.test.ts  fast-check properties
 cli/necro.ts           `npm run necro -- <dir|owner/repo>`
 mcp/server.ts          necro MCP server (exhume_repo, plan_transplant, apply_suture_and_verify) + smoke test
+powers/reponecromancer/ Kiro Power (plugin.json, mcp.json, skills/resurrect-repo)
 scripts/               verify-presets.ts, resurrect-repo.ts (+ verify-lib, json reporter),
                        mutants.ts, check-claims.ts, stop-gate.mjs, pre-push-gate.mjs
 presets/<id>/          legacy specimens (data — not compiled, not linted)

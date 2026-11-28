@@ -136,6 +136,10 @@ actually seen fire — is in [`docs/KIRO.md`](docs/KIRO.md).
   `exhume_repo`, `plan_transplant` and `apply_suture_and_verify`. Set a read-only
   `GITHUB_PERSONAL_ACCESS_TOKEN` in your user environment; the server inherits
   it, so no token lives in the repo.
+- **Power** (`powers/reponecromancer/`): the same `necro` server plus a
+  `resurrect-repo` skill, packaged in Kiro's Agent Plugins format. In Kiro:
+  Powers → Add Custom Power → Import power from a folder → pick that folder
+  (with this repo open as the workspace).
 
 ## Design notes
 

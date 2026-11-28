@@ -94,7 +94,9 @@ wrote, what it did not, and which hooks we have actually seen fire.
   (`mcp/server.ts`) exposes the engine itself to Kiro: `exhume_repo`,
   `plan_transplant` (read-only, auto-approved, used by the coroner agent) and
   `apply_suture_and_verify` (writes a resurrected tree and can install + test
-  both trees).
+  both trees). The same server ships as a Kiro **Power**
+  (`powers/reponecromancer/`, Agent Plugins format) with a `resurrect-repo`
+  skill, so another Kiro workspace gets the whole workflow in one import.
 
 ## Challenges
 

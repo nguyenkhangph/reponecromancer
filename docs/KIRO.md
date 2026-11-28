@@ -18,6 +18,7 @@ If a fact below is not backed by a file, a commit or a screenshot, treat it as a
 | Hooks | `.kiro/hooks/` | PostFileSave: engine tests, new-codemod checklist, specimen re-verify. Stop: `Keep specs honest` (agent) and `stop-gate` (command). PreToolUse: `pre-push-gate` on `git push` / `gh pr create` |
 | Custom agents | `.kiro/agents/` | `coroner` (read-only), `surgeon` (writes only `engine/**`, never pushes), `verifier` (runs checks, never writes) |
 | MCP | `.kiro/settings/mcp.json`, `mcp/server.ts` | `fetch` (npm registry metadata), `github` (`get_file_contents` on real legacy repos), and our own `necro` server exposing the engine as `exhume_repo`, `plan_transplant`, `apply_suture_and_verify` (the coroner agent may call only the two read-only tools) |
+| Power | `powers/reponecromancer/` | Agent Plugins format: `plugin.json`, `mcp.json` (the `necro` server) and the `resurrect-repo` skill that drives exhume → plan → ask → suture + verify. Written with Claude on 2026-11-29; install in Kiro not yet observed |
 
 ### What Kiro wrote
 
@@ -39,7 +40,7 @@ commit log imply otherwise.
 - **Review fixes to Kiro's work** (`9a61cd0` request-promise semantics,
   `b1794bb` golden-master body-once, `cfd71e8` suggestions vs. pulse) were
   written with Claude while reviewing Kiro's output.
-- **The 2026-11-28 work** — custom agents, gate hooks and their scripts, the `necro` MCP server,
+- **The 2026-11-28 work** — custom agents, gate hooks and their scripts, the `necro` MCP server, the `reponecromancer` Power (2026-11-29),
   property tests and the mutation check, the Hall of the Risen pipeline,
   `/risen`, `/judge`, the OG certificates and these docs — was also written
   with Claude, then exercised in Kiro (see §4 for which hooks we have
@@ -98,4 +99,4 @@ non-2xx — which is why it now has its own shim and a live HTTP test.)_
 
 - Plan: Kiro Free (50 credits / month) — _confirm_.
 - Credits spent: unknown (the IDE showed the per-session estimate only).
-- Not used: Kiro Powers (`docs/kiro-usage.json`).
+- Kiro Power: packaged in `powers/reponecromancer/` (Agent Plugins format); importing it in Kiro's Powers panel is _not yet observed_ — update this line once it is.
