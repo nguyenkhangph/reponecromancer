@@ -18,7 +18,7 @@ If a fact below is not backed by a file, a commit or a screenshot, treat it as a
 | Hooks | `.kiro/hooks/` | PostFileSave: engine tests, new-codemod checklist, specimen re-verify. Stop: `Keep specs honest` (agent) and `stop-gate` (command). PreToolUse: `pre-push-gate` on `git push` / `gh pr create` |
 | Custom agents | `.kiro/agents/` | `coroner` (read-only), `surgeon` (writes only `engine/**`, never pushes), `verifier` (runs checks, never writes) |
 | MCP | `.kiro/settings/mcp.json`, `mcp/server.ts` | `fetch` (npm registry metadata), `github` (`get_file_contents` on real legacy repos), and our own `necro` server exposing the engine as `exhume_repo`, `plan_transplant`, `apply_suture_and_verify` (the coroner agent may call only the two read-only tools) |
-| Power | `powers/reponecromancer/` | Agent Plugins format: `plugin.json`, `mcp.json` (the `necro` server) and the `resurrect-repo` skill that drives exhume → plan → ask → suture + verify. Written with Claude on 2026-11-29; install in Kiro not yet observed |
+| Power | `powers/reponecromancer/` | Agent Plugins format: `plugin.json`, `mcp.json` (the `necro` server) and the `resurrect-repo` skill that drives exhume → plan → ask → suture + verify. Written with Claude on 2026-11-29; imported in Kiro the same day (`docs/kiro-sessions/2026-11-29-power-installed.png`); the Power's own copy of the server (`power-reponecromancer-necro`) failed to start on first import |
 
 ### What Kiro wrote
 
@@ -69,6 +69,7 @@ The Stop hook appends to `docs/kiro-log.md` from 2026-11-28.
 | 2026-11-27 | Kiro IDE | migration-plan task 11 | unknown | `d74afe1` |
 | 2026-11-27 | Kiro IDE | resurrection-lab-ui task 9 | unknown | `21400cb` |
 | 2026-11-28 | — | agents, gates, PBT, mutants, Hall of the Risen (written with Claude) | — | `6ec94b6` … |
+| 2026-11-29 | Kiro IDE | Chat calls our `necro` MCP: `exhume_repo` + `plan_transplant` on ghost-todo-api (read-only) | unknown | `docs/kiro-sessions/2026-11-29-necro-exhume-plan.md` |
 
 ## 4. Hooks and when they fired
 
@@ -80,7 +81,7 @@ a `docs/kiro-log.md` line or a screenshot in `docs/kiro-sessions/` shows it.
 | `engine-tests-on-save.json` | PostFileSave `engine/*.ts` (agent edits only) | Agent reruns `npm test` + `typecheck` | yes — golden-master session ("The hook fired on the intermediate save") |
 | `new-codemod-checklist.json` | PostFileSave `engine/knowledge.ts` | Keeps graveyard, tests and migration-plan in sync | yes — request-promise session ("Hook 2 summary — graveyard change coverage") |
 | `reverify-specimen.json` | PostFileSave presets / codemod files | `npm run necro:verify` | unclear — `necro:verify` ran in the golden-master session, but our prompt also asked for it |
-| `spec-sync.json` | Stop | Ticks tasks.md, appends `docs/kiro-log.md` | yes — every session above |
+| `spec-sync.json` | Stop | Ticks tasks.md, appends `docs/kiro-log.md` | yes — every session above, and the 2026-11-29 necro session (correctly a no-op) |
 | `stop-gate.json` | Stop | Command: blocks stopping on red tests | not yet observed in Kiro; script tested by hand (blocks on a red test, passes on green) |
 | `pre-push-gate.json` | PreToolUse / shell | Blocks `git push` unless checks pass | not yet observed in Kiro; script tested by hand (lets `echo` through, blocks `git push` on a red test) |
 
@@ -99,4 +100,4 @@ non-2xx — which is why it now has its own shim and a live HTTP test.)_
 
 - Plan: Kiro Free (50 credits / month) — _confirm_.
 - Credits spent: unknown (the IDE showed the per-session estimate only).
-- Kiro Power: packaged in `powers/reponecromancer/` (Agent Plugins format); importing it in Kiro's Powers panel is _not yet observed_ — update this line once it is.
+- Kiro Power: packaged in `powers/reponecromancer/` (Agent Plugins format) and imported in Kiro on 2026-11-29 (`docs/kiro-sessions/2026-11-29-power-installed.png`).
