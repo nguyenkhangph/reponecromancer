@@ -18,7 +18,7 @@ If a fact below is not backed by a file, a commit or a screenshot, treat it as a
 | Hooks | `.kiro/hooks/` | PostFileSave: engine tests, new-codemod checklist, specimen re-verify. Stop: `Keep specs honest` (agent) and `stop-gate` (command). PreToolUse: `pre-push-gate` on `git push` / `gh pr create` |
 | Custom agents | `.kiro/agents/` | `coroner` (read-only), `surgeon` (writes only `engine/**`, never pushes), `verifier` (runs checks, never writes) |
 | MCP | `.kiro/settings/mcp.json`, `mcp/server.ts` | `fetch` (npm registry metadata), `github` (`get_file_contents` on real legacy repos), and our own `necro` server exposing the engine as `exhume_repo`, `plan_transplant`, `apply_suture_and_verify` (the coroner agent may call only the two read-only tools) |
-| Power | `powers/reponecromancer/` | Agent Plugins format: `plugin.json`, `mcp.json` (the `necro` server) and the `resurrect-repo` skill that drives exhume → plan → ask → suture + verify. Written with Claude on 2026-11-29; imported in Kiro the same day (`docs/kiro-sessions/2026-11-29-power-installed.png`); the Power's own copy of the server (`power-reponecromancer-necro`) failed to start on first import ("Connection closed"): Kiro starts it inside the Power folder, where `mcp/server.ts` does not exist. Fixed by shipping a self-contained bundle (`server/necro.mjs`) and a CI test that launches it the same way |
+| Power | `powers/reponecromancer/` | Agent Plugins format: `plugin.json`, `mcp.json` (the `necro` server) and the `resurrect-repo` skill that drives exhume → plan → ask → suture + verify. Written with Claude on 2026-11-29; imported in Kiro the same day (`docs/kiro-sessions/2026-11-29-power-installed.png`); the Power's own copy of the server (`power-reponecromancer-necro`) failed to start on first import ("Connection closed"): Kiro starts it inside the Power folder, where `mcp/server.ts` does not exist. Fixed by shipping a self-contained bundle (`server/necro.mjs`) and a CI test that launches it the same way; after the fix it connected and resurrected crypt-keeper-cli in Kiro (`docs/kiro-sessions/2026-11-29-power-resurrect-crypt-keeper.md`) |
 
 ### What Kiro wrote
 
@@ -70,6 +70,7 @@ The Stop hook appends to `docs/kiro-log.md` from 2026-11-28.
 | 2026-11-27 | Kiro IDE | resurrection-lab-ui task 9 | unknown | `21400cb` |
 | 2026-11-28 | — | agents, gates, PBT, mutants, Hall of the Risen (written with Claude) | — | `6ec94b6` … |
 | 2026-11-29 | Kiro IDE | Chat calls our `necro` MCP: `exhume_repo` + `plan_transplant` on ghost-todo-api (read-only) | unknown | `docs/kiro-sessions/2026-11-29-necro-exhume-plan.md` |
+| 2026-11-29 | Kiro IDE | Power `reponecromancer`: `resurrect-repo` skill runs exhume → plan → apply + verify on crypt-keeper-cli, 0/10 → 10/10 on Windows / Node 24 | unknown | `docs/kiro-sessions/2026-11-29-power-resurrect-crypt-keeper.md` |
 
 ## 4. Hooks and when they fired
 
