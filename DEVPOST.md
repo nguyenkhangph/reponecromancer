@@ -82,7 +82,10 @@ wrote, what it did not, and which hooks we have actually seen fire.
   ticks tasks and logs to `docs/kiro-log.md`; `stop-gate` refuses to let the
   agent stop on red tests. PreToolUse: `pre-push-gate` blocks `git push` until
   tests, property tests, typecheck, claims and specimen verification pass.
-- **Custom agents.** `coroner` (read-only diagnosis with the fetch/github MCP),
+  Both gates log every run to `docs/gate-runs.log`, with the Kiro hook event
+  that triggered it: on 29/11 the stop-gate blocked a deliberately red test
+  and the pre-push-gate blocked `git push` until the agent removed it.
+- **Custom agents.** `coroner` (read-only diagnosis with the fetch/github/necro MCP),
   `surgeon` (may write only `engine/**`, never pushes), `verifier` (runs
   checks, never writes).
 - **MCP.** `fetch` read `registry.npmjs.org/left-pad/latest` (npm's own
@@ -142,7 +145,7 @@ fflate · node:test · Vercel
 | 0:15–0:35 | Click "CI run ↗" → the GitHub Actions run | "Not a heuristic. Clone, install and test, both trees, in CI." |
 | 0:35–1:00 | `crypt-keeper` → Diagnose → Resurrect ritual | "Same engine on a Node 0.6 CLI: exhume, transplant, suture, galvanize, verify." |
 | 1:00–1:25 | Before/After 0/10 → 10/10, diff of `GLOBAL` → `globalThis` | "Same generated suite on both trees." |
-| 1:25–1:55 | Kiro IDE: agent edits `engine/knowledge.ts`, hooks fire; `.kiro/agents`; stop-gate | "Kiro hooks are the guardrails: tests on every agent edit, no stopping on red." |
+| 1:25–1:55 | Kiro IDE: chat calls `necro/exhume_repo` via the Power (0/10 → 10/10); then a red test → stop-gate BLOCK; `docs/gate-runs.log` | "Kiro drives the same engine through our own MCP Power — and the hooks won't let it stop, or push, on red." |
 | 1:55–2:25 | `/judge`: press Run idempotency ×1,000 → 1,000/1,000 | "And you can run the engine yourself, in the browser." |
 | 2:25–2:50 | Lab share → the certificate card; `/risen` "attempts that did not rise" | "Death to rebirth, with a receipt — and the failures, too." |
 | 2:50–3:00 | Logo + URL | "Raise dead repos. Prove they live." |

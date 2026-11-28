@@ -38,7 +38,7 @@ for (const script of checks) {
   const r = npmRun(script, 10 * 60 * 1000);
   if (r.status !== 0) {
     const tail = ((r.stdout ?? "") + (r.stderr ?? "")).slice(-3000);
-    logGate("pre-push-gate", source, "BLOCK", `${first} — npm run ${script} exit ${r.status}`);
+    logGate("pre-push-gate", source, "BLOCK", `${first} -- npm run ${script} exit ${r.status}`);
     process.stderr.write(`pre-push-gate: \`npm run ${script}\` failed (exit ${r.status}); blocking \`${first}\`.\n${tail}`);
     process.exit(2);
   }

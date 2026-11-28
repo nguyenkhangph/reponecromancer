@@ -72,6 +72,7 @@ The Stop hook appends to `docs/kiro-log.md` from 2026-11-28.
 | 2026-11-29 | Kiro IDE | Chat calls our `necro` MCP: `exhume_repo` + `plan_transplant` on ghost-todo-api (read-only) | unknown | `docs/kiro-sessions/2026-11-29-necro-exhume-plan.md` |
 | 2026-11-29 | Kiro IDE | Power `reponecromancer`: `resurrect-repo` skill runs exhume → plan → apply + verify on crypt-keeper-cli, 0/10 → 10/10 on Windows / Node 24 | unknown | `docs/kiro-sessions/2026-11-29-power-resurrect-crypt-keeper.md` |
 | 2026-11-29 | Kiro IDE | Gate probe: failing test added and removed; engine-tests-on-save fired, stop-gate likely run by the agent itself, pre-push-gate not seen | unknown | `docs/kiro-sessions/2026-11-29-gate-probe.md` |
+| 2026-11-29 | Kiro IDE | Gates re-run with logging: stop-gate BLOCK then pass, pre-push-gate blocks `git push --dry-run`, agent removes the probe | unknown | `docs/kiro-sessions/2026-11-29-gates-observed.md` |
 
 ## 4. Hooks and when they fired
 
@@ -84,8 +85,8 @@ a `docs/kiro-log.md` line or a screenshot in `docs/kiro-sessions/` shows it.
 | `new-codemod-checklist.json` | PostFileSave `engine/knowledge.ts` | Keeps graveyard, tests and migration-plan in sync | yes — request-promise session ("Hook 2 summary — graveyard change coverage") |
 | `reverify-specimen.json` | PostFileSave presets / codemod files | `npm run necro:verify` | unclear — `necro:verify` ran in the golden-master session, but our prompt also asked for it |
 | `spec-sync.json` | Stop | Ticks tasks.md, appends `docs/kiro-log.md` | yes — every session above, and the 2026-11-29 necro session (correctly a no-op) |
-| `stop-gate.json` | Stop | Command: blocks stopping on red tests | not proven — in the 2026-11-29 gate-probe session the agent says it "simulated" the gate mid-turn, i.e. likely ran the script itself. Runs are now logged to `docs/gate-runs.log` with whether a Kiro hook event arrived |
-| `pre-push-gate.json` | PreToolUse / shell | Blocks `git push` unless checks pass | not yet observed in Kiro — no gate output before `git push --dry-run` on 2026-11-29; script tested by hand (lets `echo` through, blocks `git push` on a red test). Runs are now logged to `docs/gate-runs.log` |
+| `stop-gate.json` | Stop | Command: blocks stopping on red tests | **yes** — 2026-11-29 18:11Z BLOCK and 18:14Z pass, both with a Kiro `Stop` event on stdin (`docs/kiro-sessions/2026-11-29-gates-observed.md`). An earlier run the same night was the agent "simulating" it, which is why runs are now logged |
+| `pre-push-gate.json` | PreToolUse / shell | Blocks `git push` unless checks pass | **yes** — 2026-11-29 18:14Z blocked `git push --dry-run` on a red test (Kiro `PreToolUse` event on stdin); it also runs, and skips, before every other shell command (`docs/kiro-sessions/2026-11-29-gates-observed.md`) |
 
 Note: in Kiro 1.0, PostFileSave fires on **agent** edits only — saving a file
 by hand in the editor does not trigger it. We learned that by trying.

@@ -126,7 +126,7 @@ actually seen fire — is in [`docs/KIRO.md`](docs/KIRO.md).
   new-codemod checklist, specimen re-verify; Stop — `Keep specs honest`
   (agent, logs to `docs/kiro-log.md`) and `stop-gate` (command: no stopping on
   red tests); PreToolUse — `pre-push-gate` (no `git push` unless the checks
-  pass).
+  pass). Gate runs are logged to `docs/gate-runs.log`.
 - **Custom agents** (`.kiro/agents/`): `coroner` (read-only diagnosis),
   `surgeon` (may write only `engine/**`, never pushes), `verifier` (runs
   checks, never writes).
