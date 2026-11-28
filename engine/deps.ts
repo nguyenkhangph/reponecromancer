@@ -9,6 +9,8 @@ export interface DepOutcome {
   introducedDev: Set<string>;
   bowerDeps: Record<string, string>;
   keepTestRunner: boolean;
+  /** packages still require()d by the resurrected sources (base names) */
+  stillRequired?: Set<string>;
 }
 
 export interface DepAuditResult {
@@ -89,8 +91,15 @@ export async function auditDependencies(pkg: any, registry: RegistryLookup, o: D
     let action: DepFinding["action"];
     const isRunner = ["mocha", "should", "chai"].includes(e.name);
     if (grave && !(isRunner && o.keepTestRunner)) {
-      if (o.stuck.has(e.name)) {
-        action = { type: "keep", range: e.declared, reason: "Some call sites need a human — kept until migrated." };
+      if (o.stuck.has(e.name) || (grave.action !== "upgrade" && o.stillRequired?.has(e.name))) {
+        // removing or swapping a package the code still require()s breaks the build
+        action = {
+          type: "keep",
+          range: e.declared,
+          reason: o.stuck.has(e.name)
+            ? "Some call sites need a human — kept until migrated."
+            : `Still require()d by the code and no codemod migrates it — kept${grave.to ? ` (migrate to ${grave.to} by hand)` : ""}.`,
+        };
         (target === "dependencies" ? dependencies : devDependencies)[e.name] = e.declared;
       } else if (grave.action === "remove") {
         const why = grave.codemods?.length ? `Call sites migrated by ${grave.codemods.join(", ")}.` : isRunner ? "Replaced by the generated node:test suite." : "No longer needed.";

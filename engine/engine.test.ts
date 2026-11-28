@@ -213,3 +213,17 @@ test("outdated packages without codemods are kept; known majors (express) are up
   assert.equal(pkg.dependencies.chalk, "^1.0.0", "an ESM-only major must not be forced on CJS code");
   assert.equal(r.deps.find((d) => d.name === "chalk")!.status, "outdated");
 });
+
+test("a dead package that the code still require()s is kept, not swapped (jasmine-tool regression)", async () => {
+  const registry = snapshotRegistry({ "coffee-script": { latest: "1.12.7" }, coffeescript: { latest: "2.7.0" }, "body-parser": { latest: "2.2.0" } });
+  const files = {
+    "package.json": JSON.stringify({ name: "x", dependencies: { "coffee-script": "1.0.1", "body-parser": "1.0.0" } }),
+    "lib/a.js": "var coffee = require('coffee-script');\nvar bp = require('body-parser/lib/json');\nmodule.exports = [coffee, bp];\n",
+  };
+  const r = await resurrect(files, { registry });
+  const pkg = JSON.parse(r.patches.find((p) => p.path === "package.json")!.after!);
+  assert.equal(pkg.dependencies["coffee-script"], "1.0.1");
+  assert.equal(pkg.dependencies["body-parser"], "1.0.0");
+  assert.equal(pkg.dependencies.coffeescript, undefined);
+  assert.equal(r.deps.find((d) => d.name === "coffee-script")!.action.type, "keep");
+});

@@ -23,6 +23,19 @@ export function isScannable(path: string): boolean {
   return /\.(c?js|mjs)$/.test(path) && !/(^|\/)(node_modules|bower_components|dist|vendor|coverage)\//.test(path) && !/\.min\.js$/.test(path);
 }
 
+/** Base package names require()d anywhere in the scannable sources. */
+function requiredPackages(files: FileMap): Set<string> {
+  const out = new Set<string>();
+  for (const [p, code] of Object.entries(files)) {
+    if (!isScannable(p)) continue;
+    for (const m of code.matchAll(/require\(\s*['"]([^'"./][^'"]*)['"]\s*\)/g)) {
+      const spec = m[1];
+      out.add(spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]);
+    }
+  }
+  return out;
+}
+
 export interface ResurrectOptions {
   registry: RegistryLookup;
   now?: Date;
@@ -79,6 +92,7 @@ export async function resurrect(files: FileMap, opts: ResurrectOptions): Promise
     introducedDev: new Set(configs.introducedDev),
     bowerDeps: configs.bowerDeps,
     keepTestRunner: hasLegacySuite,
+    stillRequired: requiredPackages(after),
   });
 
   // 4. Galvanize: regression tests generated from the resurrected tree
