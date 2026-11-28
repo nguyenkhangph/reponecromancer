@@ -1,0 +1,37 @@
+RepoNecromancer mutation check — 2026-11-28T16:11:56.026Z — node v22.23.5
+31 rules in engine/codemods.ts RULES
+
+KILLED    buffer-constructor           code check: output does not match /Buffer\.from\('boo', 'utf8'\)[\s\S]*Buffer\.alloc\(16\)/
+KILLED    util-print                   code check: output does not match /console\.log\('risen'\)[\s\S]*process\.stdout\.write/
+KILLED    sys-module                   code check: output does not match /require\('util'\)/
+KILLED    os-tmpdir                    code check: output does not match /os\.tmpdir\(\)/
+KILLED    global-alias                 code check: output does not match /globalThis\.VERSION/
+KILLED    process-eventemitter         code check: output does not match /require\('events'\)\.EventEmitter/
+KILLED    express-create-server        code check: output does not match /var app = express\(\);/
+KILLED    express-configure            code check: output does not match /^app\.set\('title', 'ghost'\);$/m
+KILLED    express-bundled-middleware   code check: output does not match /express\.json\(\)[\s\S]*require\('morgan'\)\('dev'\)/
+KILLED    express-app-router           code check: output still matches /app\.router/
+KILLED    express-status-args          code check: output does not match /res\.status\(404\)\.send\('no'\)[\s\S]*res\.sendStatus\(204\)/
+KILLED    express-app-del              code check: output does not match /app\.delete\('\/x'/
+KILLED    express-req-param            code check: output does not match /req\.params\.name \?\? req\.body\?\.name \?\? req\.query\.name/
+KILLED    express-sendfile             code check: output does not match /res\.sendFile\(/
+KILLED    express-path-syntax          code check: output does not match /'\/users\{\/:id\}'[\s\S]*'\/\{\*splat\}'/
+KILLED    request-to-fetch-shim        code check: output does not match /require\('\.\.\/necro-compat\/request\.js'\)/
+KILLED    node-uuid-to-crypto          code check: output does not match /require\('node:crypto'\)[\s\S]*uuid\.randomUUID\(\)/
+KILLED    moment-to-dayjs              code check: output does not match /require\('dayjs'\);\nmoment\.extend\(require\('dayjs\/plugin\/relativeTime'\)\)/
+KILLED    left-pad-to-padstart         code check: output does not match /String\(n\)\.padStart\(4, String\(0 \?\? ' '\)\)/
+KILLED    mkdirp-to-fs                 code check: output does not match /require\('node:fs'\)\.mkdirSync\(d, \{ recursive: true \}\)/
+KILLED    rimraf-to-fs                 code check: output does not match /require\('node:fs'\)\.rmSync\(d, \{ recursive: true, force: true \}\)/
+KILLED    optimist-to-yargs-parser     code check: output does not match /require\('yargs-parser'\)\(process\.argv\.slice\(2\)\)/
+KILLED    jquery-bind-to-on            code check: output does not match /\$\(el\)\.on\('click', go\)[\s\S]*\$\(el\)\.off\('click'\)[\s\S]*go\.bind\(this\)/
+KILLED    jquery-delegate-to-on        code check: output does not match /\$\(list\)\.on\('click', 'a', go\)[\s\S]*\$\(document\)\.on\('mouseenter', '\.item', hover\)/
+KILLED    jquery-size-to-length        code check: output does not match /\$\('\.x'\)\.length === 0/
+KILLED    jquery-browser               code check: output does not match /var old = false[\s\S]*window\.slow = undefined/
+KILLED    jquery-static-utils          code check: output does not match /String\(name \?\? ''\)\.trim\(\)[\s\S]*Array\.isArray\(xs\)[\s\S]*Date\.now\(\)/
+KILLED    fs-exists                    finding disappeared (flag-only rule)
+KILLED    url-parse                    finding disappeared (flag-only rule)
+KILLED    domain-module                finding disappeared (flag-only rule)
+KILLED    callback-to-promise          finding disappeared (flag-only rule)
+
+mutants killed: 31/31
+code-editing rules caught by output assertions alone: 27/27

@@ -52,13 +52,14 @@ export interface Bindings {
   /** identifiers holding an express() application */
   expressApps: Set<string>;
   /** declarator nodes for require bindings, by local name */
-  declarators: Map<string, { declaration: AnyNode; declarator: AnyNode }>;
+  /** every `var x = require(...)` declarator for a local (var may be redeclared) */
+  declarators: Map<string, Array<{ declaration: AnyNode; declarator: AnyNode }>>;
 }
 
 export function collectBindings(ast: AnyNode): Bindings {
   const modules = new Map<string, string>();
   const expressApps = new Set<string>();
-  const declarators = new Map<string, { declaration: AnyNode; declarator: AnyNode }>();
+  const declarators = new Map<string, Array<{ declaration: AnyNode; declarator: AnyNode }>>();
   const pendingApps: Array<{ name: string; callee: string }> = [];
 
   walk(ast, (node, parent) => {
@@ -67,7 +68,9 @@ export function collectBindings(ast: AnyNode): Bindings {
       if (mod) {
         modules.set(node.id.name, mod);
         if (parent && parent.type === "VariableDeclaration") {
-          declarators.set(node.id.name, { declaration: parent, declarator: node });
+          const list = declarators.get(node.id.name) ?? [];
+          list.push({ declaration: parent, declarator: node });
+          declarators.set(node.id.name, list);
         }
       } else if (node.init.type === "CallExpression" && node.init.callee.type === "Identifier") {
         pendingApps.push({ name: node.id.name, callee: node.init.callee.name });

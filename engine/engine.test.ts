@@ -195,3 +195,10 @@ test("generated route tests read the body exactly once (golden-master-bugfix R1)
   assert.doesNotMatch(t.content, /res\.clone\(/);
   assert.match(t.content, /goldenMaster\(snapshot, "GET \/health", res, text\)/);
 });
+
+test("a binding required twice with var is fully removed (idempotency counterexample from fast-check)", () => {
+  const src = "var leftPad = require('left-pad');\nvar a = leftPad(1, 3);\nvar leftPad = require('left-pad');\nvar b = leftPad(2, 3);\n";
+  const once = applyCodemods("lib/a.js", src, {}).code;
+  assert.doesNotMatch(once, /left-pad/);
+  assert.equal(applyCodemods("lib/a.js", once, {}).code, once);
+});

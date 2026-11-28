@@ -101,7 +101,15 @@ function statementLineRange(code: string, node: AnyNode): [number, number] {
   return [node.start, node.end];
 }
 
-export function applyCodemods(path: string, input: string, allFiles: FileMap): CodemodResult {
+export interface CodemodOptions {
+  /**
+   * Mutation testing only (scripts/mutants.ts): disable one rule id so the
+   * suite can prove it notices. Never set by the CLI, the API or the web lab.
+   */
+  sabotage?: string;
+}
+
+export function applyCodemods(path: string, input: string, allFiles: FileMap, opts: CodemodOptions = {}): CodemodResult {
   const findings: CodeFinding[] = [];
   const introduced = new Set<string>();
   const migrated = new Set<string>();
@@ -110,6 +118,7 @@ export function applyCodemods(path: string, input: string, allFiles: FileMap): C
   const original = input;
 
   const record = (rule: string, code: string, index: number, fixed: boolean, message?: string) => {
+    if (rule === opts.sabotage) return;
     const r = RULES[rule];
     findings.push({
       rule,
@@ -135,6 +144,7 @@ export function applyCodemods(path: string, input: string, allFiles: FileMap): C
     const isApp = (n: AnyNode) => n && n.type === "Identifier" && b.expressApps.has(n.name);
     const looksJquery = /\bjQuery\b|\$\(|\$\.fn\b/.test(code);
     const safe = (fn: () => void, rule: string, at: number, mod?: string) => {
+      if (rule === opts.sabotage) return;
       try {
         fn();
         record(rule, code, at, true);
@@ -423,7 +433,7 @@ export function applyCodemods(path: string, input: string, allFiles: FileMap): C
           if (c.type === "MemberExpression" && c.object.type === "Identifier" && b.expressApps.has(c.object.name) && propName(c) === "configure") {
             const fn = call.arguments[call.arguments.length - 1];
             const env = call.arguments.length > 1 && call.arguments[0].type === "StringLiteral" ? call.arguments[0].value : null;
-            if (fn && (fn.type === "FunctionExpression" || fn.type === "ArrowFunctionExpression") && fn.body.type === "BlockStatement") {
+            if (opts.sabotage !== "express-configure" && fn && (fn.type === "FunctionExpression" || fn.type === "ArrowFunctionExpression") && fn.body.type === "BlockStatement") {
               const inner = code.slice(fn.body.start + 1, fn.body.end - 1).replace(/^\n/, "").replace(/\n\s*$/, "");
               const baseIndent = indentAt(code, node.start);
               const lines = inner.split("\n");
@@ -447,7 +457,7 @@ export function applyCodemods(path: string, input: string, allFiles: FileMap): C
       if (introduced.has("dayjs")) {
         for (const [local, mod] of b.modules) {
           if (mod !== "dayjs") continue;
-          const decl = b.declarators.get(local);
+          const decl = b.declarators.get(local)?.[0];
           const plugins = DAYJS_PLUGINS.filter(([re]) => re(local).test(code)).map(([, p]) => p);
           if (decl && plugins.length) {
             const ind = indentAt(code, decl.declaration.start);
@@ -483,18 +493,19 @@ export function applyCodemods(path: string, input: string, allFiles: FileMap): C
           if (parent?.type === "ObjectProperty" && parent.key === n && !parent.computed && !parent.shorthand) return;
           refs++;
         });
-        const decl = b.declarators.get(local);
-        if (refs === 0 && decl) {
-          const { declaration, declarator } = decl;
-          const idx = declaration.declarations.indexOf(declarator);
+        const decls = b.declarators.get(local) ?? [];
+        if (refs === 0 && decls.length) {
           try {
-            if (declaration.declarations.length === 1) {
-              const [s, e] = statementLineRange(code, declaration);
-              ms.remove(s, e);
-            } else if (idx < declaration.declarations.length - 1) {
-              ms.remove(declarator.start, declaration.declarations[idx + 1].start);
-            } else {
-              ms.remove(declaration.declarations[idx - 1].end, declarator.end);
+            for (const { declaration, declarator } of decls) {
+              const idx = declaration.declarations.indexOf(declarator);
+              if (declaration.declarations.length === 1) {
+                const [s, e] = statementLineRange(code, declaration);
+                ms.remove(s, e);
+              } else if (idx < declaration.declarations.length - 1) {
+                ms.remove(declarator.start, declaration.declarations[idx + 1].start);
+              } else {
+                ms.remove(declaration.declarations[idx - 1].end, declarator.end);
+              }
             }
             if (mod !== "util" && mod !== "sys") migrated.add(mod);
           } catch {

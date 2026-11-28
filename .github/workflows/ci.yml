@@ -16,6 +16,10 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:property
+        env:
+          NECRO_PBT_RUNS: "1000"
+      - run: npm run check:mutants
       - run: npm run build
 
   specimens:
