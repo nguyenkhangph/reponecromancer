@@ -12,7 +12,7 @@ checkout with `npm install` done.
 ## Workflow
 
 1. **Exhume** — call `exhume_repo` with `target` = a local directory
-   (e.g. `specimens/ghost-todo-api`) or a GitHub repo (`owner/name`).
+   (e.g. `presets/ghost-todo-api`) or a GitHub repo (`owner/name`).
    Report the pulse, every dead dependency with its verdict, config fossils
    and the breaking call sites. Do not invent findings the tool did not return.
 2. **Plan** — call `plan_transplant` with the same `target`. Present the five
