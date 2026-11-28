@@ -1,0 +1,10 @@
+# Kiro log
+
+One dated line per Kiro session that changed files. Appended by the `Keep specs honest` Stop hook (`.kiro/hooks/spec-sync.json`) from 2026-11-28; earlier lines were reconstructed from the git history and the session screenshots.
+
+- 2026-11-27 — hooks: migrated 5 legacy `.kiro.hook` files to the v1 JSON format in the Agent Hooks panel; the manual Devpost hook became `.kiro/steering/devpost-writeup.md` — `2bfcb82`
+- 2026-11-27 — MCP: `fetch` read `registry.npmjs.org/left-pad/latest`; `github` (`get_file_contents`) read `bower/bower` package.json; Stop hook ran, no spec edits — no commit
+- 2026-11-27 — migration-plan: added `request-promise` to the graveyard + unit test; PostFileSave hooks (engine tests, new-codemod checklist) and the Stop hook updated migration-plan req 4.1 and two tasks.md files — `3a87a40` (reviewed and corrected in `9a61cd0`)
+- 2026-11-27 — test-generation task 8: golden-master HTTP snapshots — `bad1027` (bug found in review, fixed in `b1794bb`, see `.kiro/specs/golden-master-bugfix/`)
+- 2026-11-27 — migration-plan task 11: callback → async suggestions, flag-only — `d74afe1`
+- 2026-11-27 — resurrection-lab-ui task 9: shareable permalinks — `21400cb`

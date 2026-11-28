@@ -13,7 +13,7 @@ resurrected tree on Node 22.
 Built for **Kiroween 2026, Resurrection track**, using Kiro specs, steering,
 hooks and MCP (see [`/.kiro`](.kiro) and the "Built with Kiro" section below).
 
-> Live lab: https://www.reponecromancer.fun · Demo video: _(YouTube link, under 3 min)_
+> Live lab: https://www.reponecromancer.fun · For judges: [/judge](https://www.reponecromancer.fun/judge) · Real repos: [/risen](https://www.reponecromancer.fun/risen) · Demo video: _(YouTube link, under 3 min)_
 
 ---
 
@@ -35,7 +35,40 @@ hooks and MCP (see [`/.kiro`](.kiro) and the "Built with Kiro" section below).
 | `crypt-keeper-cli` — Node 0.6 CLI, optimist, left-pad, mkdirp, rimraf | install ✅ · tests **0/10** (`GLOBAL is not defined`) | install ✅ · **10/10** |
 | `jquery-zombie-countdown` — jQuery 1.11, Bower, Grunt, PhantomJS | **install fails** (bower) | install ✅ · **7/7** · lint ✅ · build ✅ |
 
-Re-run them yourself: `npm run necro:verify`.
+Re-run them yourself: `npm run necro:verify`. These three are synthetic
+specimens built for the lab; their runs are real, but they are not
+abandoned public repos — that is what the Hall of the Risen is for.
+
+### Hall of the Risen (real public repos, verified in GitHub Actions)
+
+2 real public repos risen so far: the legacy tree fails, the resurrected tree
+is fully green, both on Node 22 in CI — not a heuristic pulse.
+
+| Repo (pinned) | Legacy tree | Resurrected tree | What killed it |
+|---|---|---|---|
+| [`LearnBoost/websocket.io`](https://github.com/LearnBoost/websocket.io/tree/4c1c25b) | 2/8 modules load | **8/8** | `process.EventEmitter` (removed from Node) in 3 modules, plus `new Buffer()` |
+| [`DanielBaulig/chat.io`](https://github.com/DanielBaulig/chat.io/tree/cd99c6c) | 0/1 | **1/1** | `process.EventEmitter`; Express 3 `app.configure` in the example |
+
+We tried 13 repos; the 11 that did not rise are listed on
+[/risen](https://www.reponecromancer.fun/risen) with the reason (native
+modules that no longer build, `process.binding('net')`, browser-only code,
+repos that were never dead). One attempt exposed a real engine bug — it
+swapped `coffee-script` for `coffeescript` while the code still required the
+old name — which is fixed and covered by a test. Re-run: Actions →
+*Resurrect real repos*.
+
+### Quality gates
+
+- `npm test` — engine unit tests.
+- `npm run test:property` — fast-check: codemods are idempotent, output always
+  parses, inert code is never touched, every rule fires on its fixture inside
+  random noise (1,000 runs per property in CI). The first run found a real
+  idempotency bug (a `var` required twice), now fixed.
+- `npm run check:mutants` — each of the 31 rules is disabled in turn and the
+  fixture checks must go red: **31/31 mutants killed** (27/27 code-editing
+  rules caught by output assertions alone). Log: `docs/mutation-runs/`.
+- `npm run check:claims` — README, EVIDENCE and CLAIMS numbers must match the
+  code and the receipts, or CI fails.
 
 ---
 
@@ -68,8 +101,10 @@ every patched call site and the generated tests.
 - **02 Resurrect**: the ritual — the pipeline replayed phase by phase.
 - **03 Before / After**: verification side by side, per-test board, split diffs, and a `.zip` of the resurrected repo.
 
-GitHub mode runs the full engine server-side (`/api/resurrect`); verification
-then happens on your machine with the downloaded tree. Set `GITHUB_TOKEN` on
+GitHub mode runs the full engine server-side (`/api/resurrect`) and shows the
+diagnosis and patches; it does not install or test the repo on Vercel — that
+happens on your machine with the downloaded tree, or in CI for the Hall of
+the Risen. Set `GITHUB_TOKEN` on
 the deployment for higher GitHub rate limits (the engine falls back to a
 codeload zip when the API is rate-limited).
 
@@ -77,27 +112,28 @@ codeload zip when the API is rate-limited).
 
 ## Built with Kiro
 
-Everything Kiro used lives in [`/.kiro`](.kiro) and is committed on purpose.
+Everything Kiro uses lives in [`/.kiro`](.kiro) and is committed on purpose.
+The full ledger — what Kiro wrote, what it did not, and which hooks we have
+actually seen fire — is in [`docs/KIRO.md`](docs/KIRO.md).
 
 - **Specs** (`.kiro/specs/`): `audit-engine`, `migration-plan`,
-  `test-generation`, `resurrection-lab-ui` — each with EARS-style
-  `requirements.md`, `design.md` and `tasks.md`. The engine was built task by
-  task from these.
-- **Steering** (`.kiro/steering/`): `product.md` (principles + vocabulary),
-  `tech.md` (stack rules), `structure.md` (map of the repo), `codemods.md`
-  (how to write a safe rule — auto-included when editing the engine) and
-  `lab-ui.md` (the visual language — auto-included for UI files).
-- **Hooks** (`.kiro/hooks/*.json`, Kiro v1 format): run engine tests on save;
-  re-verify specimens when a codemod or preset changes; enforce the
-  new-codemod checklist; keep spec checkboxes honest when the agent stops.
-  The on-demand Devpost write-up lives as a manual steering file
-  (`#devpost-writeup` in chat).
-- **MCP** (`.kiro/settings/mcp.json`): `fetch` for npm registry and changelog
-  lookups while curating the graveyard, `github` for pulling real legacy repos
-  to test against. Set a read-only `GITHUB_PERSONAL_ACCESS_TOKEN` in your
-  user environment; the server inherits it, so no token lives in the repo.
-
----
+  `test-generation`, `resurrection-lab-ui` — EARS `requirements.md`,
+  `design.md`, `tasks.md` — plus the bugfix spec `golden-master-bugfix`.
+- **Steering** (`.kiro/steering/`): always-on `product.md`, `tech.md`,
+  `structure.md`; `fileMatch` `codemods.md` (engine) and `lab-ui.md` (UI);
+  manual `#devpost-writeup`.
+- **Hooks** (`.kiro/hooks/*.json`, v1): PostFileSave — engine tests, the
+  new-codemod checklist, specimen re-verify; Stop — `Keep specs honest`
+  (agent, logs to `docs/kiro-log.md`) and `stop-gate` (command: no stopping on
+  red tests); PreToolUse — `pre-push-gate` (no `git push` unless the checks
+  pass).
+- **Custom agents** (`.kiro/agents/`): `coroner` (read-only diagnosis),
+  `surgeon` (may write only `engine/**`, never pushes), `verifier` (runs
+  checks, never writes).
+- **MCP** (`.kiro/settings/mcp.json`): `fetch` for npm registry lookups,
+  `github` for reading real legacy repos. Set a read-only
+  `GITHUB_PERSONAL_ACCESS_TOKEN` in your user environment; the server inherits
+  it, so no token lives in the repo.
 
 ## Design notes
 
@@ -115,14 +151,18 @@ Everything Kiro used lives in [`/.kiro`](.kiro) and is committed on purpose.
 ## Project layout
 
 ```
-app/          Next.js routes (morgue, /lab/[id], /exhume, /api/resurrect)
-components/   Lab, DiffView, ExhumeForm
-engine/       the resurrection engine (pure TS, used by web, API and CLI)
-cli/          necro CLI
-scripts/      verify-presets.ts
-presets/      legacy specimens (data)
-data/presets/ verification evidence consumed by the lab
-.kiro/        specs, steering, hooks, MCP
+app/           Next.js routes: / , /lab/[id], /risen, /risen/[id], /judge, /exhume, /api/resurrect
+components/    Lab, DiffView, JudgeClient, certificate (OG image)
+engine/        the resurrection engine (pure TS: web, API, CLI), fixtures, property tests
+cli/           necro CLI
+scripts/       verify-presets, resurrect-repo, mutants, check-claims, Kiro gate hooks
+presets/       synthetic legacy specimens (data)
+data/presets/  specimen verification evidence
+data/risen/    Hall of the Risen receipts (real repos, CI-verified)
+docs/          KIRO.md ledger, kiro-log, mutation runs
+.kiro/         specs, steering, hooks, agents, MCP
+EVIDENCE.md    every headline number and how to reproduce it
+CLAIMS.md      every claim in README/DEVPOST with its status
 ```
 
 ## Team

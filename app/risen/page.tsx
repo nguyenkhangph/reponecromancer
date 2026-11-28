@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Ecg, Footer, REPO_URL, TopBar } from "@/components/bits";
-import { listRisen, risenSummary } from "@/lib/risen";
+import { attemptVerdict, isRisen, listAttempts, listRisen, risenSummary } from "@/lib/risen";
 
 export const metadata = {
   title: "Hall of the Risen — RepoNecromancer",
@@ -9,6 +9,7 @@ export const metadata = {
 
 export default function RisenPage() {
   const risen = listRisen();
+  const others = listAttempts().filter((r) => !isRisen(r));
   return (
     <>
       <TopBar />
@@ -85,6 +86,46 @@ export default function RisenPage() {
             })}
           </div>
         )}
+
+        {others.length ? (
+          <div className="panel" style={{ marginTop: 28 }}>
+            <header>
+              <h3>Attempts that did not rise</h3>
+              <span className="meta">kept here on purpose — same pipeline, same CI</span>
+            </header>
+            <div className="scroll-x">
+              <table className="grave">
+                <thead>
+                  <tr>
+                    <th>repo</th>
+                    <th>legacy</th>
+                    <th>resurrected</th>
+                    <th>verdict</th>
+                    <th>receipt</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {others.map((r) => {
+                    const s = risenSummary(r);
+                    return (
+                      <tr key={r.id}>
+                        <td className="pkg">
+                          <a href={r.htmlUrl} target="_blank" rel="noreferrer">
+                            {r.owner}/{r.repo}
+                          </a>
+                        </td>
+                        <td className="ver">{s.before.install ? `${s.before.pass}/${s.before.total}` : "install ✗"}</td>
+                        <td className="ver">{s.after.install ? `${s.after.pass}/${s.after.total}` : "install ✗"}</td>
+                        <td className="cause">{attemptVerdict(r)}</td>
+                        <td className="cause">{r.ciRunUrl ? <a href={r.ciRunUrl} target="_blank" rel="noreferrer">CI run ↗</a> : "local"}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : null}
 
         <section className="block">
           <div className="section-head">

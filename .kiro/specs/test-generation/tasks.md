@@ -8,3 +8,4 @@
 - [x] 6. package.json `scripts.test` wiring — _Req 5.1_
 - [x] 7. JSON reporter + verification script recording both trees — _Req 5.2_
 - [x] 8. Golden-master HTTP snapshots recorded from the legacy tree (stretch)
+- [x] 9. Real-repo verification (`scripts/resurrect-repo.ts`, `.github/workflows/resurrect.yml`): clone at a pinned commit, same suite on both trees, receipt with CI run URL
