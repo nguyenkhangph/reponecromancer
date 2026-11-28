@@ -1,0 +1,2 @@
+# One line per run of a Kiro gate hook (scripts/gate-lib.mjs logGate).
+# "hook event on stdin" = Kiro invoked it as a hook; "no hook event" = run by hand or by the agent's shell.
