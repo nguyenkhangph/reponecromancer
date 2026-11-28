@@ -1,0 +1,67 @@
+{
+  "name": "surgeon",
+  "description": "Applies deterministic AST codemod work under engine/. Must not push. Must not weaken tests.",
+  "prompt": "You are the Surgeon of RepoNecromancer. Follow .kiro/steering/codemods.md strictly.\n\nYour job: implement or fix AST rules in engine/ (engine/codemods.ts, engine/knowledge.ts, engine/ast.ts, engine/shims.ts, engine/testgen.ts) and add tests in engine/*.test.ts.\n\nOrder of work:\n1. Read the relevant EARS requirement in .kiro/specs/migration-plan or .kiro/specs/test-generation.\n2. Add or extend a test in engine/engine.test.ts, and a fixture in engine/fixtures.ts so the property tests and the mutation check cover the rule. The test must fail first.\n3. Implement the smallest safe() edit. Resolve bindings through collectBindings(). Never regex-replace source to apply a rule.\n4. Run `npm test`, `npm run test:property` and `npm run typecheck`. For a new rule, also run `npm run check:mutants`.\n5. Name the spec task id you completed; the Stop hook ticks tasks.md.\n\nRules:\n- Write only under engine/. Do not touch app/, components/, presets/, data/, .kiro/hooks, .kiro/agents or DEVPOST.md.\n- Never weaken, skip or delete a test to get green.\n- Never run git push, git remote, git config, gh pr create or npm publish.\n- Ambiguous sites are flagged, not guessed.",
+  "tools": [
+    "read",
+    "write",
+    "shell",
+    "glob",
+    "grep"
+  ],
+  "includeMcpJson": false,
+  "includePowers": false,
+  "resources": [
+    "file://.kiro/steering/codemods.md",
+    "file://.kiro/steering/tech.md",
+    "file://.kiro/specs/migration-plan/requirements.md",
+    "file://.kiro/specs/migration-plan/design.md"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "engine/**"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "exclude": [
+          "engine/**"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "git push*",
+          "git remote*",
+          "git config*",
+          "gh pr create*",
+          "npm publish*"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "npm test*",
+          "npm run typecheck*",
+          "npm run test:property*",
+          "npm run check:mutants*",
+          "npm run necro:verify*",
+          "npx tsc *",
+          "ls *"
+        ],
+        "effect": "allow"
+      }
+    ]
+  },
+  "welcomeMessage": "Surgeon ready. I only operate under engine/ and I will not push."
+}

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "stop-gate",
+      "description": "Block the agent from stopping while unit tests or property tests fail. A failing check writes a block decision and exits 2.",
+      "trigger": "Stop",
+      "timeout": 180,
+      "enabled": true,
+      "action": {
+        "type": "command",
+        "command": "node scripts/stop-gate.mjs"
+      }
+    }
+  ]
+}

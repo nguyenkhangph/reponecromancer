@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "pre-push-gate",
+      "description": "Before the agent runs a shell command, block `git push` and `gh pr create` unless tests, property tests, typecheck, check:claims and necro:verify pass. Other shell commands pass straight through.",
+      "trigger": "PreToolUse",
+      "matcher": "shell",
+      "timeout": 600,
+      "enabled": true,
+      "action": {
+        "type": "command",
+        "command": "node scripts/pre-push-gate.mjs"
+      }
+    }
+  ]
+}

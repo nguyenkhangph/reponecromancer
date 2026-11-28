@@ -182,3 +182,16 @@ test("npm: aliases are looked up by their target package", async () => {
   const pkg = JSON.parse(r.patches.find((p) => p.path === "package.json")!.after!);
   assert.equal(pkg.devDependencies.ts2, "npm:typescript@^5.6.0");
 });
+
+test("generated route tests read the body exactly once (golden-master-bugfix R1)", () => {
+  const files = {
+    "app.js": "var express = require('express');\nvar app = express();\napp.get('/health', function (req, res) { res.json({ ok: true }); });\napp.get('/todos/:id', function (req, res) { res.json({}); });\nmodule.exports = app;\n",
+  };
+  const t = generateTests(files, { name: "x" }).find((g) => g.strategy === "route-smoke");
+  assert.ok(t, "route suite generated");
+  const tests = t.content.split(/\n  test\(/).slice(1);
+  assert.equal(tests.length, 2);
+  for (const body of tests) assert.equal((body.match(/await res\.text\(\)/g) ?? []).length, 1, "one body read per test");
+  assert.doesNotMatch(t.content, /res\.clone\(/);
+  assert.match(t.content, /goldenMaster\(snapshot, "GET \/health", res, text\)/);
+});
