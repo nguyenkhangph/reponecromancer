@@ -24,6 +24,12 @@ import { fetchRepo, parseRepoInput } from "../engine/github";
 import { renderNecropsy } from "../engine/report";
 import type { FileMap, NecropsyReport } from "../engine/types";
 
+// Relative paths resolve against NECRO_WORKSPACE when set, otherwise the
+// server's working directory. Kiro starts a Power's server inside the Power
+// folder, so callers of the Power should pass absolute paths.
+const BASE = process.env.NECRO_WORKSPACE ? resolve(process.env.NECRO_WORKSPACE) : process.cwd();
+const PATH_HINT = `Relative paths resolve against ${BASE}; prefer absolute paths.`;
+
 const cache = new Map<string, { name: string; files: FileMap; report: NecropsyReport }>();
 
 function loadDir(dir: string): FileMap {
@@ -47,13 +53,19 @@ async function exhume(target: string) {
   if (hit) return hit;
   let files: FileMap;
   let name: string;
-  if (existsSync(key) && statSync(key).isDirectory()) {
-    files = loadDir(resolve(key));
-    name = basename(resolve(key));
+  const local = resolve(BASE, key);
+  if (existsSync(local) && statSync(local).isDirectory()) {
+    files = loadDir(local);
+    name = basename(local);
   } else {
     const ref = parseRepoInput(key);
-    if (!ref) throw new Error(`"${target}" is neither a directory nor a GitHub repo (owner/name or URL).`);
-    const fetched = await fetchRepo(ref, { token: process.env.GITHUB_TOKEN ?? process.env.GITHUB_PERSONAL_ACCESS_TOKEN });
+    if (!ref) throw new Error(`"${target}" is neither a directory nor a GitHub repo (owner/name or URL). ${PATH_HINT}`);
+    let fetched;
+    try {
+      fetched = await fetchRepo(ref, { token: process.env.GITHUB_TOKEN ?? process.env.GITHUB_PERSONAL_ACCESS_TOKEN });
+    } catch (e) {
+      throw new Error(`"${target}" is not a directory at ${local}, and fetching it from GitHub failed (${(e as Error).message}). ${PATH_HINT}`);
+    }
     files = fetched.files;
     name = ref.repo;
   }
@@ -72,7 +84,7 @@ server.registerTool(
   {
     title: "Exhume a repo",
     description: "Diagnose a dead JS/Node repo: pulse, cause of death, dead/deprecated dependencies, config fossils and breaking call sites (file:line, RULES id). Read-only.",
-    inputSchema: { target: z.string().describe("Local directory, or GitHub owner/name or URL") },
+    inputSchema: { target: z.string().describe("Local directory (absolute path preferred), or GitHub owner/name or URL") },
   },
   async ({ target }) => {
     const { report: r } = await exhume(target);
@@ -100,7 +112,7 @@ server.registerTool(
   {
     title: "Plan the transplant",
     description: "The five-phase migration plan (exhume, transplant, suture, galvanize, verify) for a repo, with the codemod rules that will fire and the regression tests that will be generated. Read-only.",
-    inputSchema: { target: z.string().describe("Local directory, or GitHub owner/name or URL") },
+    inputSchema: { target: z.string().describe("Local directory (absolute path preferred), or GitHub owner/name or URL") },
   },
   async ({ target }) => {
     const { report: r } = await exhume(target);
@@ -122,14 +134,14 @@ server.registerTool(
     title: "Resurrect (and optionally verify)",
     description: "Write the resurrected tree and NECROPSY.md to `out`. With verify=true, also npm install both trees and run the generated suite on each (slow; needs network). Never pushes, never touches the source.",
     inputSchema: {
-      target: z.string().describe("Local directory, or GitHub owner/name or URL"),
-      out: z.string().optional().describe("Output directory (default: ./<name>-resurrected)"),
+      target: z.string().describe("Local directory (absolute path preferred), or GitHub owner/name or URL"),
+      out: z.string().optional().describe("Output directory, absolute path preferred (default: <name>-resurrected next to the working directory)"),
       verify: z.boolean().optional().describe("Install and test both trees (default false)"),
     },
   },
   async ({ target, out, verify }) => {
     const { name, files, report } = await exhume(target);
-    const dest = resolve(out ?? `${name}-resurrected`);
+    const dest = resolve(BASE, out ?? `${name}-resurrected`);
     if (existsSync(dest) && readdirSync(dest).length) throw new Error(`${dest} exists and is not empty — choose another "out".`);
     const tree = applyPatches(files, report);
     for (const [p, c] of Object.entries(tree)) {

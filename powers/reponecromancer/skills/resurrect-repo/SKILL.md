@@ -5,21 +5,23 @@ description: Use when the user wants to revive, modernise or audit an abandoned 
 
 # Resurrect a dead repo with the necro MCP
 
-The `necro` server runs the RepoNecromancer engine. It is started with
-`npx tsx mcp/server.ts`, so the open workspace must be a RepoNecromancer
-checkout with `npm install` done.
+The `necro` server runs the RepoNecromancer engine from a self-contained
+bundle inside this Power (`server/necro.mjs`, Node 20+). Kiro starts it in
+the Power's own folder, so **always pass absolute paths** for local targets
+and for `out` (e.g. the workspace path + `/presets/ghost-todo-api`).
+GitHub targets (`owner/name`) work from anywhere.
 
 ## Workflow
 
 1. **Exhume** — call `exhume_repo` with `target` = a local directory
-   (e.g. `presets/ghost-todo-api`) or a GitHub repo (`owner/name`).
+   given as an absolute path, or a GitHub repo (`owner/name`).
    Report the pulse, every dead dependency with its verdict, config fossils
    and the breaking call sites. Do not invent findings the tool did not return.
 2. **Plan** — call `plan_transplant` with the same `target`. Present the five
    phases and each dependency decision (remove / replace / upgrade / keep) with
    the engine's reason. "Outdated, not dead" packages are kept on purpose.
 3. **Ask before writing.** `apply_suture_and_verify` writes files. Confirm
-   the output directory with the user first (default: `out/<name>`).
+   the output directory with the user first, and pass it as an absolute path.
 4. **Suture and verify** — call `apply_suture_and_verify` with `verify: true`
    when the user wants proof. It runs `npm install` and the generated
    characterization suite on both trees. Report the result as

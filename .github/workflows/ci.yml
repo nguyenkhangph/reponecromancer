@@ -20,6 +20,7 @@ jobs:
         env:
           NECRO_PBT_RUNS: "1000"
       - run: npm run check:mutants
+      - run: npm run build:power && git diff --exit-code -- powers/
       - run: npm run test:mcp
       - run: npm run check:claims
       - run: npm run build

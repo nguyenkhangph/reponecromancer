@@ -3,8 +3,10 @@
   "mcpServers": {
     "necro": {
       "type": "stdio",
-      "command": "npx",
-      "args": ["tsx", "mcp/server.ts"]
+      "command": "node",
+      "args": [
+        "./server/necro.mjs"
+      ]
     }
   }
 }

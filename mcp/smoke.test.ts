@@ -38,3 +38,20 @@ test("necro-mcp exposes three tools and resurrects a specimen", async () => {
     await client.close();
   }
 });
+
+test("the Power's bundled server starts from the Power folder (as Kiro launches it)", async () => {
+  const powerRoot = join(ROOT, "powers", "reponecromancer");
+  const cfg = JSON.parse(readFileSync(join(powerRoot, "mcp.json"), "utf8")).mcpServers.necro;
+  const transport = new StdioClientTransport({ command: process.execPath, args: cfg.args, cwd: powerRoot });
+  const client = new Client({ name: "power-smoke", version: "0.0.0" });
+  await client.connect(transport);
+  try {
+    const { tools } = await client.listTools();
+    assert.deepEqual(tools.map((t) => t.name).sort(), ["apply_suture_and_verify", "exhume_repo", "plan_transplant"]);
+    const ex = await client.callTool({ name: "exhume_repo", arguments: { target: SPECIMEN } });
+    assert.ok(!ex.isError, JSON.stringify(ex.content));
+    assert.match((ex.content as Array<{ text: string }>)[0].text, /global-alias/);
+  } finally {
+    await client.close();
+  }
+});
