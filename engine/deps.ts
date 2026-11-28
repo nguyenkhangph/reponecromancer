@@ -106,11 +106,17 @@ export async function auditDependencies(pkg: any, registry: RegistryLookup, o: D
         action = { type: "upgrade", range, reason: grave.cause };
         (target === "dependencies" ? dependencies : devDependencies)[e.name] = range;
       }
-    } else if (status === "outdated" || status === "deprecated" || (isRunner && o.keepTestRunner && behind)) {
+    } else if ((status === "outdated" || status === "deprecated") && MAJOR_MIGRATIONS[e.name]) {
+      // a major we know how to migrate: upgrade, the codemods patch the call sites
       const range = caret(info.latest, e.declared);
-      const mig = MAJOR_MIGRATIONS[e.name];
-      action = { type: "upgrade", range, reason: mig ? `Breaking changes patched by ${mig.codemods.length} codemods.` : "Major upgrade — guarded by the regression suite." };
+      action = { type: "upgrade", range, reason: `Breaking changes patched by ${MAJOR_MIGRATIONS[e.name].codemods.length} codemods.` };
       (target === "dependencies" ? dependencies : devDependencies)[e.name] = range;
+    } else if (status === "outdated" || status === "deprecated") {
+      // Old but not dead, and no codemods for its API: a blind major bump would
+      // break call sites we cannot see (ESM-only majors, renamed APIs). Keep the
+      // declared range — it still installs — and flag it for a deliberate upgrade.
+      action = { type: "keep", range: e.declared, reason: `Outdated, not dead: kept at ${e.declared} (no codemods for its API). Upgrade deliberately.` };
+      (target === "dependencies" ? dependencies : devDependencies)[e.name] = e.declared;
     } else {
       action = { type: "keep", range: e.declared, reason: status === "healthy" ? "Already healthy." : "Left as declared." };
       (target === "dependencies" ? dependencies : devDependencies)[e.name] = e.declared;

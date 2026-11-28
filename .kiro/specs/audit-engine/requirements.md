@@ -33,7 +33,7 @@ reason and a treatment so that I trust the upgrade.
 1. WHEN auditing THE SYSTEM SHALL look up every `dependencies`/`devDependencies` entry (and `bower.json` dependencies) in the live npm registry using abbreviated metadata.
 2. WHEN a package is in the curated graveyard THE SYSTEM SHALL use the graveyard status (`dead`, `deprecated`, `fossil`) and cause.
 3. WHEN the registry marks the latest version deprecated THE SYSTEM SHALL classify the package as `deprecated` and show the npm notice.
-4. WHEN a package is one or more majors behind (0.x minors count as majors) THE SYSTEM SHALL classify it `outdated` and propose `^latest`.
+4. WHEN a package is one or more majors behind (0.x minors count as majors) THE SYSTEM SHALL classify it `outdated`. IF the package has a known major migration (codemods in `MAJOR_MIGRATIONS`, e.g. express, jquery) THEN THE SYSTEM SHALL upgrade it to `^latest`; OTHERWISE THE SYSTEM SHALL keep the declared range and flag it, because a blind major bump breaks call sites the engine cannot see (ESM-only majors, renamed APIs). _Changed 2026-11-28: real repos in the Hall of the Risen exposed this; the original wording upgraded everything._
 5. WHEN a graveyard package's call sites were all migrated by codemods THE SYSTEM SHALL remove it; IF any call site is stuck THEN THE SYSTEM SHALL keep it and say why.
 6. WHEN codemods or config migrations introduce a package THE SYSTEM SHALL add it at `^latest` with a recorded reason.
 7. WHEN the registry is unreachable THE SYSTEM SHALL classify the package `unknown` and keep the declared range.

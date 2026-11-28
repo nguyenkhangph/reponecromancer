@@ -1,0 +1,50 @@
+name: Resurrect real repos
+
+# Manual: Actions → "Resurrect real repos" → Run workflow.
+# Clones each repo, runs the engine, installs + tests the legacy and the
+# resurrected tree on Node 22, and pushes the receipts (data/risen/*.json)
+# to a review branch `risen/<run id>`. Nothing is ever pushed upstream.
+on:
+  workflow_dispatch:
+    inputs:
+      repos:
+        description: "Space-separated owner/name[@ref] list"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  resurrect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Exhume, suture, install and test both trees
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NECRO_INSTALL_TIMEOUT_MS: "360000"
+        run: npx tsx scripts/resurrect-repo.ts ${{ inputs.repos }}
+      - name: Upload receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: risen-${{ github.run_id }}
+          path: data/risen/*.json
+          if-no-files-found: ignore
+      - name: Push receipts to a review branch
+        if: always()
+        run: |
+          if [ -z "$(ls data/risen/*.json 2>/dev/null)" ]; then echo "no receipts"; exit 0; fi
+          git config user.name "necro-ci"
+          git config user.email "necro-ci@users.noreply.github.com"
+          git checkout -b "risen/${{ github.run_id }}"
+          git add data/risen/*.json
+          git commit -m "risen: receipts from run ${{ github.run_id }}"
+          git push origin "risen/${{ github.run_id }}"

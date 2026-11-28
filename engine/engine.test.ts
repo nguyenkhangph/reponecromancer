@@ -180,7 +180,9 @@ test("npm: aliases are looked up by their target package", async () => {
   assert.equal(ts2.status, "outdated");
   assert.equal(r.deps.find((d) => d.name === "local")!.status, "unknown");
   const pkg = JSON.parse(r.patches.find((p) => p.path === "package.json")!.after!);
-  assert.equal(pkg.devDependencies.ts2, "npm:typescript@^5.6.0");
+  // outdated but not dead: kept (no codemods for TypeScript's API), alias form preserved
+  assert.equal(ts2.action.type, "keep");
+  assert.equal(pkg.devDependencies.ts2, "npm:typescript@^2.9.2");
 });
 
 test("generated route tests read the body exactly once (golden-master-bugfix R1)", () => {
@@ -201,4 +203,13 @@ test("a binding required twice with var is fully removed (idempotency counterexa
   const once = applyCodemods("lib/a.js", src, {}).code;
   assert.doesNotMatch(once, /left-pad/);
   assert.equal(applyCodemods("lib/a.js", once, {}).code, once);
+});
+
+test("outdated packages without codemods are kept; known majors (express) are upgraded", async () => {
+  const registry = snapshotRegistry({ express: { latest: "5.1.0" }, chalk: { latest: "5.3.0" } });
+  const r = await resurrect({ "package.json": JSON.stringify({ name: "x", dependencies: { express: "3.4.8", chalk: "^1.0.0" } }) }, { registry });
+  const pkg = JSON.parse(r.patches.find((p) => p.path === "package.json")!.after!);
+  assert.equal(pkg.dependencies.express, "^5.1.0");
+  assert.equal(pkg.dependencies.chalk, "^1.0.0", "an ESM-only major must not be forced on CJS code");
+  assert.equal(r.deps.find((d) => d.name === "chalk")!.status, "outdated");
 });
