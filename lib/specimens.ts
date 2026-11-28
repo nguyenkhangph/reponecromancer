@@ -8,8 +8,10 @@ export interface LabBundle {
   files: FileMap;
   report: NecropsyReport;
   verify: VerifyRecord | null;
-  source: "specimen" | "github";
+  source: "specimen" | "github" | "risen";
   repoUrl?: string;
+  /** GitHub Actions run that produced the verification (Hall of the Risen) */
+  ciRunUrl?: string | null;
   notes?: string[];
 }
 

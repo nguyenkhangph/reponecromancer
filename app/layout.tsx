@@ -9,7 +9,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: "RepoNecromancer — raise dead repos",
     description: "Dead dependencies in, green tests out. Built with Kiro for Kiroween 2026.",
-    url: "https://www.reponecromancer.fun",
     siteName: "RepoNecromancer",
     type: "website",
   },

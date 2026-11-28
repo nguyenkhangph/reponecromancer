@@ -21,6 +21,8 @@ export function TopBar() {
         </Link>
         <nav>
           <Link href="/#specimens">Specimens</Link>
+          <Link href="/risen">Risen</Link>
+          <Link href="/judge">Judges</Link>
           <Link href="/#ritual">How it works</Link>
           <Link href="/#kiro">Kiro</Link>
           <a href={REPO_URL} target="_blank" rel="noreferrer">

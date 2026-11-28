@@ -1,0 +1,106 @@
+import Link from "next/link";
+import { Ecg, Footer, REPO_URL, TopBar } from "@/components/bits";
+import { listRisen, risenSummary } from "@/lib/risen";
+
+export const metadata = {
+  title: "Hall of the Risen — RepoNecromancer",
+  description: "Real public GitHub repos resurrected and verified with npm install + tests on Node 22 in GitHub Actions.",
+};
+
+export default function RisenPage() {
+  const risen = listRisen();
+  return (
+    <>
+      <TopBar />
+      <main className="wrap">
+        <section className="hero" style={{ paddingBottom: 12 }}>
+          <span className="eyebrow">Hall of the Risen</span>
+          <h1 style={{ fontSize: "clamp(36px, 6vw, 64px)" }}>
+            Real repos. <em>Real receipts.</em>
+          </h1>
+          <p className="lede">
+            Abandoned public repositories, pinned to a commit, resurrected by the engine and then <b>installed and tested on Node 22 in GitHub Actions</b> —
+            the legacy tree and the resurrected tree, with the same generated suite. Not a heuristic pulse: every card links to the CI run that produced it.
+          </p>
+        </section>
+        <div style={{ margin: "8px 0 28px" }}>
+          <Ecg alive />
+        </div>
+
+        {risen.length === 0 ? (
+          <div className="callout kiro">
+            <div className="skull">⚗</div>
+            <div>
+              <div className="k">no receipts yet</div>
+              <div className="v" style={{ fontSize: 13 }}>Run the “Resurrect real repos” workflow to add one.</div>
+            </div>
+          </div>
+        ) : (
+          <div className="specimens">
+            {risen.map((r, i) => {
+              const s = risenSummary(r);
+              return (
+                <div key={r.id} className="tag-card" style={{ display: "flex", flexDirection: "column" }}>
+                  <div className="no">Risen #{String(i + 1).padStart(3, "0")} · @{r.sha.slice(0, 7)}</div>
+                  <h3>
+                    {r.owner}/{r.repo}
+                  </h3>
+                  <div className="era">{r.license ?? "license: see repo"}</div>
+                  <p className="epitaph" style={{ minHeight: 0 }}>
+                    <span style={{ color: "var(--blood)" }}>☠ </span>
+                    {s.cause}
+                  </p>
+                  <div className="stats">
+                    <div className="before">
+                      <b>{s.before.install ? `${s.before.pass}/${s.before.total}` : "✗"}</b>
+                      {s.before.install ? "tests before" : "install fails"}
+                    </div>
+                    <div className="arrow">→</div>
+                    <div className="after">
+                      <b>
+                        {s.after.pass}/{s.after.total}
+                      </b>
+                      tests after
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
+                    <Link className="btn btn-ecto btn-sm" href={`/risen/${r.id}`}>
+                      Open the lab
+                    </Link>
+                    {r.ciRunUrl ? (
+                      <a className="btn btn-ghost btn-sm" href={r.ciRunUrl} target="_blank" rel="noreferrer">
+                        CI run ↗
+                      </a>
+                    ) : null}
+                    <a className="btn btn-ghost btn-sm" href={r.htmlUrl} target="_blank" rel="noreferrer">
+                      Source ↗
+                    </a>
+                  </div>
+                  <div className="dod">
+                    verified {r.verifiedAt.slice(0, 10)} on {r.node} · pulse {s.pulseBefore}% → {s.pulseAfter}%
+                    {r.ownTest ? ` · own npm test ${r.ownTest.ok ? "✓" : "✗"}` : ""}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <section className="block">
+          <div className="section-head">
+            <h2>How to re-run</h2>
+          </div>
+          <p style={{ color: "var(--muted)", maxWidth: 760 }}>
+            Actions → <b>Resurrect real repos</b> → Run workflow, with a list of <code>owner/name[@ref]</code>. The workflow clones each repo, runs{" "}
+            <code>scripts/resurrect-repo.ts</code>, and pushes the receipts to a review branch. Nothing is ever pushed to the original repositories. Source:{" "}
+            <a href={`${REPO_URL}/blob/main/.github/workflows/resurrect.yml`} target="_blank" rel="noreferrer">
+              resurrect.yml
+            </a>
+            .
+          </p>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}

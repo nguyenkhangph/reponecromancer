@@ -85,7 +85,7 @@ function buildScript(b: LabBundle): Line[][] {
   return s;
 }
 
-function CopyLink() {
+function CopyLink({ label = "Copy link" }: { label?: string }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | null>(null);
 
@@ -105,7 +105,7 @@ function CopyLink() {
 
   return (
     <button className="btn btn-ghost btn-sm" onClick={copy} style={{ fontFamily: "var(--mono)" }}>
-      {copied ? "Copied ✓" : "Copy link"}
+      {copied ? "Copied ✓" : label}
     </button>
   );
 }
@@ -124,7 +124,7 @@ export function Lab({ bundle }: { bundle: LabBundle }) {
       <div className="lab-head">
         <div>
           <div className="crumbs">
-            <Link href="/">morgue</Link> / {bundle.source === "github" ? "exhumed from GitHub" : "specimen"} / {meta.id}
+            <Link href="/">morgue</Link> / {bundle.source === "github" ? "exhumed from GitHub" : bundle.source === "risen" ? <Link href="/risen">hall of the risen</Link> : "specimen"} / {meta.id}
           </div>
           <h1>{meta.title}</h1>
           {meta.epitaph ? <div className="sub">{meta.epitaph}</div> : null}
@@ -143,7 +143,12 @@ export function Lab({ bundle }: { bundle: LabBundle }) {
                 view on GitHub ↗
               </a>
             ) : null}
-            {bundle.source === "github" ? <CopyLink /> : null}
+            {bundle.ciRunUrl ? (
+              <a href={bundle.ciRunUrl} target="_blank" rel="noreferrer">
+                CI run ↗
+              </a>
+            ) : null}
+            {bundle.source !== "specimen" ? <CopyLink /> : <CopyLink label="Share certificate" />}
           </div>
         </div>
         <div className="pulse-pair">
@@ -543,6 +548,15 @@ function Compare({ bundle }: { bundle: LabBundle }) {
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
 
+  const downloadNecropsy = () => {
+    const url = URL.createObjectURL(new Blob([renderNecropsy(report, verify)], { type: "text/markdown" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `NECROPSY-${bundle.report.vitals.name}.md`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+
   return (
     <div>
       {verify ? (
@@ -569,9 +583,22 @@ function Compare({ bundle }: { bundle: LabBundle }) {
           {patches.filter((p) => p.kind === "deleted").length} deleted
         </span>
         <span className="grow" />
-        <button className="btn btn-ecto btn-sm" onClick={download}>
-          ⬇ Download resurrected repo (.zip)
-        </button>
+        {bundle.source === "risen" ? (
+          <>
+            <button className="btn btn-ghost btn-sm" onClick={downloadNecropsy}>
+              ⬇ NECROPSY.md
+            </button>
+            {bundle.ciRunUrl ? (
+              <a className="btn btn-ecto btn-sm" href={bundle.ciRunUrl} target="_blank" rel="noreferrer">
+                Open the CI run ↗
+              </a>
+            ) : null}
+          </>
+        ) : (
+          <button className="btn btn-ecto btn-sm" onClick={download}>
+            ⬇ Download resurrected repo (.zip)
+          </button>
+        )}
       </div>
 
       <div className="panel">
