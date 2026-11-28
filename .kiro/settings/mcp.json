@@ -22,6 +22,19 @@
         "get_file_contents",
         "search_repositories"
       ]
+    },
+    "necro": {
+      "command": "npx",
+      "args": [
+        "tsx",
+        "mcp/server.ts"
+      ],
+      "env": {},
+      "disabled": false,
+      "autoApprove": [
+        "exhume_repo",
+        "plan_transplant"
+      ]
     }
   }
 }

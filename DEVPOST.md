@@ -90,7 +90,11 @@ wrote, what it did not, and which hooks we have actually seen fire.
   `github` (`get_file_contents` on bower/bower v1.8.14) listed its 56
   dependencies, flagged the 7 graveyard ones and surfaced
   `"nock-legacy": "npm:nock@9.2.3"` — the npm-alias form our audit had misread
-  as a dead package (now handled and unit-tested).
+  as a dead package (now handled and unit-tested). Our own `necro` MCP server
+  (`mcp/server.ts`) exposes the engine itself to Kiro: `exhume_repo`,
+  `plan_transplant` (read-only, auto-approved, used by the coroner agent) and
+  `apply_suture_and_verify` (writes a resurrected tree and can install + test
+  both trees).
 
 ## Challenges
 

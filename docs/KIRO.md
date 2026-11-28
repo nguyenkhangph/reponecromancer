@@ -17,7 +17,7 @@ If a fact below is not backed by a file, a commit or a screenshot, treat it as a
 | Steering | `.kiro/steering/` | Always-on `product`, `tech`, `structure`; `fileMatch` `codemods.md` (engine) and `lab-ui.md` (UI); manual `#devpost-writeup` |
 | Hooks | `.kiro/hooks/` | PostFileSave: engine tests, new-codemod checklist, specimen re-verify. Stop: `Keep specs honest` (agent) and `stop-gate` (command). PreToolUse: `pre-push-gate` on `git push` / `gh pr create` |
 | Custom agents | `.kiro/agents/` | `coroner` (read-only), `surgeon` (writes only `engine/**`, never pushes), `verifier` (runs checks, never writes) |
-| MCP | `.kiro/settings/mcp.json` | `fetch` (npm registry metadata) and `github` (`get_file_contents` on real legacy repos) |
+| MCP | `.kiro/settings/mcp.json`, `mcp/server.ts` | `fetch` (npm registry metadata), `github` (`get_file_contents` on real legacy repos), and our own `necro` server exposing the engine as `exhume_repo`, `plan_transplant`, `apply_suture_and_verify` (the coroner agent may call only the two read-only tools) |
 
 ### What Kiro wrote
 
@@ -39,7 +39,7 @@ commit log imply otherwise.
 - **Review fixes to Kiro's work** (`9a61cd0` request-promise semantics,
   `b1794bb` golden-master body-once, `cfd71e8` suggestions vs. pulse) were
   written with Claude while reviewing Kiro's output.
-- **The 2026-11-28 work** — custom agents, gate hooks and their scripts,
+- **The 2026-11-28 work** — custom agents, gate hooks and their scripts, the `necro` MCP server,
   property tests and the mutation check, the Hall of the Risen pipeline,
   `/risen`, `/judge`, the OG certificates and these docs — was also written
   with Claude, then exercised in Kiro (see §4 for which hooks we have

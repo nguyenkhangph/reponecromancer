@@ -131,7 +131,9 @@ actually seen fire — is in [`docs/KIRO.md`](docs/KIRO.md).
   `surgeon` (may write only `engine/**`, never pushes), `verifier` (runs
   checks, never writes).
 - **MCP** (`.kiro/settings/mcp.json`): `fetch` for npm registry lookups,
-  `github` for reading real legacy repos. Set a read-only
+  `github` for reading real legacy repos, and our own **`necro`** server
+  (`mcp/server.ts`, `npm run mcp`) that exposes the engine to Kiro as
+  `exhume_repo`, `plan_transplant` and `apply_suture_and_verify`. Set a read-only
   `GITHUB_PERSONAL_ACCESS_TOKEN` in your user environment; the server inherits
   it, so no token lives in the repo.
 
