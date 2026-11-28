@@ -1,9 +1,10 @@
 name: Resurrect real repos
 
 # Manual: Actions → "Resurrect real repos" → Run workflow.
-# Clones each repo, runs the engine, installs + tests the legacy and the
-# resurrected tree on Node 22, and pushes the receipts (data/risen/*.json)
-# to a review branch `risen/<run id>`. Nothing is ever pushed upstream.
+# One job per repo (in parallel): clone, run the engine, install + test the
+# legacy and the resurrected tree on Node 22, upload the receipt. A final job
+# collects the receipts and pushes them to a review branch `risen/<run id>`.
+# Nothing is ever pushed to the original repositories.
 on:
   workflow_dispatch:
     inputs:
@@ -16,9 +17,24 @@ permissions:
   contents: write
 
 jobs:
-  resurrect:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    outputs:
+      repos: ${{ steps.split.outputs.repos }}
+    steps:
+      - id: split
+        env:
+          REPOS: ${{ inputs.repos }}
+        run: echo "repos=$(node -e 'console.log(JSON.stringify(process.env.REPOS.split(/[\s,]+/).filter(Boolean)))')" >> "$GITHUB_OUTPUT"
+
+  resurrect:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: ${{ fromJSON(needs.plan.outputs.repos) }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -28,20 +44,37 @@ jobs:
       - run: npm ci
       - name: Exhume, suture, install and test both trees
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NECRO_INSTALL_TIMEOUT_MS: "360000"
-        run: npx tsx scripts/resurrect-repo.ts ${{ inputs.repos }}
-      - name: Upload receipts
+          NECRO_INSTALL_TIMEOUT_MS: "300000"
+        run: npx tsx scripts/resurrect-repo.ts "${{ matrix.repo }}"
+      - id: name
+        if: always()
+        env:
+          REPO: ${{ matrix.repo }}
+        run: echo "slug=$(echo "$REPO" | tr '/@' '--' | tr 'A-Z' 'a-z')" >> "$GITHUB_OUTPUT"
+      - name: Upload receipt
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: risen-${{ github.run_id }}
+          name: risen-${{ steps.name.outputs.slug }}
           path: data/risen/*.json
           if-no-files-found: ignore
+
+  collect:
+    needs: resurrect
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: risen-*
+          path: incoming
+          merge-multiple: true
       - name: Push receipts to a review branch
-        if: always()
         run: |
-          if [ -z "$(ls data/risen/*.json 2>/dev/null)" ]; then echo "no receipts"; exit 0; fi
+          if [ -z "$(ls incoming/*.json 2>/dev/null)" ]; then echo "no receipts"; exit 0; fi
+          mkdir -p data/risen
+          cp incoming/*.json data/risen/
           git config user.name "necro-ci"
           git config user.email "necro-ci@users.noreply.github.com"
           git checkout -b "risen/${{ github.run_id }}"

@@ -42,7 +42,8 @@ export interface RisenRecord {
 const OUT = join(ROOT, "data", "risen");
 
 function sh(cmd: string, args: string[], cwd: string, timeoutMs = 300_000) {
-  const r = spawnSync(cmd, args, { cwd, encoding: "utf8", timeout: timeoutMs });
+  // never let git wait for credentials on a missing/private repo
+  const r = spawnSync(cmd, args, { cwd, encoding: "utf8", timeout: timeoutMs, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
   return { ok: r.status === 0, out: (r.stdout ?? "") + (r.stderr ?? "") };
 }
 
