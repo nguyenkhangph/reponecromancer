@@ -1,1 +1,1 @@
-jamescarr/jasmine-tool ericz/socket.io-nodeclient ricardobeat/indexedup nko/anansi Folcon/maprejuice canonic-epicure/Syncler andrewhao/mmtss daniel-cloudspace/Super-Multipler-Pong paulb777/Ripple-UI
+LearnBoost/websocket.io DanielBaulig/chat.io
