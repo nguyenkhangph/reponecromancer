@@ -65,8 +65,9 @@
   configs.test.ts) asserting: — _R3_
   - `"18.x"` triggers an "engines" finding with severity `"critical"`
   - `"^20"` triggers an "engines" finding with severity `"critical"`
-  - `">=0.10.0"` triggers an "engines" finding with severity `"critical"`
-    (regression)
+  - `">=0.10.0"` triggers an "engines" finding with severity `"warning"`
+    _(was "critical" in original spec; corrected by review fix — open lower
+    bound allows modern Node, so floor-eol → warning is correct)_
   - `"0.10"` triggers an "engines" finding with severity `"critical"`
   - `">=18"` triggers an "engines" finding with severity `"warning"`
   - `">=20"` triggers an "engines" finding with severity `"warning"`
@@ -86,3 +87,11 @@ npm run check:claims
 npm run build:power
 npm run necro:verify
 ```
+
+## Review fix
+
+- [x] Add failing tests for the five parser bugs found in review (caret/tilde
+  with dotted minor.patch, leading `v`, missing odd majors, `>=0.x` open-range
+  `floor-eol` vs `all-eol`, `||` alternatives); confirm they fail; fix
+  `engine/node-eol.ts`; update `engine/configs.test.ts` (`>=0.10.0` →
+  `warning`); verify 67/67 pass and typecheck clean.

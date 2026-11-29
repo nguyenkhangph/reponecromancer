@@ -22,10 +22,10 @@ test("analyzeConfigs: '^20' triggers engines finding with severity critical", ()
   assert.equal(f!.severity, "critical");
 });
 
-test("analyzeConfigs: '>=0.10.0' triggers engines finding with severity critical (regression)", () => {
+test("analyzeConfigs: '>=0.10.0' triggers engines finding with severity warning (open lower bound allows modern Node)", () => {
   const f = enginesResult(">=0.10.0");
   assert.ok(f, "engines finding expected");
-  assert.equal(f!.severity, "critical");
+  assert.equal(f!.severity, "warning");
 });
 
 test("analyzeConfigs: '0.10' triggers engines finding with severity critical", () => {

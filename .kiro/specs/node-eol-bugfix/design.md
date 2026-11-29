@@ -12,6 +12,17 @@ The `"test"` script in `package.json` was changed to:
 `"node --import tsx --test engine/engine.test.ts engine/node-eol.test.ts engine/configs.test.ts"`
 (configs.test.ts was added for task 9).
 
+**Review fix — `majorsFromRange` and `NODE_EOL_TABLE` parser bugs (2026-11-29).**
+Five bugs found by review and confirmed by failing tests before the fix was applied:
+
+1. **`^N.x.y` / `~N.x.y`** — the caret/tilde regex required no following dot, so `^4.0.0`, `~16.14.0`, `^0.8.0` etc. all fell through to an empty result. Fixed by matching `/^[~^]\s*(\d+)/` without the negative lookahead.
+2. **Leading `v`** — `v0.10` was not stripped before pattern matching. Fixed by replacing `/^v/` on the trimmed string before all branch logic.
+3. **Odd majors missing** — `NODE_EOL_TABLE` only contained even LTS majors, so ranges like `"19"` returned `unknown`. Added odd majors 5, 7, 9, 11, 13, 15, 17, 19, 21, 23 with their EOL dates from endoflife.date/nodejs.
+4. **`>=0.x` open lower bound** — the old `zeroDot` early-return path pinned any `>=0.x` input (with or without an upper bound) to major 0 only, producing `all-eol` instead of `floor-eol` for unbounded ranges. Fixed by separating the two sub-cases: `>=0.x <N` (bounded, only major 0) vs `>=0.x` unbounded (full table, so stateOf returns `floor-eol`).
+5. **`||` alternatives** — the range string was never split on `||`, so `^0.10 || ^4` hit the `zeroDot` early-return and lost the `^4` arm. Fixed by splitting on `||` first and taking the union of each arm's result.
+
+The `configs.test.ts` case for `>=0.10.0` was updated from `critical` to `warning` to match the corrected semantics: an open lower bound allows modern Node and is a warning, not critical.
+
 ---
 
 ## 1. Single source of truth: engine/node-eol.ts

@@ -87,3 +87,106 @@ test("suggestMajor(2026-11-29) returns 22", () => {
 test("suggestMajor(2028-05-01) returns 26 (next even after 24 when both 22 and 24 are EOL)", () => {
   assert.equal(suggestMajor(D("2028-05-01")), 26);
 });
+
+// ── Review-fix cases (node-eol-bugfix spec) ───────────────────────────────────
+
+// caret/tilde with dotted minor.patch — must resolve to their major only
+test("stateOf('~0.10', 2026-11-29) returns 'all-eol'", () => {
+  assert.equal(stateOf("~0.10", TODAY), "all-eol");
+});
+
+test("stateOf('~0.10.0', 2026-11-29) returns 'all-eol'", () => {
+  assert.equal(stateOf("~0.10.0", TODAY), "all-eol");
+});
+
+test("stateOf('^0.10', 2026-11-29) returns 'all-eol'", () => {
+  assert.equal(stateOf("^0.10", TODAY), "all-eol");
+});
+
+test("stateOf('^0.8.0', 2026-11-29) returns 'all-eol'", () => {
+  assert.equal(stateOf("^0.8.0", TODAY), "all-eol");
+});
+
+test("stateOf('^4.0.0', 2026-11-29) returns 'all-eol'", () => {
+  assert.equal(stateOf("^4.0.0", TODAY), "all-eol");
+});
+
+test("stateOf('~16.14.0', 2026-11-29) returns 'all-eol'", () => {
+  assert.equal(stateOf("~16.14.0", TODAY), "all-eol");
+});
+
+test("stateOf('^18.0.0', 2026-11-29) returns 'all-eol'", () => {
+  assert.equal(stateOf("^18.0.0", TODAY), "all-eol");
+});
+
+test("stateOf('^20.0.0', 2026-11-29) returns 'all-eol'", () => {
+  assert.equal(stateOf("^20.0.0", TODAY), "all-eol");
+});
+
+test("stateOf('^22.0.0', 2026-11-29) returns 'supported'", () => {
+  assert.equal(stateOf("^22.0.0", TODAY), "supported");
+});
+
+// leading "v" stripped
+test("stateOf('v0.10', 2026-11-29) returns 'all-eol'", () => {
+  assert.equal(stateOf("v0.10", TODAY), "all-eol");
+});
+
+// odd majors in NODE_EOL_TABLE
+test("stateOf('19', 2026-11-29) returns 'all-eol'", () => {
+  assert.equal(stateOf("19", TODAY), "all-eol");
+});
+
+test("NODE_EOL_TABLE contains odd majors 5, 7, 9, 11, 13, 15, 17, 19, 21, 23", () => {
+  for (const m of [5, 7, 9, 11, 13, 15, 17, 19, 21, 23]) {
+    assert.ok(NODE_EOL_TABLE[m] !== undefined, `missing odd major ${m}`);
+  }
+});
+
+// open lower bound on 0.x — allows modern Node, so floor-eol not all-eol
+test("stateOf('>=0.8', 2026-11-29) returns 'floor-eol'", () => {
+  assert.equal(stateOf(">=0.8", TODAY), "floor-eol");
+});
+
+test("stateOf('>= 0.10.0', 2026-11-29) returns 'floor-eol'", () => {
+  assert.equal(stateOf(">= 0.10.0", TODAY), "floor-eol");
+});
+
+test("stateOf('>=0.10.0', 2026-11-29) returns 'floor-eol'", () => {
+  assert.equal(stateOf(">=0.10.0", TODAY), "floor-eol");
+});
+
+// ranges and exact majors that should stay all-eol
+test("stateOf('>=0.10.0 <1', 2026-11-29) returns 'all-eol' (bounded upper)", () => {
+  assert.equal(stateOf(">=0.10.0 <1", TODAY), "all-eol");
+});
+
+test("stateOf('>=12 <15', 2026-11-29) returns 'all-eol'", () => {
+  assert.equal(stateOf(">=12 <15", TODAY), "all-eol");
+});
+
+test("stateOf('4.x', 2026-11-29) returns 'all-eol'", () => {
+  assert.equal(stateOf("4.x", TODAY), "all-eol");
+});
+
+test("stateOf('0.10.x', 2026-11-29) returns 'all-eol'", () => {
+  assert.equal(stateOf("0.10.x", TODAY), "all-eol");
+});
+
+// wildcard / empty — no finding
+test("stateOf('*', 2026-11-29) returns 'unknown'", () => {
+  assert.equal(stateOf("*", TODAY), "unknown");
+});
+
+test("stateOf('', 2026-11-29) returns 'unknown'", () => {
+  assert.equal(stateOf("", TODAY), "unknown");
+});
+
+// || alternatives
+test("stateOf('^0.10 || ^4', 2026-11-29) returns 'all-eol'", () => {
+  assert.equal(stateOf("^0.10 || ^4", TODAY), "all-eol");
+});
+
+test("stateOf('>=4 || ^22', 2026-11-29) returns 'floor-eol'", () => {
+  assert.equal(stateOf(">=4 || ^22", TODAY), "floor-eol");
+});

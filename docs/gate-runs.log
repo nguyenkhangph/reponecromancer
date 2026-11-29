@@ -24,3 +24,4 @@
 2026-11-29T19:49:31.510Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | # Read raw content, replace the bad line, write back
 2026-11-29T19:54:24.679Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
 2026-11-29T20:08:22.631Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
+2026-11-29T20:16:08.840Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
