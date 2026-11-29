@@ -73,6 +73,7 @@ The Stop hook appends to `docs/kiro-log.md` from 2026-11-28.
 | 2026-11-29 | Kiro IDE | Power `reponecromancer`: `resurrect-repo` skill runs exhume → plan → apply + verify on crypt-keeper-cli, 0/10 → 10/10 on Windows / Node 24 | unknown | `docs/kiro-sessions/2026-11-29-power-resurrect-crypt-keeper.md` |
 | 2026-11-29 | Kiro IDE | Gate probe: failing test added and removed; engine-tests-on-save fired, stop-gate likely run by the agent itself, pre-push-gate not seen | unknown | `docs/kiro-sessions/2026-11-29-gate-probe.md` |
 | 2026-11-29 | Kiro IDE | Gates re-run with logging: stop-gate BLOCK then pass, pre-push-gate blocks `git push --dry-run`, agent removes the probe | unknown | `docs/kiro-sessions/2026-11-29-gates-observed.md` |
+| 2026-11-30 | Kiro IDE | `node-eol-bugfix`: spec first (amended after review), then Kiro implements `engine/node-eol.ts` + call sites + 47 new tests; a review probe found 6 regressions and Kiro fixed them tests-first (67/67) | unknown | `docs/kiro-sessions/2026-11-30-node-eol-bugfix.md` |
 
 ## 4. Hooks and when they fired
 
