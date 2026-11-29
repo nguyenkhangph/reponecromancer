@@ -42,6 +42,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Upload only this job's receipt: with merge-multiple, a stale copy of
+      # another repo's receipt from the checkout could overwrite the fresh one.
+      - run: rm -f data/risen/*.json
       - name: Exhume, suture, install and test both trees
         env:
           NECRO_INSTALL_TIMEOUT_MS: "300000"
