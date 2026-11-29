@@ -51996,40 +51996,74 @@ import { basename, dirname as dirname2, join as join2, relative as relative2, re
 
 // engine/node-eol.ts
 var NODE_EOL_TABLE = {
+  //  major → ISO EOL date       source: endoflife.date/nodejs  fetchedAt: 2026-11-29
   0: "2011-07-01",
   4: "2018-04-30",
+  5: "2016-06-30",
   6: "2019-04-30",
+  7: "2017-06-30",
   8: "2019-12-31",
+  9: "2018-06-30",
   10: "2021-04-30",
+  11: "2019-06-01",
   12: "2022-04-30",
+  13: "2020-06-01",
   14: "2023-04-30",
+  15: "2021-06-01",
   16: "2024-09-11",
+  17: "2022-06-01",
   18: "2025-04-30",
+  19: "2023-06-01",
   20: "2026-04-30",
+  21: "2024-06-01",
   22: "2027-04-30",
+  23: "2025-06-01",
   24: "2028-04-30"
   // provisional
 };
 function majorsFromRange(range) {
   const ceiling = Math.max(...Object.keys(NODE_EOL_TABLE).map(Number));
-  const result = [];
-  const r = range.trim();
-  const zeroDot = /^0\.\d/.test(r) || /^>=?\s*0\.\d/.test(r);
-  if (zeroDot) {
-    if (NODE_EOL_TABLE[0] !== void 0) result.push(0);
-    return result;
+  if (range.includes("||")) {
+    const seen = /* @__PURE__ */ new Set();
+    const union2 = [];
+    for (const arm of range.split("||")) {
+      for (const m of majorsFromRange(arm)) {
+        if (!seen.has(m)) {
+          seen.add(m);
+          union2.push(m);
+        }
+      }
+    }
+    return union2.sort((a, b) => a - b);
   }
-  const caretTilde = r.match(/^[~^]=?\s*(\d+)(?!\s*\.\s*\d)/);
+  const r = range.trim().replace(/^v/, "");
+  if (/^0\.\d/.test(r)) {
+    return NODE_EOL_TABLE[0] !== void 0 ? [0] : [];
+  }
+  const caretTilde = r.match(/^[~^]\s*(\d+)/);
   if (caretTilde) {
     const m = parseInt(caretTilde[1], 10);
-    if (NODE_EOL_TABLE[m] !== void 0) result.push(m);
-    return result;
+    return NODE_EOL_TABLE[m] !== void 0 ? [m] : [];
   }
-  const lowerMatch = r.match(/^[>]=?\s*(\d+)/);
+  const geZeroDot = r.match(/^>=?\s*0\.\d/);
+  if (geZeroDot) {
+    const upperMatch = r.match(/<\s*=?\s*(\d+)/);
+    if (upperMatch) {
+      const upperExclusive = upperMatch[0].includes("=") ? parseInt(upperMatch[1], 10) + 1 : parseInt(upperMatch[1], 10);
+      const result = [];
+      for (const key of Object.keys(NODE_EOL_TABLE).map(Number).sort((a, b) => a - b)) {
+        if (key >= 0 && key < upperExclusive) result.push(key);
+      }
+      return result;
+    }
+    return Object.keys(NODE_EOL_TABLE).map(Number).sort((a, b) => a - b);
+  }
+  const lowerMatch = r.match(/^>=?\s*(\d+)/);
   const lowerMajor = lowerMatch ? parseInt(lowerMatch[1], 10) : NaN;
-  const upperMatch = r.match(/<\s*=?\s*(\d+)/);
-  const upperExclusive = upperMatch ? upperMatch[0].includes("=") ? parseInt(upperMatch[1], 10) + 1 : parseInt(upperMatch[1], 10) : Infinity;
   if (!isNaN(lowerMajor)) {
+    const upperMatch = r.match(/<\s*=?\s*(\d+)/);
+    const upperExclusive = upperMatch ? upperMatch[0].includes("=") ? parseInt(upperMatch[1], 10) + 1 : parseInt(upperMatch[1], 10) : Infinity;
+    const result = [];
     for (const key of Object.keys(NODE_EOL_TABLE).map(Number).sort((a, b) => a - b)) {
       if (key >= lowerMajor && key < upperExclusive) result.push(key);
     }
@@ -52038,10 +52072,9 @@ function majorsFromRange(range) {
   const exactMatch = r.match(/^(\d+)(?:\..*)?$/);
   if (exactMatch) {
     const m = parseInt(exactMatch[1], 10);
-    if (NODE_EOL_TABLE[m] !== void 0) result.push(m);
-    return result;
+    return NODE_EOL_TABLE[m] !== void 0 ? [m] : [];
   }
-  return result;
+  return [];
 }
 function stateOf(range, today) {
   const majors = majorsFromRange(range);
