@@ -42,11 +42,11 @@ reason and a treatment so that I trust the upgrade.
 
 #### Acceptance criteria
 
-1. WHEN `.travis.yml` exists THE SYSTEM SHALL flag it critical and generate `.github/workflows/ci.yml` for Node 20 and 22.
+1. WHEN `.travis.yml` exists THE SYSTEM SHALL flag it critical and generate `.github/workflows/ci.yml` for Node 22 and 24 _(was 20 and 22; changed by `node-eol-bugfix`, 2026-11-30)_.
 2. WHEN `bower.json` exists THE SYSTEM SHALL move its dependencies into `package.json` and delete Bower files.
 3. WHEN a Gruntfile exists THE SYSTEM SHALL translate jshint/uglify tasks into `npm run lint` (ESLint) and `npm run build` (esbuild) and delete the Gruntfile.
 4. WHEN `.jshintrc` exists THE SYSTEM SHALL translate its env flags, globals and core rules into an ESLint flat config.
-5. WHEN `engines.node` targets an EOL release THE SYSTEM SHALL flag it and rewrite it to `>=20`.
+5. WHEN `engines.node` targets an EOL release THE SYSTEM SHALL flag it (critical when every allowed major is EOL, warning when only the floor is) and rewrite it to the lowest supported LTS, `>=22` on 2026-11-30 _(was `>=20`; changed by `node-eol-bugfix`)_.
 
 ### Requirement 4 — Pulse
 

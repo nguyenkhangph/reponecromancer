@@ -1,0 +1,107 @@
+# How we used Kiro to build RepoNecromancer
+
+Team: Bùi Hoàng Long (core engine & Kiro workflow) · Phạm Nguyễn Khang (web UI, demo, Devpost).
+Track: Resurrection. Public history of this repo begins on **2026-11-27**.
+
+This page is the ledger: what Kiro did, what it did not, and where to check.
+If a fact below is not backed by a file, a commit or a screenshot, treat it as a mistake and tell us.
+
+## 1. What Kiro did, and what it did not
+
+### Kiro surfaces in this repo
+
+| Surface | Where | Used how |
+|---|---|---|
+| Specs (EARS) | `.kiro/specs/{audit-engine,migration-plan,test-generation,resurrection-lab-ui}` | Requirements → design → tasks for each engine phase; Kiro sessions implemented tasks against them (see §3) |
+| Bugfix spec | `.kiro/specs/golden-master-bugfix/` | Records a defect from a Kiro task (`bad1027`), its fix (`b1794bb`) and the guard test |
+| Steering | `.kiro/steering/` | Always-on `product`, `tech`, `structure`; `fileMatch` `codemods.md` (engine) and `lab-ui.md` (UI); manual `#devpost-writeup` |
+| Hooks | `.kiro/hooks/` | PostFileSave: engine tests, new-codemod checklist, specimen re-verify. Stop: `Keep specs honest` (agent) and `stop-gate` (command). PreToolUse: `pre-push-gate` on `git push` / `gh pr create` |
+| Custom agents | `.kiro/agents/` | `coroner` (read-only), `surgeon` (writes only `engine/**`, never pushes), `verifier` (runs checks, never writes) |
+| MCP | `.kiro/settings/mcp.json`, `mcp/server.ts` | `fetch` (npm registry metadata), `github` (`get_file_contents` on real legacy repos), and our own `necro` server exposing the engine as `exhume_repo`, `plan_transplant`, `apply_suture_and_verify` (the coroner agent may call only the two read-only tools) |
+| Power | `powers/reponecromancer/` | Agent Plugins format: `plugin.json`, `mcp.json` (the `necro` server) and the `resurrect-repo` skill that drives exhume → plan → ask → suture + verify. Written with Claude on 2026-11-29; imported in Kiro the same day (`docs/kiro-sessions/2026-11-29-power-installed.png`); the Power's own copy of the server (`power-reponecromancer-necro`) failed to start on first import ("Connection closed"): Kiro starts it inside the Power folder, where `mcp/server.ts` does not exist. Fixed by shipping a self-contained bundle (`server/necro.mjs`) and a CI test that launches it the same way; after the fix it connected and resurrected crypt-keeper-cli in Kiro (`docs/kiro-sessions/2026-11-29-power-resurrect-crypt-keeper.md`) |
+
+### What Kiro wrote
+
+The Kiro sessions listed in §3: the hook migration to the v1 format, the
+`request-promise` graveyard entry and its spec updates, golden-master
+snapshots (test-generation task 8), callback→async suggestions
+(migration-plan task 11) and shareable permalinks (lab-ui task 9), plus the
+spec/task edits the hooks made during those sessions.
+
+### What Kiro did not write
+
+We used more than one AI tool, and we would rather say so than let the
+commit log imply otherwise.
+
+- **The first public commit `04e9a27`** — engine, lab UI, the three specimens
+  and the first versions of the specs and steering — was drafted with Claude
+  (Anthropic) in a chat session from our planning document, before we opened
+  the repo in Kiro.
+- **Review fixes to Kiro's work** (`9a61cd0` request-promise semantics,
+  `b1794bb` golden-master body-once, `cfd71e8` suggestions vs. pulse) were
+  written with Claude while reviewing Kiro's output.
+- **The 2026-11-28 work** — custom agents, gate hooks and their scripts, the `necro` MCP server, the `reponecromancer` Power (2026-11-29),
+  property tests and the mutation check, the Hall of the Risen pipeline,
+  `/risen`, `/judge`, the OG certificates and these docs — was also written
+  with Claude, then exercised in Kiro (see §4 for which hooks we have
+  actually seen fire).
+- Vercel, DNS and the custom domain; the Devpost form; social and blog posts.
+
+## 2. Why the public git history starts on 2026-11-27
+
+The first public commit is `04e9a27` at 09:48 UTC+7 on 2026-11-27. It
+contains the engine, the specimens, the lab and `.kiro/` because they were
+drafted in a chat session (above) before the repository existed. From
+2026-11-27 on, every change is a separate public commit; we will not squash or
+rewrite this history.
+
+## 3. Session ledger
+
+Credits we do not know are written as "unknown"; we do not invent numbers.
+The Stop hook appends to `docs/kiro-log.md` from 2026-11-28.
+
+| Date (UTC+7) | Surface | Focus (spec / task) | Credits | Outcome |
+|---|---|---|---|---|
+| 2026-11-27 | Kiro IDE | Hook migration to v1 JSON | unknown | `2bfcb82` |
+| 2026-11-27 | Kiro IDE + MCP | `fetch` + `github` MCP against bower/bower | unknown | recorded in DEVPOST.md |
+| 2026-11-27 | Kiro IDE | migration-plan: `request-promise` (hooks fired) | unknown | `3a87a40`, corrected in `9a61cd0` |
+| 2026-11-27 | Kiro IDE | test-generation task 8 | unknown | `bad1027`, fixed in `b1794bb` |
+| 2026-11-27 | Kiro IDE | migration-plan task 11 | unknown | `d74afe1` |
+| 2026-11-27 | Kiro IDE | resurrection-lab-ui task 9 | unknown | `21400cb` |
+| 2026-11-28 | — | agents, gates, PBT, mutants, Hall of the Risen (written with Claude) | — | `6ec94b6` … |
+| 2026-11-29 | Kiro IDE | Chat calls our `necro` MCP: `exhume_repo` + `plan_transplant` on ghost-todo-api (read-only) | unknown | `docs/kiro-sessions/2026-11-29-necro-exhume-plan.md` |
+| 2026-11-29 | Kiro IDE | Power `reponecromancer`: `resurrect-repo` skill runs exhume → plan → apply + verify on crypt-keeper-cli, 0/10 → 10/10 on Windows / Node 24 | unknown | `docs/kiro-sessions/2026-11-29-power-resurrect-crypt-keeper.md` |
+| 2026-11-29 | Kiro IDE | Gate probe: failing test added and removed; engine-tests-on-save fired, stop-gate likely run by the agent itself, pre-push-gate not seen | unknown | `docs/kiro-sessions/2026-11-29-gate-probe.md` |
+| 2026-11-29 | Kiro IDE | Gates re-run with logging: stop-gate BLOCK then pass, pre-push-gate blocks `git push --dry-run`, agent removes the probe | unknown | `docs/kiro-sessions/2026-11-29-gates-observed.md` |
+| 2026-11-30 | Kiro IDE | `node-eol-bugfix`: spec first (amended after review), then Kiro implements `engine/node-eol.ts` + call sites + 47 new tests; a review probe found 6 regressions and Kiro fixed them tests-first (67/67) | unknown | `docs/kiro-sessions/2026-11-30-node-eol-bugfix.md` |
+
+## 4. Hooks and when they fired
+
+"Configured" is not "observed". We only mark a hook observed when a session,
+a `docs/kiro-log.md` line or a screenshot in `docs/kiro-sessions/` shows it.
+
+| Hook file | Trigger | What it does | Observed firing? |
+|---|---|---|---|
+| `engine-tests-on-save.json` | PostFileSave `engine/*.ts` (agent edits only) | Agent reruns `npm test` + `typecheck` | yes — golden-master session ("The hook fired on the intermediate save") and the 2026-11-29 gate-probe session |
+| `new-codemod-checklist.json` | PostFileSave `engine/knowledge.ts` | Keeps graveyard, tests and migration-plan in sync | yes — request-promise session ("Hook 2 summary — graveyard change coverage") |
+| `reverify-specimen.json` | PostFileSave presets / codemod files | `npm run necro:verify` | unclear — `necro:verify` ran in the golden-master session, but our prompt also asked for it |
+| `spec-sync.json` | Stop | Ticks tasks.md, appends `docs/kiro-log.md` | yes — every session above, and the 2026-11-29 necro session (correctly a no-op) |
+| `stop-gate.json` | Stop | Command: blocks stopping on red tests | **yes** — 2026-11-29 18:11Z BLOCK and 18:14Z pass, both with a Kiro `Stop` event on stdin (`docs/kiro-sessions/2026-11-29-gates-observed.md`). An earlier run the same night was the agent "simulating" it, which is why runs are now logged |
+| `pre-push-gate.json` | PreToolUse / shell | Blocks `git push` unless checks pass | **yes** — 2026-11-29 18:14Z blocked `git push --dry-run` on a red test (Kiro `PreToolUse` event on stdin); it also runs, and skips, before every other shell command (`docs/kiro-sessions/2026-11-29-gates-observed.md`) |
+
+Note: in Kiro 1.0, PostFileSave fires on **agent** edits only — saving a file
+by hand in the editor does not trigger it. We learned that by trying.
+
+## 5. One moment Kiro surprised us
+
+_(Khang / Long: write 5–8 sentences yourselves. Suggested: Kiro mapped
+`request-promise` onto the callback-style `request` shim; the hooks happily
+updated the spec, and only reviewing against the spec's "preserve behaviour"
+principle showed that request-promise resolves with the body and rejects on
+non-2xx — which is why it now has its own shim and a live HTTP test.)_
+
+## 6. Credits and limits
+
+- Plan: Kiro Free (50 credits / month) — _confirm_.
+- Credits spent: unknown (the IDE showed the per-session estimate only).
+- Kiro Power: packaged in `powers/reponecromancer/` (Agent Plugins format) and imported in Kiro on 2026-11-29 (`docs/kiro-sessions/2026-11-29-power-installed.png`).

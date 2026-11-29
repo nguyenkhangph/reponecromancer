@@ -1,9 +1,9 @@
 # Devpost draft — RepoNecromancer
 
-**Live lab:** https://www.reponecromancer.fun · **Repo:** https://github.com/nguyenkhangph/reponecromancer
+**Live lab:** https://www.reponecromancer.fun · **For judges:** https://www.reponecromancer.fun/judge · **Real repos:** https://www.reponecromancer.fun/risen · **Repo:** https://github.com/nguyenkhangph/reponecromancer
 
 
-**Track:** Resurrection · **Bonus:** Kiro Crew, Best Demo
+**Track:** Resurrection · **Bonus:** Best Demo
 
 ## Inspiration
 
@@ -34,50 +34,75 @@ The lab shows the cause of death, the migration plan, a replay of the ritual,
 split diffs of every patch, a per-test before/after board and a downloadable
 `.zip` with a `NECROPSY.md`.
 
-Real results: `crypt-keeper` goes from 0/10 tests to 10/10; the Bower/Grunt
-jQuery plugin goes from "npm install fails" to install + lint + build + 7/7
-tests; the Express 3 API goes to 17/17 with lint green.
+Real results on the bundled (synthetic) specimens: `crypt-keeper` goes from
+0/10 tests to 10/10; the Bower/Grunt jQuery plugin goes from "npm install
+fails" to install + lint + build + 7/7 tests; the Express 3 API goes to 17/17
+with lint green.
+
+**Hall of the Risen — real repos, verified in CI.** A GitHub Actions workflow
+clones a real abandoned repo at a pinned commit, runs the engine, and
+installs + tests both trees on Node 22. `LearnBoost/websocket.io` goes from
+2/8 modules loading to 8/8 (`process.EventEmitter` was removed from Node);
+`DanielBaulig/chat.io` from 0/1 to 1/1. That is "risen under generated
+tests", not "restored": both repos' own 2012 `npm test` suites are still red
+(they need old `make` targets and test dependencies), and each receipt shows
+it. We attempted 13 repos and list the 11 that did not rise, with the reason,
+on the same page.
+
+**Quality gates.** fast-check properties (idempotent, output always parses,
+inert code untouched, each rule fires inside random noise; 1,000 runs each in
+CI), a mutation check that disables each of the 31 rules in turn (31/31
+killed), and `check:claims`, which fails CI if a number in the README drifts
+from the code or the receipts.
 
 ## How we built it with Kiro
 
-- **Spec-driven development.** We wrote four specs before code:
-  `audit-engine`, `migration-plan`, `test-generation`, `resurrection-lab-ui`.
-  The requirements use EARS ("WHEN code calls `util.puts` … THE SYSTEM SHALL
-  …"), the designs fixed the key architecture decisions (codemods *before* the
-  dependency audit; a two-pass AST surgery; a `request`→`fetch` shim instead
-  of a control-flow rewrite), and `tasks.md` tracks implementation. Example:
-  we asked Kiro to add `request-promise` to the graveyard. It read the
-  specs, ran the tests first, wrote the graveyard entry and a unit test, and
-  the hooks then updated `migration-plan` requirement 4.1 and the task lists
-  in two specs. Review against the spec's "preserve behaviour" principle
-  caught that request-promise resolves with the *body* and rejects non-2xx,
-  so it got its own shim plus a live-HTTP semantics test.
-- **Steering docs.** `product.md` set the "evidence over vibes" and
-  "deterministic engine" rules and the vocabulary used everywhere in the UI.
-  `codemods.md` is scoped by `fileMatch` to the engine, so every new rule
-  followed the same safe pattern (binding analysis, `safe()` edits, flag
-  instead of guess). `lab-ui.md` is scoped to UI files and holds the
-  resurrection-lab palette and patterns.
-- **Agent hooks.** Saving an engine file runs the unit tests; editing a codemod
-  or a specimen re-runs the real before/after verification (the kind of check
-  that exposed `new Buffer(buf.length)` → `Buffer.from(number)` during
-  development); a checklist hook keeps the graveyard, tests and specs in sync; an
-  `Stop` hook ticks spec tasks; a manual `#devpost-writeup` steering prompt
-  drafts this write-up.
-- **MCP.** `.kiro/settings/mcp.json` configures a `fetch` server (npm registry
-  metadata, changelogs for the graveyard) and a `github` server (pulling real
-  legacy repos to test intake). Example: asked Kiro to cross-check the
-  graveyard against reality, it used the `fetch` MCP to read
-  `registry.npmjs.org/left-pad/latest` (confirming npm's own
-  "use String.prototype.padStart()" deprecation, matching our graveyard
-  entry) and read `bower/bower`'s package.json, finding 7 graveyard packages
-  (request, mkdirp, rimraf, q, node-uuid, mocha, chai) — which is why
-  bower/bower is one of the suggested repos in the lab. The `Stop` hook then
-  fired and confirmed no spec tasks needed updating. With the `github` MCP
-  (`get_file_contents` on bower/bower v1.8.14) Kiro listed all 56
-  dependencies and flagged the same 7 graveyard packages — and surfaced
-  `"nock-legacy": "npm:nock@9.2.3"`, the npm-alias form our dependency audit
-  had initially misread as a dead package (now handled and unit-tested).
+We used more than one AI tool and say so up front: the first version of the
+engine, lab and specs was drafted with Claude from our planning document, and
+then we moved into Kiro. `docs/KIRO.md` in the repo is the ledger — what Kiro
+wrote, what it did not, and which hooks we have actually seen fire.
+
+- **Spec-driven development.** Four EARS specs (`audit-engine`,
+  `migration-plan`, `test-generation`, `resurrection-lab-ui`) hold the
+  requirements, the key design decisions (codemods *before* the dependency
+  audit; two-pass AST surgery; a `request`→`fetch` shim instead of a
+  control-flow rewrite) and the task lists. In Kiro we implemented tasks
+  against them: `request-promise` in the graveyard, golden-master snapshots
+  (test-generation task 8), callback→async suggestions (migration-plan task 11)
+  and shareable links (lab-ui task 9). Reviewing Kiro's output against the
+  spec's "preserve behaviour" principle caught two real bugs — request-promise
+  resolves with the *body* and rejects non-2xx (it got its own shim and a live
+  HTTP test), and the golden-master tests read the response body twice, so
+  snapshots were recorded empty. The second one is now its own bugfix spec,
+  `golden-master-bugfix`, with a guard test.
+- **Steering.** `product.md` sets "evidence over vibes" and "deterministic
+  engine"; `codemods.md` (fileMatch: engine) is the recipe for a safe rule;
+  `lab-ui.md` (fileMatch: UI) holds the visual language; `#devpost-writeup` is
+  manual.
+- **Hooks.** PostFileSave hooks run the engine tests, the new-codemod
+  checklist and the specimen re-verify — they fire on agent edits (Kiro 1.0),
+  which we learned when saving by hand did nothing. Stop: `Keep specs honest`
+  ticks tasks and logs to `docs/kiro-log.md`; `stop-gate` refuses to let the
+  agent stop on red tests. PreToolUse: `pre-push-gate` blocks `git push` until
+  tests, property tests, typecheck, claims and specimen verification pass.
+  Both gates log every run to `docs/gate-runs.log`, with the Kiro hook event
+  that triggered it: on 29/11 the stop-gate blocked a deliberately red test
+  and the pre-push-gate blocked `git push` until the agent removed it.
+- **Custom agents.** `coroner` (read-only diagnosis with the fetch/github/necro MCP),
+  `surgeon` (may write only `engine/**`, never pushes), `verifier` (runs
+  checks, never writes).
+- **MCP.** `fetch` read `registry.npmjs.org/left-pad/latest` (npm's own
+  "use String.prototype.padStart()" deprecation matched our graveyard entry);
+  `github` (`get_file_contents` on bower/bower v1.8.14) listed its 56
+  dependencies, flagged the 7 graveyard ones and surfaced
+  `"nock-legacy": "npm:nock@9.2.3"` — the npm-alias form our audit had misread
+  as a dead package (now handled and unit-tested). Our own `necro` MCP server
+  (`mcp/server.ts`) exposes the engine itself to Kiro: `exhume_repo`,
+  `plan_transplant` (read-only, auto-approved, used by the coroner agent) and
+  `apply_suture_and_verify` (writes a resurrected tree and can install + test
+  both trees). The same server ships as a Kiro **Power**
+  (`powers/reponecromancer/`, Agent Plugins format) with a `resurrect-repo`
+  skill, so another Kiro workspace gets the whole workflow in one import.
 
 ## Challenges
 
@@ -86,11 +111,19 @@ tests; the Express 3 API goes to 17/17 with lint green.
   two parsed passes.
 - Proving behaviour preservation without existing tests: characterization
   tests that run on both trees.
+- Real repos are humbling. The first Hall of the Risen batch showed the
+  engine bumping every outdated dependency to its latest major (ESM-only
+  majors break `require`), and swapping `coffee-script` for `coffeescript`
+  while the code still required the old name. Both are fixed: alive-but-old
+  packages are kept and flagged, and a dead package is only removed when no
+  code still requires it.
 
 ## Accomplishments
 
 - Every number in the UI is from a real run, reproducible with
-  `npm run necro:verify`.
+  `npm run necro:verify` or the *Resurrect real repos* workflow — and
+  `check:claims` keeps the README honest in CI.
+- The property tests found a real idempotency bug on their first run.
 - Zero-dependency generated tests (`node:test`) that run inside 2012-era CJS
   packages.
 
@@ -111,11 +144,11 @@ fflate · node:test · Vercel
 
 | Time | Shot | Voice-over |
 |---|---|---|
-| 0:00–0:15 | Morgue page, ECG beating | "npm is a graveyard. This is RepoNecromancer." |
-| 0:15–0:40 | Open `crypt-keeper` → Diagnose | "Cause of death: `GLOBAL`, `os.tmpDir()`, `util.print`. 0 of 10 tests pass on Node 22." |
-| 0:40–1:05 | Resurrect → terminal ritual | "Exhume, transplant, suture, galvanize, verify." |
-| 1:05–1:40 | Before/After: test board red → green, diff of `lib/crypt.js` | "Same generated suite on both trees. 10/10." |
-| 1:40–2:05 | Zombie widget: install fails → lint/build/tests green; diff of `$.browser` | "Bower, Grunt and PhantomJS, gone." |
-| 2:05–2:25 | Paste a real GitHub repo | "Works on real repos too." |
-| 2:25–2:55 | Kiro: specs, steering, hooks firing in the IDE | "Built spec-first with Kiro: specs, steering, hooks and MCP." |
-| 2:55–3:00 | Logo | "Raise dead repos. Prove they live." |
+| 0:00–0:15 | `/risen` → `LearnBoost/websocket.io`: Before/After board 2/8 → 8/8 | "npm is a graveyard. This 2012 WebSocket library now passes our generated suite on Node 22 — its own old tests are still red, and we show that too." |
+| 0:15–0:35 | Click "CI run ↗" → the GitHub Actions run | "Not a heuristic. Clone, install and test, both trees, in CI." |
+| 0:35–1:00 | `crypt-keeper` → Diagnose → Resurrect ritual | "Same engine on a Node 0.6 CLI: exhume, transplant, suture, galvanize, verify." |
+| 1:00–1:25 | Before/After 0/10 → 10/10, diff of `GLOBAL` → `globalThis` | "Same generated suite on both trees." |
+| 1:25–1:55 | Kiro IDE: chat calls `necro/exhume_repo` via the Power (0/10 → 10/10); then a red test → stop-gate BLOCK; `docs/gate-runs.log` | "Kiro drives the same engine through our own MCP Power — and the hooks won't let it stop, or push, on red." |
+| 1:55–2:25 | `/judge`: press Run idempotency ×1,000 → 1,000/1,000 | "And you can run the engine yourself, in the browser." |
+| 2:25–2:50 | Lab share → the certificate card; `/risen` "attempts that did not rise" | "Death to rebirth, with a receipt — and the failures, too." |
+| 2:50–3:00 | Logo + URL | "Raise dead repos — and say exactly how much is proven." |

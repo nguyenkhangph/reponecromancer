@@ -11,7 +11,7 @@ and **proves** they live. Kiroween 2026 — Resurrection track.
 
 1. Point it at a dead repo (GitHub URL or a bundled specimen).
 2. It explains *what killed it* (dependencies, config fossils, removed APIs).
-3. It produces a modern tree that installs and runs on Node 20/22.
+3. It produces a modern tree that installs and runs on Node 22/24 (supported LTS lines; see `engine/node-eol.ts`).
 4. It generates regression tests and runs them against **both** the corpse and
    the resurrected tree, so the difference is evidence, not marketing.
 

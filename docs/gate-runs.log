@@ -1,0 +1,28 @@
+# One line per run of a Kiro gate hook (scripts/gate-lib.mjs logGate).
+# "hook event on stdin" = Kiro invoked it as a hook; "no hook event" = run by hand or by the agent's shell.
+2026-11-28T18:11:03.465Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | Get-Content "d:\Projects\reponecromancer\engine\engine.test.ts" | Measure-Object -Line
+2026-11-28T18:11:20.477Z | stop-gate | BLOCK | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd| npm run test exit 1
+2026-11-28T18:11:23.488Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | Get-ChildItem "d:\Projects\reponecromancer\.kiro\specs" -Recurse -Filter "tasks.md" | Select-Object FullName
+2026-11-28T18:14:05.306Z | pre-push-gate | BLOCK | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | git push --dry-run — npm run test exit 1
+2026-11-28T18:14:13.331Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | npm test 2>&1; npm run typecheck 2>&1
+2026-11-28T18:14:25.661Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
+2026-11-28T18:14:28.417Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | git diff --name-only HEAD 2>&1; git status --short 2>&1
+2026-11-28T18:14:31.276Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | ls .kiro/specs/ 2>&1
+2026-11-28T18:15:05.441Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | Get-Content docs/kiro-log.md -Tail 10 2>&1
+2026-11-29T19:40:29.845Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | Get-ChildItem "d:\Projects\reponecromancer\.kiro\specs\golden-master-bugfix" | Select-Object Name
+2026-11-29T19:40:30.171Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | Get-Content "d:\Projects\reponecromancer\engine\configs.ts" | Select-Object -First 220 | Select-Object -Last 140
+2026-11-29T19:40:44.443Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | Select-String -Path "d:\Projects\reponecromancer\package.json" -Pattern "node|engines|target" | Select-Object LineNumber
+2026-11-29T19:40:56.085Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | New-Item -ItemType Directory -Force "d:\Projects\reponecromancer\.kiro\specs\node-eol-bugfix" | Out-Null; Write-Host "do
+2026-11-29T19:41:57.978Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
+2026-11-29T19:47:45.780Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
+2026-11-29T19:47:49.004Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | git -C "d:\Projects\reponecromancer" diff --name-only HEAD
+2026-11-29T19:47:49.218Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | git -C "d:\Projects\reponecromancer" status --short
+2026-11-29T19:47:56.503Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | Get-Content "d:\Projects\reponecromancer\docs\kiro-log.md" | Select-Object -Last 20
+2026-11-29T19:48:04.427Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | Get-Content "d:\Projects\reponecromancer\docs\kiro-log.md" -Raw | Select-String -Pattern "node-eol-bugfix spec created" 
+2026-11-29T19:48:19.103Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | [System.IO.File]::ReadAllBytes("d:\Projects\reponecromancer\docs\kiro-log.md") | Select-Object -Last 200 | ForEach-Objec
+2026-11-29T19:48:59.571Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | $line = "- 2026-11-29 `u{2014} node-eol-bugfix spec amended: R3 in ``bugfix.md`` split into critical/warning/no-finding 
+2026-11-29T19:49:31.510Z | pre-push-gate | skip | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | # Read raw content, replace the bad line, write back
+2026-11-29T19:54:24.679Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
+2026-11-29T20:08:22.631Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
+2026-11-29T20:16:08.840Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
+2026-11-29T20:25:55.400Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property

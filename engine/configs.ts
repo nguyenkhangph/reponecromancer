@@ -1,3 +1,4 @@
+import { stateOf, suggestMajor } from "./node-eol";
 import type { ConfigFinding, FileMap } from "./types";
 
 export interface ConfigOutcome {
@@ -81,7 +82,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: [20, 22]
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -91,7 +92,7 @@ jobs:
       - run: npm test
 `;
 
-export function analyzeConfigs(files: FileMap, pkg: any): ConfigOutcome {
+export function analyzeConfigs(files: FileMap, pkg: any, today: Date = new Date()): ConfigOutcome {
   const out: ConfigOutcome = { findings: [], deletes: [], adds: {}, scripts: {}, bowerDeps: {}, introducedDev: [], reasons: {} };
   const reason = (file: string, r: string) => (out.reasons[file] ??= []).push(r);
   const has = (p: string) => Object.prototype.hasOwnProperty.call(files, p);
@@ -105,16 +106,16 @@ export function analyzeConfigs(files: FileMap, pkg: any): ConfigOutcome {
       title: "Travis CI config",
       severity: "critical",
       cause: `travis-ci.org shut down in 2021${nodes.length ? `; targets Node ${nodes.join(", ")}` : ""}. CI has been silently dead.`,
-      remedy: "Replace with a GitHub Actions workflow on Node 20/22.",
+      remedy: "Replace with a GitHub Actions workflow on Node 22/24.",
     });
     out.deletes.push(".travis.yml");
     out.adds[".github/workflows/ci.yml"] = CI_WORKFLOW;
     reason(".travis.yml", "travis-ci.org is gone");
-    reason(".github/workflows/ci.yml", "Replaces Travis CI (Node 20 + 22 matrix)");
+    reason(".github/workflows/ci.yml", "Replaces Travis CI (Node 22 + 24 matrix)");
   } else if (!Object.keys(files).some((f) => f.startsWith(".github/workflows/"))) {
     out.findings.push({ id: "no-ci", file: "(none)", title: "No CI", severity: "info", cause: "Nothing verifies this repo on push.", remedy: "Add a GitHub Actions workflow." });
     out.adds[".github/workflows/ci.yml"] = CI_WORKFLOW;
-    reason(".github/workflows/ci.yml", "Adds CI on Node 20 + 22");
+    reason(".github/workflows/ci.yml", "Adds CI on Node 22 + 24");
   }
 
   if (has("bower.json")) {
@@ -195,15 +196,21 @@ export function analyzeConfigs(files: FileMap, pkg: any): ConfigOutcome {
   }
 
   const enginesNode: string | undefined = pkg?.engines?.node;
-  if (enginesNode && /^\D*0\.|^\D*([1-9]|1[0-7])(\D|$)/.test(enginesNode)) {
-    out.findings.push({
-      id: "engines",
-      file: "package.json",
-      title: `engines.node "${enginesNode}"`,
-      severity: "critical",
-      cause: "Pinned to a Node.js release that reached end-of-life years ago.",
-      remedy: 'Set engines.node to ">=20".',
-    });
+  if (enginesNode) {
+    const state = stateOf(enginesNode, today);
+    if (state === "all-eol" || state === "floor-eol") {
+      const suggested = `>=${suggestMajor(today)}`;
+      out.findings.push({
+        id: "engines",
+        file: "package.json",
+        title: `engines.node "${enginesNode}"`,
+        severity: state === "all-eol" ? "critical" : "warning",
+        cause: state === "all-eol"
+          ? "Pinned to a Node.js release that reached end-of-life years ago."
+          : "Minimum Node.js version has reached end-of-life; range still allows supported versions.",
+        remedy: `Set engines.node to "${suggested}".`,
+      });
+    }
   }
 
   if (!has(".nvmrc")) {

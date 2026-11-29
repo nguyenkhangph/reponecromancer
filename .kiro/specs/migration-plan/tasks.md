@@ -12,3 +12,4 @@
 - [x] 10. Verify on all specimens with lint + build checks (`npm run necro:verify`)
 - [x] 11. Callback → async/await suggestions (flag-only, stretch) — _Req 7_
 - [ ] TODO: add a Requirement 8 covering fs.exists, url.parse, and domain flag-only rules (currently undocumented in requirements.md)
+- [x] 12. Property tests (`engine/codemods.property.test.ts`) and mutation check (`scripts/mutants.ts`, opt-in `sabotage` option) over one fixture per rule (`engine/fixtures.ts`)

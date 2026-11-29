@@ -30,13 +30,39 @@ export interface RisenRecord {
 
 const DIR = join(process.cwd(), "data", "risen");
 
-export function listRisen(): RisenRecord[] {
+/** All receipts, including repos that did not rise (shown for honesty). */
+export function listAttempts(): RisenRecord[] {
   if (!existsSync(DIR)) return [];
   return readdirSync(DIR)
     .filter((f) => f.endsWith(".json"))
     .map((f) => JSON.parse(readFileSync(join(DIR, f), "utf8")) as RisenRecord)
-    .filter((r) => r.green)
     .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/**
+ * Risen = the resurrected tree is fully green AND strictly better than the
+ * legacy tree (the legacy install failed, or fewer legacy tests passed).
+ * A repo that was green before and after was never dead.
+ */
+export function isRisen(r: RisenRecord): boolean {
+  const b = r.verify.before;
+  const a = r.verify.after;
+  const improved = !b.install.ok || b.tests.pass < a.tests.pass;
+  return r.green && improved;
+}
+
+export function attemptVerdict(r: RisenRecord): string {
+  if (isRisen(r)) return "risen";
+  if (r.green) return "already alive — green before and after";
+  const b = r.verify.before.tests;
+  const a = r.verify.after.tests;
+  if (!r.verify.after.install.ok) return "resurrected tree does not install";
+  if (a.pass + a.fail === 0) return "nothing to test (no characterization tests generated)";
+  return `still dead — ${a.pass}/${a.pass + a.fail} after vs ${b.pass}/${b.pass + b.fail} before`;
+}
+
+export function listRisen(): RisenRecord[] {
+  return listAttempts().filter(isRisen);
 }
 
 export function getRisen(id: string): RisenRecord | null {

@@ -9,3 +9,6 @@
 - [x] 7. Zip download with NECROPSY.md — _Req 4.3_
 - [x] 8. `/exhume` client page + `/api/resurrect` — _Req 1.2, 4.4_
 - [x] 9. Shareable permalink for exhumed repos (stretch)
+- [x] 10. Hall of the Risen: `/risen` (risen = green after AND better than before; failed attempts listed with verdicts) and `/risen/[id]` labs with CI-run links
+- [x] 11. `/judge`: 60-second walkthrough, live in-browser idempotency run over the rule fixtures, Kiro feature → file → commit map, honest limits
+- [x] 12. Death → Rebirth certificate as the Open Graph image for `/lab/[id]` and `/risen/[id]`; "Share certificate" button
