@@ -7,7 +7,7 @@ PARTIAL row must start its proof with `Missing:`.
 | # | Claim | Where | Status | Proof, or what is missing |
 |---|---|---|---|---|
 | C1 | "31 AST codemod rules" | README.md:26 | TRUE | `Object.keys(RULES).length` in `engine/codemods.ts`; checked by `check:claims` |
-| C2 | "tests 14/17 (server dies on `util.puts`)" | README.md:34 | TRUE | `data/presets/ghost-todo-api.json` → `verify.before` |
+| C2 | "tests 16/17 (server dies on `util.puts`)" | README.md:34 | TRUE | `data/presets/ghost-todo-api.json` → `verify.before` |
 | C3 | "tests **0/10** (`GLOBAL is not defined`)" | README.md:35 | TRUE | `data/presets/crypt-keeper-cli.json` → `verify.before` |
 | C4 | "**install fails** (bower)" | README.md:36 | TRUE | `data/presets/bower-zombie-widget.json` → `verify.before.install.ok = false` |
 | C5 | "install ✅ · **7/7** · lint ✅ · build ✅" | README.md:36 | TRUE | same file → `verify.after` |
