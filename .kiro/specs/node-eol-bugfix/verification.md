@@ -8,9 +8,7 @@
 | `check:mutants` | — | pass |
 | `check:claims` | — | ok |
 | `build:power` | `--target=node20`, not rebuilt after review fixes | rebuilt in `e6c8a49`, `--target=node22` |
-| `necro:verify bower-todo-app` (bower install) | FAILED | 7/7 pass |
-| `necro:verify crypt` | 0/10 | 10/10 |
-| `necro:verify ghost-todo-api` | 16/17 | 17/17 |
+| `necro:verify` (legacy tree → resurrected tree, same before and after the fix) | bower-zombie-widget install FAILED → 7/7 · crypt-keeper-cli 0/10 → 10/10 · ghost-todo-api 16/17 → 17/17 | unchanged |
 
 CI run #45 failed because the Power bundle had not been rebuilt after the
 review-fix commit (`ea00417`). Commit `e6c8a49` rebuilt it; CI #46 (Node 22,
@@ -28,11 +26,12 @@ The search excluded `node_modules/`, `docs/kiro-sessions/`, `data/risen/`,
 
 | File | Line | Hit | Action |
 |---|---|---|---|
-| `.kiro/specs/audit-engine/requirements.md:45` | `ci.yml` for Node 20 and 22 | Historical spec written before this fix; describes the behaviour that existed then. Keep — specs are immutable records. |
-| `.kiro/specs/audit-engine/requirements.md:49` | `rewrite it to >=20` | Same spec, same rationale. Keep. |
-| `.kiro/steering/product.md:14` | `runs on Node 20/22` | Steering copy still names 20. **Update to `Node 22/24`** to match the fixed engine output. |
+| `.kiro/specs/audit-engine/requirements.md:45, 49` | Node 20 and 22, `>=20` | That spec still describes current behaviour, so it was updated in review (Claude) with a "changed by node-eol-bugfix" note. |
+| `.kiro/steering/product.md:14` | `runs on Node 20/22` | Updated in review (Claude) to Node 22/24. |
 | `engine/configs.test.ts:43–44` | `'>=20' triggers engines finding` | Test exercises the `floor-eol` path for a Node 20 range; the range is intentionally EOL. Keep — the test must stay as written. |
 | `engine/knowledge.ts:73` | `node:test is built into Node 20+` | Historical fact: `node:test` shipped in Node 18 and was stable in Node 20. Not a recommendation. Keep. |
 | `engine/node-eol.test.ts:65–66` | `stateOf('>=20', …) returns 'floor-eol'` | Test input proving `>=20` is detected as floor-EOL. Keep. |
 | `powers/reponecromancer/server/necro.mjs` | bundled copy of `knowledge.ts` | Bundle contains the same `node:test built into Node 20+` historical string from `knowledge.ts`. Stays in sync automatically on the next `build:power`; no manual action needed. |
-| `powers/reponecromancer/skills/resurrect-repo/SKILL.md:9` | `Node 20+` | Minimum runtime stated in the skill description. **Update to `Node 22+`** to match `package.json engines` and `build:power --target=node22`. |
+| `powers/reponecromancer/skills/resurrect-repo/SKILL.md:9` | `Node 20+` | Updated in review (Claude) to Node 22+. |
+
+_Review note (Claude, 2026-11-30): the `necro:verify` row first listed the legacy→resurrected counts as if they were before/after this fix, and named a non-existent `bower-todo-app`; corrected. The three Node 20 hits marked for update were fixed in the same review commit._

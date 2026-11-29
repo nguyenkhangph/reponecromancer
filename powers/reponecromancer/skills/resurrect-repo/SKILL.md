@@ -6,7 +6,7 @@ description: Use when the user wants to revive, modernise or audit an abandoned 
 # Resurrect a dead repo with the necro MCP
 
 The `necro` server runs the RepoNecromancer engine from a self-contained
-bundle inside this Power (`server/necro.mjs`, Node 20+). Kiro starts it in
+bundle inside this Power (`server/necro.mjs`, Node 22+). Kiro starts it in
 the Power's own folder, so **always pass absolute paths** for local targets
 and for `out` (e.g. the workspace path + `/presets/ghost-todo-api`).
 GitHub targets (`owner/name`) work from anywhere.
