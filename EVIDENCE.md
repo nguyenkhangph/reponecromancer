@@ -14,7 +14,7 @@ on every CI run.
 | ghost-todo-api 16/17 → 17/17 | legacy server dies on `util.puts`; resurrected tree green + lint, golden-master route shapes match | `npm run necro:verify -- ghost-todo-api` | `data/presets/ghost-todo-api.json` |
 | crypt-keeper-cli 0/10 → 10/10 | legacy modules die on `GLOBAL`; resurrected tree green | `npm run necro:verify -- crypt-keeper-cli` | `data/presets/crypt-keeper-cli.json` |
 | bower-zombie-widget install fails → 7/7 | Bower postinstall fails on the corpse; resurrected tree installs, 7/7, lint + build | `npm run necro:verify -- bower-zombie-widget` | `data/presets/bower-zombie-widget.json` |
-| 2 real public repos risen | CI-verified: legacy tree fails, resurrected tree fully green, same generated suite | Actions → *Resurrect real repos* with `LearnBoost/websocket.io DanielBaulig/chat.io` | `data/risen/*.json` (each has `ciRunUrl`); `/risen` |
+| 2 real public repos risen | CI-verified: legacy tree fails, resurrected tree fully green, same generated suite | Actions → *Resurrect real repos* with `LearnBoost/websocket.io DanielBaulig/chat.io` | `data/risen/*.json` (each has `ciRunUrl`); `/risen` <br>Re-verified 2026-11-30 after `node-eol-bugfix` (run 46308494087): same results, receipts now recommend `>=22` |
 | LearnBoost/websocket.io 2/8 → 8/8 | `process.EventEmitter` removed from Node broke 6 of 8 modules at load | as above | `data/risen/learnboost--websocket.io.json` |
 | DanielBaulig/chat.io 0/1 → 1/1 | `process.EventEmitter` broke the library at load | as above | `data/risen/danielbaulig--chat.io.json` |
 | 13 real repos attempted, 11 did not rise | every attempt keeps its receipt and verdict | `/risen` → "Attempts that did not rise" | `data/risen/*.json` |
