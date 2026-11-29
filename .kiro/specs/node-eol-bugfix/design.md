@@ -1,5 +1,19 @@
 # Design — Node EOL bugfix
 
+## Corrections applied during implementation
+
+**Correction 1 — No `new Date()` inside engine logic.**
+`analyzeConfigs` signature changed to `analyzeConfigs(files, pkg, today: Date = new Date())`.
+`renderNecropsy` signature changed to `renderNecropsy(r, verify?, today: Date = new Date())`.
+`ResurrectOptions` gained an optional `today?: Date`; `resurrect()` resolves it once and passes it to `analyzeConfigs` and `suggestMajor`. All test calls to `resurrect()` and `analyzeConfigs` pass `new Date("2026-11-29")` so results never change with the real clock.
+
+**Correction 2 — `npm test` also runs `engine/node-eol.test.ts`.**
+The `"test"` script in `package.json` was changed to:
+`"node --import tsx --test engine/engine.test.ts engine/node-eol.test.ts engine/configs.test.ts"`
+(configs.test.ts was added for task 9).
+
+---
+
 ## 1. Single source of truth: engine/node-eol.ts
 
 A new file `engine/node-eol.ts` owns all Node.js EOL knowledge. It is

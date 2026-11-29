@@ -75,9 +75,9 @@ test("resurrect() produces a coherent package.json against an offline registry",
     "package.json": JSON.stringify({ name: "x", engines: { node: "0.10" }, dependencies: { express: "3.4.8", request: "2.34.0", moment: "2.5.1" } }),
     "index.js": `var request = require('request');\nvar moment = require('moment');\nmodule.exports = function () { return moment().toISOString(); };\n`,
   };
-  const r = await resurrect(files, { registry });
+  const r = await resurrect(files, { registry, today: new Date("2026-11-29") });
   const pkg = JSON.parse(applyPatches(files, r)["package.json"]);
-  assert.equal(pkg.engines.node, ">=20");
+  assert.equal(pkg.engines.node, ">=22");
   assert.deepEqual(pkg.dependencies, { dayjs: "^1.11.13", express: "^5.1.0" });
   assert.ok(r.patches.some((p) => p.path === "necro-compat/request.js" && p.kind === "added"));
   assert.ok(r.vitals.pulseAfter > r.vitals.pulseBefore);
@@ -89,7 +89,7 @@ test("request-promise is flagged as deprecated in the graveyard", async () => {
     "package.json": JSON.stringify({ name: "x", dependencies: { "request-promise": "^4.2.6" } }),
     "index.js": `var rp = require('request-promise');\nrp('https://example.com').then(console.log);\n`,
   };
-  const r = await resurrect(files, { registry });
+  const r = await resurrect(files, { registry, today: new Date("2026-11-29") });
   const rpDep = r.deps.find((d) => d.name === "request-promise")!;
   assert.equal(rpDep.status, "deprecated");
   assert.equal(rpDep.action.type, "remove");
@@ -175,7 +175,7 @@ test("callback-to-promise: ignores a non-fs object with readFile method", () => 
 
 test("npm: aliases are looked up by their target package", async () => {
   const registry = snapshotRegistry({ typescript: { latest: "5.6.0" } });
-  const r = await resurrect({ "package.json": JSON.stringify({ name: "x", devDependencies: { ts2: "npm:typescript@^2.9.2", local: "file:../x" } }) }, { registry });
+  const r = await resurrect({ "package.json": JSON.stringify({ name: "x", devDependencies: { ts2: "npm:typescript@^2.9.2", local: "file:../x" } }) }, { registry, today: new Date("2026-11-29") });
   const ts2 = r.deps.find((d) => d.name === "ts2")!;
   assert.equal(ts2.status, "outdated");
   assert.equal(r.deps.find((d) => d.name === "local")!.status, "unknown");
@@ -207,7 +207,7 @@ test("a binding required twice with var is fully removed (idempotency counterexa
 
 test("outdated packages without codemods are kept; known majors (express) are upgraded", async () => {
   const registry = snapshotRegistry({ express: { latest: "5.1.0" }, chalk: { latest: "5.3.0" } });
-  const r = await resurrect({ "package.json": JSON.stringify({ name: "x", dependencies: { express: "3.4.8", chalk: "^1.0.0" } }) }, { registry });
+  const r = await resurrect({ "package.json": JSON.stringify({ name: "x", dependencies: { express: "3.4.8", chalk: "^1.0.0" } }) }, { registry, today: new Date("2026-11-29") });
   const pkg = JSON.parse(r.patches.find((p) => p.path === "package.json")!.after!);
   assert.equal(pkg.dependencies.express, "^5.1.0");
   assert.equal(pkg.dependencies.chalk, "^1.0.0", "an ESM-only major must not be forced on CJS code");
@@ -220,7 +220,7 @@ test("a dead package that the code still require()s is kept, not swapped (jasmin
     "package.json": JSON.stringify({ name: "x", dependencies: { "coffee-script": "1.0.1", "body-parser": "1.0.0" } }),
     "lib/a.js": "var coffee = require('coffee-script');\nvar bp = require('body-parser/lib/json');\nmodule.exports = [coffee, bp];\n",
   };
-  const r = await resurrect(files, { registry });
+  const r = await resurrect(files, { registry, today: new Date("2026-11-29") });
   const pkg = JSON.parse(r.patches.find((p) => p.path === "package.json")!.after!);
   assert.equal(pkg.dependencies["coffee-script"], "1.0.1");
   assert.equal(pkg.dependencies["body-parser"], "1.0.0");

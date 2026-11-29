@@ -31,7 +31,7 @@ hooks and MCP (see [`/.kiro`](.kiro) and the "Built with Kiro" section below).
 
 | Specimen | Legacy tree | Resurrected tree |
 |---|---|---|
-| `ghost-todo-api` — Express 3 API, request, moment, node-uuid, Travis | install ✅ · tests 16/17 (server dies on `util.puts`) | install ✅ · **17/17** · lint ✅ |
+| `ghost-todo-api` — Express 3 API, request, moment, node-uuid, Travis | install ✅ · tests 14/17 (server dies on `util.puts`) | install ✅ · **17/17** · lint ✅ |
 | `crypt-keeper-cli` — Node 0.6 CLI, optimist, left-pad, mkdirp, rimraf | install ✅ · tests **0/10** (`GLOBAL is not defined`) | install ✅ · **10/10** |
 | `jquery-zombie-countdown` — jQuery 1.11, Bower, Grunt, PhantomJS | **install fails** (bower) | install ✅ · **7/7** · lint ✅ · build ✅ |
 

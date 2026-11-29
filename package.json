@@ -6,13 +6,13 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --import tsx --test engine/engine.test.ts",
+    "test": "node --import tsx --test engine/engine.test.ts engine/node-eol.test.ts engine/configs.test.ts",
     "typecheck": "tsc --noEmit",
     "necro": "tsx cli/necro.ts",
     "necro:verify": "tsx scripts/verify-presets.ts",
@@ -21,7 +21,7 @@
     "check:claims": "tsx scripts/check-claims.ts",
     "test:mcp": "node --import tsx --test mcp/smoke.test.ts",
     "mcp": "tsx mcp/server.ts",
-    "build:power": "esbuild mcp/server.ts --bundle --platform=node --format=esm --target=node20 --legal-comments=none --outfile=powers/reponecromancer/server/necro.mjs --banner:js=\"import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);\" && node -e \"require('fs').mkdirSync('powers/reponecromancer/scripts',{recursive:true});require('fs').copyFileSync('scripts/json-reporter.mjs','powers/reponecromancer/scripts/json-reporter.mjs')\""
+    "build:power": "esbuild mcp/server.ts --bundle --platform=node --format=esm --target=node22 --legal-comments=none --outfile=powers/reponecromancer/server/necro.mjs --banner:js=\"import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);\" && node -e \"require('fs').mkdirSync('powers/reponecromancer/scripts',{recursive:true});require('fs').copyFileSync('scripts/json-reporter.mjs','powers/reponecromancer/scripts/json-reporter.mjs')\""
   },
   "dependencies": {
     "@babel/parser": "^8.1.3",

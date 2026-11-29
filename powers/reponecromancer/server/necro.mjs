@@ -51994,6 +51994,80 @@ var StdioServerTransport = class {
 import { existsSync as existsSync2, mkdirSync as mkdirSync2, readdirSync as readdirSync2, readFileSync as readFileSync2, statSync as statSync2, writeFileSync as writeFileSync2 } from "node:fs";
 import { basename, dirname as dirname2, join as join2, relative as relative2, resolve as resolve2 } from "node:path";
 
+// engine/node-eol.ts
+var NODE_EOL_TABLE = {
+  0: "2011-07-01",
+  4: "2018-04-30",
+  6: "2019-04-30",
+  8: "2019-12-31",
+  10: "2021-04-30",
+  12: "2022-04-30",
+  14: "2023-04-30",
+  16: "2024-09-11",
+  18: "2025-04-30",
+  20: "2026-04-30",
+  22: "2027-04-30",
+  24: "2028-04-30"
+  // provisional
+};
+function majorsFromRange(range) {
+  const ceiling = Math.max(...Object.keys(NODE_EOL_TABLE).map(Number));
+  const result = [];
+  const r = range.trim();
+  const zeroDot = /^0\.\d/.test(r) || /^>=?\s*0\.\d/.test(r);
+  if (zeroDot) {
+    if (NODE_EOL_TABLE[0] !== void 0) result.push(0);
+    return result;
+  }
+  const caretTilde = r.match(/^[~^]=?\s*(\d+)(?!\s*\.\s*\d)/);
+  if (caretTilde) {
+    const m = parseInt(caretTilde[1], 10);
+    if (NODE_EOL_TABLE[m] !== void 0) result.push(m);
+    return result;
+  }
+  const lowerMatch = r.match(/^[>]=?\s*(\d+)/);
+  const lowerMajor = lowerMatch ? parseInt(lowerMatch[1], 10) : NaN;
+  const upperMatch = r.match(/<\s*=?\s*(\d+)/);
+  const upperExclusive = upperMatch ? upperMatch[0].includes("=") ? parseInt(upperMatch[1], 10) + 1 : parseInt(upperMatch[1], 10) : Infinity;
+  if (!isNaN(lowerMajor)) {
+    for (const key of Object.keys(NODE_EOL_TABLE).map(Number).sort((a, b) => a - b)) {
+      if (key >= lowerMajor && key < upperExclusive) result.push(key);
+    }
+    return result;
+  }
+  const exactMatch = r.match(/^(\d+)(?:\..*)?$/);
+  if (exactMatch) {
+    const m = parseInt(exactMatch[1], 10);
+    if (NODE_EOL_TABLE[m] !== void 0) result.push(m);
+    return result;
+  }
+  return result;
+}
+function stateOf(range, today) {
+  const majors = majorsFromRange(range);
+  if (majors.length === 0) return "unknown";
+  const todayMs = today.getTime();
+  const withEol = majors.map((m) => ({ m, eol: NODE_EOL_TABLE[m] })).filter((x2) => x2.eol !== void 0);
+  if (withEol.length === 0) return "unknown";
+  const allEol = withEol.every((x2) => new Date(x2.eol).getTime() < todayMs);
+  if (allEol) return "all-eol";
+  const lowestMajor = Math.min(...withEol.map((x2) => x2.m));
+  const lowestEol = withEol.find((x2) => x2.m === lowestMajor).eol;
+  const lowestIsEol = new Date(lowestEol).getTime() < todayMs;
+  if (lowestIsEol) return "floor-eol";
+  return "supported";
+}
+function suggestMajor(today) {
+  const todayMs = today.getTime();
+  const evens = Object.keys(NODE_EOL_TABLE).map(Number).filter((m) => m % 2 === 0).sort((a, b) => a - b);
+  for (const m of evens) {
+    const eol = NODE_EOL_TABLE[m];
+    if (eol && new Date(eol).getTime() >= todayMs) return m;
+  }
+  const maxEven = Math.max(...evens);
+  return maxEven + 2;
+}
+
 // node_modules/@jridgewell/sourcemap-codec/dist/sourcemap-codec.mjs
 var comma = ",".charCodeAt(0);
 var semicolon = ";".charCodeAt(0);
@@ -54229,7 +54303,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: [20, 22]
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54238,7 +54312,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm test
 `;
-function analyzeConfigs(files, pkg) {
+function analyzeConfigs(files, pkg, today = /* @__PURE__ */ new Date()) {
   const out = { findings: [], deletes: [], adds: {}, scripts: {}, bowerDeps: {}, introducedDev: [], reasons: {} };
   const reason = (file2, r) => (out.reasons[file2] ??= []).push(r);
   const has = (p) => Object.prototype.hasOwnProperty.call(files, p);
@@ -54251,16 +54325,16 @@ function analyzeConfigs(files, pkg) {
       title: "Travis CI config",
       severity: "critical",
       cause: `travis-ci.org shut down in 2021${nodes.length ? `; targets Node ${nodes.join(", ")}` : ""}. CI has been silently dead.`,
-      remedy: "Replace with a GitHub Actions workflow on Node 20/22."
+      remedy: "Replace with a GitHub Actions workflow on Node 22/24."
     });
     out.deletes.push(".travis.yml");
     out.adds[".github/workflows/ci.yml"] = CI_WORKFLOW;
     reason(".travis.yml", "travis-ci.org is gone");
-    reason(".github/workflows/ci.yml", "Replaces Travis CI (Node 20 + 22 matrix)");
+    reason(".github/workflows/ci.yml", "Replaces Travis CI (Node 22 + 24 matrix)");
   } else if (!Object.keys(files).some((f) => f.startsWith(".github/workflows/"))) {
     out.findings.push({ id: "no-ci", file: "(none)", title: "No CI", severity: "info", cause: "Nothing verifies this repo on push.", remedy: "Add a GitHub Actions workflow." });
     out.adds[".github/workflows/ci.yml"] = CI_WORKFLOW;
-    reason(".github/workflows/ci.yml", "Adds CI on Node 20 + 22");
+    reason(".github/workflows/ci.yml", "Adds CI on Node 22 + 24");
   }
   if (has("bower.json")) {
     let bower = {};
@@ -54337,15 +54411,19 @@ function analyzeConfigs(files, pkg) {
     });
   }
   const enginesNode = pkg?.engines?.node;
-  if (enginesNode && /^\D*0\.|^\D*([1-9]|1[0-7])(\D|$)/.test(enginesNode)) {
-    out.findings.push({
-      id: "engines",
-      file: "package.json",
-      title: `engines.node "${enginesNode}"`,
-      severity: "critical",
-      cause: "Pinned to a Node.js release that reached end-of-life years ago.",
-      remedy: 'Set engines.node to ">=20".'
-    });
+  if (enginesNode) {
+    const state = stateOf(enginesNode, today);
+    if (state === "all-eol" || state === "floor-eol") {
+      const suggested = `>=${suggestMajor(today)}`;
+      out.findings.push({
+        id: "engines",
+        file: "package.json",
+        title: `engines.node "${enginesNode}"`,
+        severity: state === "all-eol" ? "critical" : "warning",
+        cause: state === "all-eol" ? "Pinned to a Node.js release that reached end-of-life years ago." : "Minimum Node.js version has reached end-of-life; range still allows supported versions.",
+        remedy: `Set engines.node to "${suggested}".`
+      });
+    }
   }
   if (!has(".nvmrc")) {
     out.adds[".nvmrc"] = "22\n";
@@ -54689,7 +54767,8 @@ async function resurrect(files, opts) {
   } catch {
     throw new Error("package.json is not valid JSON.");
   }
-  const configs = analyzeConfigs(files, pkg);
+  const today = opts.today ?? /* @__PURE__ */ new Date();
+  const configs = analyzeConfigs(files, pkg, today);
   const after = { ...files };
   const patches = [];
   const code2 = [];
@@ -54729,7 +54808,7 @@ async function resurrect(files, opts) {
   const tests = generateTests(after, pkg);
   const testPaths = tests.map((t) => t.path);
   const nextPkg = { ...pkg };
-  nextPkg.engines = { ...pkg.engines ?? {}, node: ">=20" };
+  nextPkg.engines = { ...pkg.engines ?? {}, node: `>=${suggestMajor(today)}` };
   const scripts = { ...pkg.scripts ?? {} };
   const necroTest = testPaths.length ? `node --test ${testPaths.join(" ")}` : null;
   if (necroTest) {
@@ -54752,7 +54831,7 @@ async function resurrect(files, opts) {
     before: files["package.json"],
     after: pkgAfter,
     reasons: [
-      `engines.node \u2192 ">=20"`,
+      `engines.node \u2192 ">=${suggestMajor(today)}"`,
       ...deps.findings.filter((d) => d.action.type !== "keep").map((d) => `${d.name}: ${d.action.type}${d.action.to ? " \u2192 " + d.action.to : ""}${d.action.range ? " " + d.action.range : ""}`),
       ...deps.added.map((a) => `+ ${a.name} ${a.range} (${a.reason})`),
       necroTest ? "test script \u2192 generated node:test suite" : ""
@@ -54805,7 +54884,7 @@ async function resurrect(files, opts) {
     {
       phase: "verify",
       title: "Verify pulse",
-      items: [`npm install on Node 20/22`, necroTest ? `npm test \u2192 ${necroTest}` : "npm test", configs.scripts.lint ? "npm run lint" : "", configs.scripts.build ? "npm run build" : ""].filter(Boolean)
+      items: [`npm install on Node ${suggestMajor(today)}/${suggestMajor(today) + 2}`, necroTest ? `npm test \u2192 ${necroTest}` : "npm test", configs.scripts.lint ? "npm run lint" : "", configs.scripts.build ? "npm run build" : ""].filter(Boolean)
     }
   ];
   const allSev = [...deps.findings.filter((d) => d.status !== "healthy" && d.status !== "unknown").map((d) => d.severity), ...configs.findings.map((c) => c.severity), ...code2.filter((c) => c.rule !== "callback-to-promise").map((c) => c.severity)];
@@ -55439,14 +55518,14 @@ async function fetchViaZip(ref, timeout) {
 
 // engine/report.ts
 var ICON = { fatal: "\u2620\uFE0F", critical: "\u{1FA78}", warning: "\u{1F56F}\uFE0F", info: "\u{1F47B}" };
-function renderNecropsy(r, verify) {
+function renderNecropsy(r, verify, today = /* @__PURE__ */ new Date()) {
   const v = r.vitals;
   const lines = [];
   lines.push(`# Necropsy report \u2014 ${v.name}`, "");
   lines.push(`Generated by [RepoNecromancer](https://github.com/nguyenkhangph/reponecromancer) v${r.engineVersion} on ${r.generatedAt.slice(0, 10)}.`, "");
   lines.push(`| | |`, `|---|---|`);
   lines.push(`| Pulse | **${v.pulseBefore}% \u2192 ${v.pulseAfter}%** |`);
-  lines.push(`| Declared Node | ${v.declaredNode ?? "\u2014"} \u2192 >=20 |`);
+  lines.push(`| Declared Node | ${v.declaredNode ?? "\u2014"} \u2192 >=${suggestMajor(today)} |`);
   lines.push(`| Sources scanned | ${v.jsFiles} files, ${v.totalLines} lines |`);
   lines.push(`| Cause of death | ${v.causeOfDeath} |`, "");
   lines.push(`## Dependencies`, "", `| Package | Declared | Latest | Status | Action |`, `|---|---|---|---|---|`);

@@ -1,3 +1,4 @@
+import { suggestMajor } from "./node-eol";
 import { applyCodemods, RULES } from "./codemods";
 import { analyzeConfigs } from "./configs";
 import { auditDependencies } from "./deps";
@@ -39,6 +40,7 @@ function requiredPackages(files: FileMap): Set<string> {
 export interface ResurrectOptions {
   registry: RegistryLookup;
   now?: Date;
+  today?: Date;
 }
 
 export async function resurrect(files: FileMap, opts: ResurrectOptions): Promise<NecropsyReport> {
@@ -51,8 +53,10 @@ export async function resurrect(files: FileMap, opts: ResurrectOptions): Promise
     throw new Error("package.json is not valid JSON.");
   }
 
+  const today = opts.today ?? new Date();
+
   // 1. Exhume: config fossils
-  const configs = analyzeConfigs(files, pkg);
+  const configs = analyzeConfigs(files, pkg, today);
 
   // 2. Suture: AST codemods over every scannable source file
   const after: FileMap = { ...files };
@@ -100,7 +104,7 @@ export async function resurrect(files: FileMap, opts: ResurrectOptions): Promise
   const testPaths = tests.map((t) => t.path);
 
   const nextPkg: any = { ...pkg };
-  nextPkg.engines = { ...(pkg.engines ?? {}), node: ">=20" };
+  nextPkg.engines = { ...(pkg.engines ?? {}), node: `>=${suggestMajor(today)}` };
   const scripts: Record<string, string> = { ...(pkg.scripts ?? {}) };
   const necroTest = testPaths.length ? `node --test ${testPaths.join(" ")}` : null;
   if (necroTest) {
@@ -123,7 +127,7 @@ export async function resurrect(files: FileMap, opts: ResurrectOptions): Promise
     before: files["package.json"],
     after: pkgAfter,
     reasons: [
-      `engines.node → ">=20"`,
+      `engines.node → ">=${suggestMajor(today)}"`,
       ...deps.findings.filter((d) => d.action.type !== "keep").map((d) => `${d.name}: ${d.action.type}${d.action.to ? " → " + d.action.to : ""}${d.action.range ? " " + d.action.range : ""}`),
       ...deps.added.map((a) => `+ ${a.name} ${a.range} (${a.reason})`),
       necroTest ? "test script → generated node:test suite" : "",
@@ -179,7 +183,7 @@ export async function resurrect(files: FileMap, opts: ResurrectOptions): Promise
     {
       phase: "verify",
       title: "Verify pulse",
-      items: [`npm install on Node 20/22`, necroTest ? `npm test → ${necroTest}` : "npm test", configs.scripts.lint ? "npm run lint" : "", configs.scripts.build ? "npm run build" : ""].filter(Boolean),
+      items: [`npm install on Node ${suggestMajor(today)}/${suggestMajor(today) + 2}`, necroTest ? `npm test → ${necroTest}` : "npm test", configs.scripts.lint ? "npm run lint" : "", configs.scripts.build ? "npm run build" : ""].filter(Boolean),
     },
   ];
 
