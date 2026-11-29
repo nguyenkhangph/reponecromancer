@@ -1,4 +1,4 @@
-# Kiro log
+﻿# Kiro log
 
 One dated line per Kiro session that changed files. Appended by the `Keep specs honest` Stop hook (`.kiro/hooks/spec-sync.json`) from 2026-11-28; earlier lines were reconstructed from the git history and the session screenshots.
 
@@ -11,3 +11,5 @@ One dated line per Kiro session that changed files. Appended by the `Keep specs 
 - 2026-11-29 (Kiro wrote 2026-07-14; date corrected by us) — no spec tasks: ran necro MCP tools (exhume_repo, plan_transplant, apply_suture_and_verify) against presets/crypt-keeper-cli; output written to out/crypt-keeper-cli; verify: before 0/10 → after 10/10, pulse 21% → 100%; no source files changed, no tasks ticked
 - 2026-11-29 (Kiro wrote 2026-07-14; date corrected by us) — no spec tasks: added intentionally failing "gate probe" test to engine/engine.test.ts per user instruction; no checks run (user prohibited)
 - 2026-11-29 (Kiro wrote 2026-07-14; date corrected by us) — no spec tasks: removed gate probe from engine/engine.test.ts (pre-push hook blocked `git push --dry-run`); checks: `npm test` 20/20 pass, `npm run typecheck` clean
+- 2026-11-29 — node-eol-bugfix spec created: `.kiro/specs/node-eol-bugfix/bugfix.md`, `design.md`, `tasks.md` (9 tasks, all open); no code changed; no checks run
+- 2026-11-29 — node-eol-bugfix spec amended: R3 in `bugfix.md` split into critical/warning/no-finding levels; `stateOf` return type in `design.md` updated to `"all-eol" | "floor-eol" | "supported" | "unknown"`; task 2 and test cases in `tasks.md` updated to match; no code changed; no checks run
