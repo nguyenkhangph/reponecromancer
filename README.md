@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/nguyenkhangph/reponecromancer/actions/workflows/ci.yml/badge.svg)](https://github.com/nguyenkhangph/reponecromancer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-8dff5c.svg)](LICENSE) [![Live lab](https://img.shields.io/badge/live-reponecromancer.fun-a983ff.svg)](https://www.reponecromancer.fun)
 
-**Raise dead repos. Prove they live.**
+**Raise dead repos — and say exactly how much is proven.**
 
 RepoNecromancer exhumes abandoned JavaScript/Node.js projects, diagnoses what
 killed them, transplants dead dependencies, patches breaking changes with
-deterministic **AST codemods**, and proves the patient is alive with
+deterministic **AST codemods**, and checks the result with
 **generated regression tests** that run against both the corpse and the
 resurrected tree on Node 22.
 

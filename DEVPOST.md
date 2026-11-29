@@ -3,7 +3,7 @@
 **Live lab:** https://www.reponecromancer.fun · **For judges:** https://www.reponecromancer.fun/judge · **Real repos:** https://www.reponecromancer.fun/risen · **Repo:** https://github.com/nguyenkhangph/reponecromancer
 
 
-**Track:** Resurrection · **Bonus:** Kiro Crew, Best Demo
+**Track:** Resurrection · **Bonus:** Best Demo
 
 ## Inspiration
 
@@ -43,8 +43,11 @@ with lint green.
 clones a real abandoned repo at a pinned commit, runs the engine, and
 installs + tests both trees on Node 22. `LearnBoost/websocket.io` goes from
 2/8 modules loading to 8/8 (`process.EventEmitter` was removed from Node);
-`DanielBaulig/chat.io` from 0/1 to 1/1. We attempted 13 repos and list the 11
-that did not rise, with the reason, on the same page.
+`DanielBaulig/chat.io` from 0/1 to 1/1. That is "risen under generated
+tests", not "restored": both repos' own 2012 `npm test` suites are still red
+(they need old `make` targets and test dependencies), and each receipt shows
+it. We attempted 13 repos and list the 11 that did not rise, with the reason,
+on the same page.
 
 **Quality gates.** fast-check properties (idempotent, output always parses,
 inert code untouched, each rule fires inside random noise; 1,000 runs each in
@@ -141,11 +144,11 @@ fflate · node:test · Vercel
 
 | Time | Shot | Voice-over |
 |---|---|---|
-| 0:00–0:15 | `/risen` → `LearnBoost/websocket.io`: Before/After board 2/8 → 8/8 | "npm is a graveyard. This 2012 WebSocket library just went green on Node 22." |
+| 0:00–0:15 | `/risen` → `LearnBoost/websocket.io`: Before/After board 2/8 → 8/8 | "npm is a graveyard. This 2012 WebSocket library now passes our generated suite on Node 22 — its own old tests are still red, and we show that too." |
 | 0:15–0:35 | Click "CI run ↗" → the GitHub Actions run | "Not a heuristic. Clone, install and test, both trees, in CI." |
 | 0:35–1:00 | `crypt-keeper` → Diagnose → Resurrect ritual | "Same engine on a Node 0.6 CLI: exhume, transplant, suture, galvanize, verify." |
 | 1:00–1:25 | Before/After 0/10 → 10/10, diff of `GLOBAL` → `globalThis` | "Same generated suite on both trees." |
 | 1:25–1:55 | Kiro IDE: chat calls `necro/exhume_repo` via the Power (0/10 → 10/10); then a red test → stop-gate BLOCK; `docs/gate-runs.log` | "Kiro drives the same engine through our own MCP Power — and the hooks won't let it stop, or push, on red." |
 | 1:55–2:25 | `/judge`: press Run idempotency ×1,000 → 1,000/1,000 | "And you can run the engine yourself, in the browser." |
 | 2:25–2:50 | Lab share → the certificate card; `/risen` "attempts that did not rise" | "Death to rebirth, with a receipt — and the failures, too." |
-| 2:50–3:00 | Logo + URL | "Raise dead repos. Prove they live." |
+| 2:50–3:00 | Logo + URL | "Raise dead repos — and say exactly how much is proven." |

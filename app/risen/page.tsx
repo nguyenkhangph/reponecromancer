@@ -22,6 +22,7 @@ export default function RisenPage() {
           <p className="lede">
             Abandoned public repositories, pinned to a commit, resurrected by the engine and then <b>installed and tested on Node 22 in GitHub Actions</b> —
             the legacy tree and the resurrected tree, with the same generated suite. Not a heuristic pulse: every card links to the CI run that produced it.
+            &ldquo;Risen&rdquo; means risen under <b>generated</b> tests; each card also shows whether the repo&rsquo;s own original <code>npm test</code> passes.
           </p>
         </section>
         <div style={{ margin: "8px 0 28px" }}>
