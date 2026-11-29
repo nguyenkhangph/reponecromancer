@@ -25,7 +25,8 @@ const GH_PR_CREATE = /(^|[^\w.-])(?:\S*\/)?gh[\s\S]*?\bpr\s+create\b/;
 const parsed = commandFromEvent(raw);
 // Fail closed only when the event cannot be parsed at all.
 if (parsed !== null && !GIT_PUSH.test(parsed) && !GH_PR_CREATE.test(parsed)) {
-  logGate("pre-push-gate", describeSource(raw), "skip", parsed.split("\n")[0].slice(0, 120));
+  // Non-push commands pass silently. Skips were logged once (2026-11-29) to prove the
+  // hook fires on every shell command; logging them forever just dirties the tree.
   process.exit(0);
 }
 
