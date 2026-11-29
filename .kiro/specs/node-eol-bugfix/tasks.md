@@ -75,6 +75,11 @@
 
 ## Verification
 
+- [x] Write `verification.md` recording CI #46 results (67/67, 6/6 properties,
+  typecheck clean, mutants pass, claims ok, build:power rebuilt, bower 7/7,
+  crypt 10/10, ghost 17/17) and listing remaining "Node 20" / ">=20" hits with
+  disposition.
+
 Run each of the following after completing all tasks; all must pass before the
 fix is considered done:
 
