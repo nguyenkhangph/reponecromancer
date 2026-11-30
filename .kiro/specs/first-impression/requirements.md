@@ -80,11 +80,15 @@ human — before I read any tab, so I can decide in seconds whether to proceed.
 2. THE SYSTEM SHALL display three numbers:
    - **N broken** = `report.code` entries where `severity` is "fatal" or
      "critical" and `rule !== "callback-to-promise"`, plus `report.deps`
-     entries where `status` is "dead" or "deprecated".
+     entries where `status` is "dead" or "deprecated". N broken MUST equal the
+     count shown in the "breaking call sites" vital card in the Diagnose stage
+     (components/Lab.tsx line 120: `report.code.filter(c => (c.severity ===
+     "fatal" || c.severity === "critical") && c.rule !== "callback-to-promise")`)
+     plus the dead/deprecated dep count.
    - **M fixed** = `report.code` entries where `fixed === true`, plus
      `report.deps` entries where `action.type` is "remove" or "replace".
-   - **K need you** = `report.code` entries where `fixed === false` and
-     `rule !== "callback-to-promise"`.
+   - **K need you** = `report.code` entries where `severity` is "fatal" or
+     "critical", `fixed === false`, and `rule !== "callback-to-promise"`.
 3. THE SYSTEM SHALL derive these numbers from a pure function
    `summarize(report: NecropsyReport): Summary` exported from `lib/summary.ts`
    with no side effects.
@@ -92,6 +96,15 @@ human — before I read any tab, so I can decide in seconds whether to proceed.
    edit applied by the engine" to the word "fixed" in the strip.
 5. WHEN K > 0 THE SYSTEM SHALL style "K need you" with the amber (`--amber`)
    colour to signal that human action is required.
+6. The unit tests for `summarize` SHALL assert the same call-site count as the
+   Lab's "breaking call sites" vital card (components/Lab.tsx line 120) for
+   three presets:
+   - crypt-keeper-cli: `summarize(report).broken` equals 12 + dead/deprecated dep count.
+   - ghost-todo-api: `summarize(report).broken` equals 18 + dead/deprecated dep count.
+   - bower-zombie-widget: `summarize(report).broken` equals 6 + dead/deprecated dep count.
+   The code-entry portion of `broken` is
+   `report.code.filter(c => (c.severity === "fatal" || c.severity === "critical") && c.rule !== "callback-to-promise").length`
+   — the same severity filter used by the vital card.
 
 ## Requirement U2 — Evidence banner (components/Lab.tsx)
 
@@ -123,13 +136,23 @@ run of the repo's own test suite.
    `lib/summary.ts` with no side effects. `EvidenceLevels` is a tuple of three
    `{ label: string; status: string; colour: "green" | "amber" | "red" | "grey"; tag?: string; href?: string }`
    objects.
-6. WHEN `bundle.source === "risen"` AND `ownTest.ok === false` THE SYSTEM SHALL
-   NOT render the words "resurrected" or "alive" anywhere in the Lab component
-   for that bundle; it SHALL use the phrase "risen under generated tests"
-   instead.
-7. WHEN `bundle.source === "risen"` AND `ownTest.ok === false` the "risen under
-   generated tests" text SHALL be visually distinguished (e.g. amber, not
-   green) wherever a status label would otherwise say "resurrected" or "alive".
+6. The post-ritual heading and status label in the Resurrect stage SHALL follow
+   these rules, enforced by per-source logic, never a single fallback string:
+   - source "specimen": render "The specimen lives." (verified in CI; synthetic).
+   - source "risen" with `ownTest.ok === false`: render "Risen under generated
+     tests — its own tests are still red." Use amber (`--amber`), not green.
+   - source "github": render "Patched — not verified here. Run the tests on
+     your machine or in CI."
+7. THE SYSTEM SHALL NOT render the words "lives", "alive", or "resurrected" as
+   a status label for source "github", nor for source "risen" when
+   `ownTest.ok === false`. File names such as `<name>-resurrected.zip` are
+   exempt from this rule.
+8. WHEN `bundle.source === "risen"` AND `ownTest.ok === false` THE SYSTEM SHALL
+   use the phrase "risen under generated tests" wherever a status label would
+   otherwise say "resurrected" or "alive" elsewhere in the Lab component.
+9. WHEN `bundle.source === "risen"` AND `ownTest.ok === false` the "risen under
+   generated tests" text SHALL be visually distinguished (amber, not green)
+   wherever a status label would otherwise say "resurrected" or "alive".
 
 ## Requirement U5 — Honest loading state (components/ExhumeClient.tsx)
 
@@ -152,7 +175,8 @@ is actually doing.
 ## Requirement U12 — Actionable error messages (components/ExhumeClient.tsx)
 
 **User story:** As a user who gets an error, I want one sentence that tells me
-what went wrong and what I should try next.
+what went wrong and what I should try next, with the original server message
+available for debugging.
 
 #### Acceptance criteria
 
@@ -169,8 +193,11 @@ what went wrong and what I should try next.
    - any other status → "Something went wrong — try again, or open a verified
      specimen."
 3. THE SYSTEM SHALL display the sentence from `nextStepFor` as the primary
-   error text, replacing the raw API error message.
-4. THE SYSTEM SHALL retain the ECG flatline and the link to `/#specimens`.
+   error text (the main visible line).
+4. THE SYSTEM SHALL display the original API error message underneath the
+   primary sentence, in small muted text, so it is available for debugging
+   without dominating the UI.
+5. THE SYSTEM SHALL retain the ECG flatline and the link to `/#specimens`.
 
 ## Requirement U11 — Glossary hints
 
@@ -208,8 +235,11 @@ Vietnamese so I can evaluate the tool in my first language.
    `localStorage["lang"]`, and re-render all strings covered by this feature
    in English.
 4. THE SYSTEM SHALL read the initial language from `localStorage["lang"]`
-   inside a `try/catch` and fall back to `"en"` if the read throws or returns
-   a value other than `"vi"`.
+   inside a `useEffect` (after mount), not during the initial render or in a
+   `useState` initialiser. The server render and the first client render SHALL
+   both produce English (`"en"`); the language switches to the stored value
+   only after hydration, in the effect, so there is no server/client mismatch.
+   The `try/catch` SHALL cover both the read and any subsequent write.
 5. THE SYSTEM SHALL cover only the strings introduced by this feature in
    `lib/i18n.ts`: hero h1, lede, sub-line, three steps, "This is not…" bullets,
    "⚡ Analyze" button label, evidence banner row labels, and summary strip

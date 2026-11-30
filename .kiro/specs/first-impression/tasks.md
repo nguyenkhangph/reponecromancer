@@ -10,7 +10,12 @@ i18n layer.
 
   Create `lib/summary.ts`. Export:
   - `Summary` interface (`broken`, `fixed`, `needYou: number`).
-  - `summarize(report: NecropsyReport): Summary` — counts per U1 §2.
+  - `summarize(report: NecropsyReport): Summary` — counts per U1 §2:
+    - `broken`: `code.filter(c => (c.severity === "fatal" || c.severity === "critical") && c.rule !== "callback-to-promise").length` +
+      `deps.filter(d => d.status === "dead" || d.status === "deprecated").length`.
+      This mirrors the vital card at components/Lab.tsx line 120 exactly.
+    - `fixed`: `code.filter(c => c.fixed).length` + `deps.filter(d => d.action.type === "remove" || d.action.type === "replace").length`.
+    - `needYou`: `code.filter(c => !c.fixed && (c.severity === "fatal" || c.severity === "critical") && c.rule !== "callback-to-promise").length`.
   - `EvidenceColour`, `EvidenceRow`, `EvidenceLevels` types.
   - `evidenceLevels(bundle): EvidenceLevels` — logic table in design.md §lib/summary.ts.
 
@@ -28,8 +33,18 @@ i18n layer.
 - [ ] 3. **Unit tests** — `lib/summary.test.ts`, `lib/errors.test.ts` — _Req U1, U2, U12_
 
   Create `lib/summary.test.ts` using `node:test` and `node:assert`:
-  - `summarize`: at least one test per field, verifying the boundary between
-    callback-to-promise exclusion and regular code findings.
+  - `summarize`: at least one test per field, verifying the severity filter on
+    `broken` and `needYou` (a warning-severity finding with
+    `rule !== "callback-to-promise"` must NOT increment `broken`; a
+    fatal/critical finding must).
+  - `summarize` with preset reports asserting that the code-entry portion of
+    `broken` equals
+    `report.code.filter(c => (c.severity === "fatal" || c.severity === "critical") && c.rule !== "callback-to-promise").length`,
+    confirming the strip matches the Lab's "breaking call sites" vital card
+    (components/Lab.tsx line 120) for each preset:
+    - crypt-keeper-cli: code portion = 12.
+    - ghost-todo-api: code portion = 18.
+    - bower-zombie-widget: code portion = 6.
   - `evidenceLevels`: one test per branch in the logic table (source="github",
     "specimen", "risen" with ownTest.ok=true, "risen" with ownTest.ok=false).
   - Assert row 1 is always green "ran live".
@@ -54,10 +69,17 @@ i18n layer.
   - `STRINGS: Record<Lang, Strings>` with complete `en` and `vi` entries.
     Vietnamese copy must be natural idiomatic Vietnamese.
   - `LangContext` (React context, default `"en"`).
-  - `LangProvider` client component that reads `localStorage["lang"]` on mount
-    inside `try/catch`, sets `document.documentElement.lang`, and provides the
-    context value.
+  - `LangProvider` client component that:
+    - Initialises `lang` state to `"en"` (no `localStorage` read at this point).
+    - Reads `localStorage["lang"]` in a `useEffect` after mount, inside
+      `try/catch`, and calls `setLang` if a valid value is found.
+    - Sets `document.documentElement.lang` when the language changes.
+    - Provides the context value.
   - `useStrings()` hook that returns `STRINGS[useContext(LangContext)]`.
+
+  The server render and first client render always produce English. The
+  `useEffect` fires after hydration and switches to the stored language,
+  preventing any server/client mismatch.
 
 - [ ] 5. **components/bits.tsx** — VI/EN toggle in TopBar — _Req U10_
 
@@ -100,18 +122,22 @@ i18n layer.
   - Remove `STEPS`, `step` state, and the `setInterval` that advances `step`.
   - Add `elapsed` state (`number`, init `0`).
   - Add `status` state (`number | null`, init `null`).
+  - Add `rawError` state (`string | null`, init `null`) to hold the original
+    API error message.
   - In `useEffect`, after `setBundle(null)`, start
     `setInterval(() => setElapsed(s => s + 1), 1000)` and store its handle
     alongside the existing cleanup.
   - In the `.then` branch, when `!r.ok`: `setStatus(r.status)`;
-    `setError(nextStepFor(r.status))`.
+    `setRawError(apiBody.error ?? null)`; `setError(nextStepFor(r.status))`.
   - Loading render: `"Fetching github.com/{repo} and checking every dependency
     against the npm registry… ({elapsed}s)"`.
-  - Error render: show `{error}` (which is now already the mapped sentence from
-    `nextStepFor`); keep the ECG flatline, `☠` sigil, and `/#specimens` link.
+  - Error render: show `{error}` (the mapped sentence from `nextStepFor`) as
+    the main line; immediately below, if `rawError` is non-null, render it in
+    `<small style={{ color: "var(--bone)", opacity: 0.5 }}>`. Keep the ECG
+    flatline, `☠` sigil, and `/#specimens` link.
   - Keep the `alive` guard for `setBundle`/`setError` after navigation.
 
-- [ ] 9. **components/Lab.tsx** — summary strip, evidence banner, glossary hints, risen label (U1, U2, U6, U11) — _Req U1, U2, U6, U11_
+- [ ] 9. **components/Lab.tsx** — summary strip, evidence banner, glossary hints, ritual heading (U1, U2, U6, U11) — _Req U1, U2, U6, U11_
 
   - Import `summarize`, `evidenceLevels` from `lib/summary.ts`.
   - Add `<SummaryStrip>` sub-component:
@@ -123,8 +149,17 @@ i18n layer.
     - Three rows with colour-coded status and optional tag/href.
   - Render both strips inside `Lab()`, immediately before `<div className="stages">`.
   - Add `isOwnTestRed(bundle)` local helper (design.md §components/Lab.tsx).
-  - Replace literal "resurrected"/"alive" strings in `Lab()` with `{risenLabel}`
-    when `isOwnTestRed(bundle)` is true.
+  - Add `ritualHeading(bundle)` function (design.md §components/Lab.tsx) and use
+    it in the Resurrect stage `<h3>` when `finished` is true:
+    - source "specimen" → "The specimen lives."
+    - source "risen" + ownTest.ok=false → "Risen under generated tests — its own
+      tests are still red." in amber.
+    - source "github" → "Patched — not verified here. Run the tests on your
+      machine or in CI."
+    - other risen → "Resurrected."
+    Never render "lives", "alive", or "resurrected" for source "github" or for
+    source "risen" with ownTest.ok=false.
+  - Add `risenLabel` constant for inline status text elsewhere in `Lab()`.
   - Add `title="pulse: 0–100 health score"` to both `.lbl` divs in the pulse pair.
   - Add `title="specimen: a bundled legacy repo verified against the engine"` to
     the SYNTHETIC badge in `EvidenceBanner`.

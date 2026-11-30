@@ -18,9 +18,9 @@ Two exports, both pure (no I/O, no side effects):
 
 ```ts
 export interface Summary {
-  broken: number;   // fatal/critical code findings (non-callback) + dead/deprecated deps
+  broken: number;   // fatal/critical non-callback code findings + dead/deprecated deps
   fixed:  number;   // fixed code findings + removed/replaced deps
-  needYou: number;  // unfixed code findings (non-callback)
+  needYou: number;  // unfixed fatal/critical non-callback code findings
 }
 ```
 
@@ -30,7 +30,14 @@ Counting rules map directly to U1 acceptance criteria 2:
 |---|---|
 | `broken` | `code.filter(c => (c.severity==='fatal'\|\|c.severity==='critical') && c.rule!=='callback-to-promise').length` + `deps.filter(d => d.status==='dead'\|\|d.status==='deprecated').length` |
 | `fixed` | `code.filter(c => c.fixed).length` + `deps.filter(d => d.action.type==='remove'\|\|d.action.type==='replace').length` |
-| `needYou` | `code.filter(c => !c.fixed && c.rule!=='callback-to-promise').length` |
+| `needYou` | `code.filter(c => !c.fixed && (c.severity==='fatal'\|\|c.severity==='critical') && c.rule!=='callback-to-promise').length` |
+
+The `broken` count mirrors exactly the `breaking` count on the Diagnose stage's
+"breaking call sites" vital card (components/Lab.tsx line 120:
+`report.code.filter(c => (c.severity === "fatal" || c.severity === "critical") && c.rule !== "callback-to-promise")`)
+plus the dead/deprecated dep count. Omitting the severity filter would create a
+discrepancy between the strip and that card — warnings and infos are shown in
+the detailed list (line 219) but not in the vital card count.
 
 ### `evidenceLevels(bundle: LabBundle): EvidenceLevels`
 
@@ -117,15 +124,23 @@ mechanical translation. The UI only renders whichever language the toggle
 selects — there is no server-side locale detection.
 
 **localStorage integration** lives in `components/bits.tsx` where `TopBar` is
-defined. It is a client component:
+defined. It is a client component. To avoid a server/client hydration mismatch,
+`localStorage` must NOT be read during the initial render (not in a `useState`
+initialiser). Instead, the hook initialises to `"en"` and reads the stored
+preference in a `useEffect` after mount:
 
 ```ts
 "use client";
 function useLang(): [Lang, (l: Lang) => void] {
-  const [lang, setLangState] = useState<Lang>(() => {
-    try { return (localStorage.getItem("lang") as Lang) ?? "en"; }
-    catch { return "en"; }
-  });
+  const [lang, setLangState] = useState<Lang>("en");
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("lang");
+      if (stored === "vi" || stored === "en") setLangState(stored);
+    } catch { /* SSR or private mode */ }
+  }, []);
+
   const setLang = (l: Lang) => {
     setLangState(l);
     try {
@@ -136,6 +151,12 @@ function useLang(): [Lang, (l: Lang) => void] {
   return [lang, setLang];
 }
 ```
+
+The server renders English. The first client render also produces English
+(before the effect fires). The effect fires after hydration and updates the
+language to the stored value, triggering a re-render. This eliminates the
+React hydration mismatch that would occur if `localStorage` were read in the
+`useState` initialiser.
 
 The `lang` value must be threaded from `TopBar` down to consumers.
 Because `TopBar` and the hero section are in different subtrees, the cleanest
@@ -175,9 +196,15 @@ in the lab.
 - Render: `"Fetching github.com/{repo} and checking every dependency against the npm registry… ({elapsed}s)"`.
 
 **Error state:**
-- Keep the `error` state as `string | null` but add a companion `status` state (`number | null`) to record the HTTP status code.
-- In the `.then` branch, when `!r.ok`, call `setStatus(r.status)` and `setError(nextStepFor(r.status))`.
-- In the error render branch, replace `{error}` with the mapped message; the raw API `.error` field is no longer shown.
+- Keep the `error` state as `string | null` but add a companion `status` state
+  (`number | null`) to record the HTTP status code, and a companion `rawError`
+  state (`string | null`) to hold the original API error message.
+- In the `.then` branch, when `!r.ok`: call `setStatus(r.status)`,
+  `setRawError(apiBody.error ?? null)`, and `setError(nextStepFor(r.status))`.
+- In the error render branch, show `{error}` (the mapped sentence from
+  `nextStepFor`) as the main line, then immediately below it show `{rawError}`
+  in a `<small>` element styled with `color: var(--bone); opacity: 0.5` (muted)
+  if `rawError` is non-null.
 - Keep the ECG flatline, the `☠` sigil, and the link to `/#specimens`.
 
 ---
@@ -204,6 +231,37 @@ in the lab.
   ```
   `isOwnTestRed` is a one-line helper (not exported) that checks
   `bundle.source === "risen" && (bundle as any).ownTest?.ok === false`.
+
+**Post-ritual heading** (the `<h3>` rendered when `finished` is true):
+The heading is not a single string — it branches on source:
+
+```ts
+function ritualHeading(bundle: LabBundle): { text: string; colour?: string } {
+  if (bundle.source === "specimen") {
+    return { text: "The specimen lives." };
+  }
+  if (bundle.source === "risen" && isOwnTestRed(bundle)) {
+    return { text: "Risen under generated tests — its own tests are still red.", colour: "var(--amber)" };
+  }
+  // source === "github", or risen with ownTest.ok === true
+  if (bundle.source === "github") {
+    return { text: "Patched — not verified here. Run the tests on your machine or in CI." };
+  }
+  return { text: "Resurrected." };
+}
+```
+
+The `<h3>` renders `ritualHeading(bundle).text` and applies `color: ritualHeading(bundle).colour`
+when the colour is set. The words "lives", "alive", and "resurrected" MUST NOT
+appear in the heading for source "github" or for source "risen" with
+`ownTest.ok === false`.
+
+**`isOwnTestRed` helper and `risenLabel`:**
+- `isOwnTestRed` is a one-line helper (not exported):
+  `bundle.source === "risen" && (bundle as any).ownTest?.ok === false`.
+- `risenLabel` is a local constant: `isOwnTestRed(bundle) ? "risen under generated tests" : "resurrected"`.
+  It is used for any inline status text in `Lab()` that would otherwise say "resurrected" or "alive"
+  (excluding the post-ritual heading, which uses `ritualHeading`, and excluding file names).
 
 **Glossary `title` attributes (U11):**
 - `pulse` label elements: `title="pulse: 0–100 health score"` (`.lbl` divs in
