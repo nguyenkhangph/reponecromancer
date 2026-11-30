@@ -1,6 +1,6 @@
 # first-impression — verification
 
-Tasks implemented: U10 (i18n single source of truth, hero strings, Lab strings, mobile toggle) + U10-bugfix (this run).
+Tasks implemented: U10 (i18n single source of truth, hero strings, Lab strings, mobile toggle) + U10-bugfix + U3/U13-copy-fix (this run).
 
 ---
 
@@ -8,10 +8,20 @@ Tasks implemented: U10 (i18n single source of truth, hero strings, Lab strings, 
 
 | Check | Result |
 |---|---|
-| `npm test` (206 tests) | 206/206 pass |
+| `npm test` (233 tests) | 233/233 pass |
 | `npm run typecheck` | clean |
 | `npm run check:claims` | ok (31 rules, 12 claims, 2 risen) |
 | `npx next build` | ✓ 20/20 pages |
+
+---
+
+## Files changed (U3/U13-copy-fix)
+
+| File | What changed |
+|---|---|
+| `lib/i18n.tsx` | `STRINGS.en`: replaced hero copy (`heroH1`, `lede`, `subLine`, `steps`, `notBox`) with the U3/U13 approved spec text. `STRINGS.vi`: replaced `heroH1`, `heroH1Em`, `lede`, `subLine`, `steps`, `notBoxHeading`, `notBox` with the approved Vietnamese copy; updated `summaryLabels` (`broken: "hỏng"`, `fixed: "đã sửa"`), `evidenceLabels.ownRed` (`"vẫn đỏ"`), and `ritualLabels.risenOwnRed` with the approved text. Deleted `ritualLabels.resurrected` from both locales and from the `Strings` interface. |
+| `components/Lab.tsx` | Replaced the unreachable `ritualLabels.resurrected` fallback with `ritualLabels.githubPatched` — the same text the `bundle.source === "github"` branch already returns, so behaviour is unchanged and the deleted key is no longer referenced. |
+| `lib/i18n.test.ts` | Added four new `describe` suites (27 new `it` tests) that pin `STRINGS.en` hero strings, `STRINGS.vi` hero strings, `STRINGS.vi` summary/ritual/evidence labels, and the absence of `ritualLabels.resurrected` in both locales. Existing structural tests retained unchanged. Total: 233 tests (was 206). |
 
 ---
 

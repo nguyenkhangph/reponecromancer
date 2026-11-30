@@ -96,6 +96,14 @@ i18n layer.
   `Strings` interface and both locales, so the ritual heading and not-box
   heading in the UI come from the string catalogue rather than being hardcoded.
 
+  **U3/U13-copy-fix:** Replaced all EN hero strings (`heroH1`, `lede`, `subLine`,
+  `steps[0–2]`, `notBox[0–3]`) with the U3/U13 approved spec text. Replaced VI
+  equivalents with the approved Vietnamese copy. Updated `summaryLabels.broken`
+  (`"hỏng"`), `summaryLabels.fixed` (`"đã sửa"`), `evidenceLabels.ownRed`
+  (`"vẫn đỏ"`), and `ritualLabels.risenOwnRed`. Deleted `ritualLabels.resurrected`
+  from both locales and from the `Strings` interface (unused; must never be shown
+  per U2 §7). `components/Lab.tsx` fallback updated to remove the now-deleted key.
+
 - [x] 5. **components/bits.tsx** — VI/EN toggle in TopBar — _Req U10_
 
   - `"use client"` directive present.
@@ -228,3 +236,5 @@ i18n layer.
   Post-U10 verification: `npm test` 134/134 ✅, `typecheck` ✅, `check:claims` ✅, `next build` ✅
 
   Post-U10-bugfix verification: `npm test` 206/206 ✅, `typecheck` ✅, `check:claims` ✅, `next build` ✅ (20/20 pages)
+
+  Post-U3/U13-copy-fix verification: `npm test` 233/233 ✅, `typecheck` ✅, `check:claims` ok (31/12/2) ✅, `next build` ✅ (20/20 pages)

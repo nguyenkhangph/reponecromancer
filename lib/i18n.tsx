@@ -31,27 +31,26 @@ export interface Strings {
     specimenLives: string;
     risenOwnRed: string;
     githubPatched: string;
-    resurrected: string;
   };
 }
 
 export const STRINGS: Record<Lang, Strings> = {
   en: {
-    heroH1: "Raise dead repos with modern Node",
+    heroH1: "Old repo won't run on modern Node?",
     heroH1Em: "modern Node",
-    lede: "Point it at an abandoned JavaScript project. RepoNecromancer diagnoses what killed it, transplants dead dependencies, patches breaking call sites with AST codemods, and runs regression tests against both trees.",
-    subLine: "Free. Open source. No account needed.",
+    lede: "Paste the link — in a minute you'll see what broke and what we can fix, and we'll say plainly what we haven't verified.",
+    subLine: "Read-only: we don't run your code on our servers or push anything to GitHub. Review every change before you download.",
     steps: [
-      "Paste a GitHub URL or pick a specimen below.",
-      "Watch the engine exhume, diagnose, and patch.",
-      "Download the resurrected tree and verify it yourself.",
+      "Paste a repo link",
+      "See three numbers: what broke · what we fixed · what's left for you, plus how well it's proven",
+      "Download the patch, or hand it to your coding agent",
     ],
     notBoxHeading: "This is not:",
     notBox: [
-      "Not a magic wand — ambiguous call sites are flagged, not guessed.",
-      "Not a rewrite — untouched code keeps its original formatting byte-for-byte.",
-      "Not a black box — every number comes from a real run, never faked.",
-      "Not finished — it covers the JS ecosystem of 2010–2016 well, not every era.",
+      "Doesn't run your code on our servers",
+      "Never pushes to GitHub",
+      "Won't promise 'green' — only what we patched and what's proven",
+      "JavaScript / Node.js only for now",
     ],
     analyzeBtn: "⚡ Analyze",
     summaryLabels: { broken: "broken", fixed: "fixed", needYou: "need you" },
@@ -71,28 +70,27 @@ export const STRINGS: Record<Lang, Strings> = {
       specimenLives: "The specimen lives.",
       risenOwnRed: "Risen under generated tests — its own tests are still red.",
       githubPatched: "Patched — not verified here. Run the tests on your machine or in CI.",
-      resurrected: "Resurrected.",
     },
   },
   vi: {
-    heroH1: "Hồi sinh kho mã nguồn với Node hiện đại",
-    heroH1Em: "Node hiện đại",
-    lede: "Chỉ cần dán một đường link GitHub. RepoNecromancer sẽ chẩn đoán nguyên nhân, thay thế các gói đã chết, vá các điểm gọi hàm bị hỏng bằng codemod AST, rồi chạy kiểm thử hồi quy trên cả hai phiên bản mã nguồn.",
-    subLine: "Miễn phí. Mã nguồn mở. Không cần tạo tài khoản.",
+    heroH1: "Repo cũ không chạy nổi trên Node mới?",
+    heroH1Em: "Node mới",
+    lede: "Dán link — một phút là biết hỏng chỗ nào và sửa được gì. Chỗ nào chưa kiểm chứng, chúng tôi nói thẳng.",
+    subLine: "Chỉ đọc: không chạy code của bạn trên máy chủ, không tự đẩy gì lên GitHub. Xem từng thay đổi trước khi tải.",
     steps: [
-      "Dán URL GitHub hoặc chọn một mẫu thử bên dưới.",
-      "Theo dõi engine đào xới, chẩn đoán và vá lỗi.",
-      "Tải cây mã nguồn đã được hồi sinh về và tự kiểm tra.",
+      "Dán link repo",
+      "Xem 3 con số: hỏng gì · đã sửa gì · còn lại cho bạn, kèm mức độ đã chứng minh",
+      "Tải bản vá, hoặc đưa cho trợ lý code của bạn",
     ],
-    notBoxHeading: "Đây không phải:",
+    notBoxHeading: "Đây không phải là:",
     notBox: [
-      "Không phải cây đũa thần — các điểm gọi hàm mơ hồ được đánh dấu, không phải tự đoán.",
-      "Không phải viết lại — phần mã không thay đổi giữ nguyên định dạng từng byte.",
-      "Không phải hộp đen — mọi con số đều từ lần chạy thực, không làm giả.",
-      "Chưa hoàn chỉnh — hiện tối ưu cho hệ sinh thái JS giai đoạn 2010–2016, chưa phủ hết mọi thời kỳ.",
+      "Không chạy code của bạn trên máy chủ",
+      "Không bao giờ tự push lên GitHub",
+      "Không hứa \"xanh\" — chỉ nói đã vá gì và chứng minh được gì",
+      "Hiện chỉ hỗ trợ JavaScript / Node.js",
     ],
     analyzeBtn: "⚡ Phân tích",
-    summaryLabels: { broken: "bị hỏng", fixed: "đã vá", needYou: "cần bạn" },
+    summaryLabels: { broken: "hỏng", fixed: "đã sửa", needYou: "cần bạn" },
     evidenceLabels: {
       staticRow: "Phân tích tĩnh",
       genTestsRow: "Kiểm thử tạo tự động",
@@ -102,14 +100,13 @@ export const STRINGS: Record<Lang, Strings> = {
       ranCISpecimen: "đã chạy trên CI với Node 22 — mẫu thử tổng hợp",
       ranCIRisen: "đã chạy trên GitHub Actions với Node 22",
       ownPass: "đạt",
-      ownRed: "vẫn thất bại",
+      ownRed: "vẫn đỏ",
       notRun: "chưa chạy",
     },
     ritualLabels: {
       specimenLives: "Mẫu thử đã sống lại.",
-      risenOwnRed: "Đã hồi sinh dưới kiểm thử tạo tự động — kiểm thử gốc vẫn thất bại.",
+      risenOwnRed: "Chỉ sống lại dưới bộ test tự sinh — test gốc của repo vẫn đỏ.",
       githubPatched: "Đã vá — chưa xác minh ở đây. Chạy kiểm thử trên máy của bạn hoặc trong CI.",
-      resurrected: "Đã hồi sinh.",
     },
   },
 };

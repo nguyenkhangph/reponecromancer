@@ -470,7 +470,7 @@ function Ritual({ bundle, done, onDone, onCompare }: { bundle: LabBundle; done: 
     if (bundle.source === "specimen") return { text: ritualLabels.specimenLives };
     if (bundle.source === "risen" && isOwnTestRed(bundle)) return { text: ritualLabels.risenOwnRed, colour: "var(--amber)" };
     if (bundle.source === "github") return { text: ritualLabels.githubPatched };
-    return { text: ritualLabels.resurrected };
+    return { text: ritualLabels.githubPatched };
   })();
 
   return (
