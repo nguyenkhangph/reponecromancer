@@ -67,7 +67,7 @@ i18n layer.
   `ritualHeading()`, and `buildScriptLines()` output for both
   `learnboost--websocket.io` and `danielbaulig--chat.io`.
 
-- [ ] 4. **lib/i18n.ts** — string catalogue and LangContext — _Req U10_
+- [x] 4. **lib/i18n.tsx** — string catalogue and LangContext — _Req U10_
 
   Create `lib/i18n.ts`. Define and export:
   - `Lang` type (`"en" | "vi"`).
@@ -87,7 +87,7 @@ i18n layer.
   `useEffect` fires after hydration and switches to the stored language,
   preventing any server/client mismatch.
 
-- [ ] 5. **components/bits.tsx** — VI/EN toggle in TopBar — _Req U10_
+- [x] 5. **components/bits.tsx** — VI/EN toggle in TopBar — _Req U10_
 
   - Add `"use client"` directive to the file (TopBar reads localStorage).
   - Implement `useLang()` hook (design.md §components/bits.tsx).
@@ -97,9 +97,9 @@ i18n layer.
   - `TopBar` passes `lang` and `setLang` to `LangToggle`; it does not expose
     them to its own callers.
 
-- [ ] 6. **app/layout.tsx** — wrap root with `LangProvider` — _Req U10_
+- [x] 6. **app/layout.tsx** — wrap root with `LangProvider` — _Req U10_
 
-  - Import `LangProvider` from `lib/i18n.ts`.
+  - Import `LangProvider` from `lib/i18n.tsx`.
   - Wrap the `{children}` in `app/layout.tsx` with `<LangProvider>`.
   - No other change to layout.
 
@@ -188,7 +188,7 @@ i18n layer.
   - `.not-box` (amber-bordered disclaimer). ✓ (also added `max-width: 720px` and `.not-box-heading`)
   - `.summary-strip` (flex row, mono font). ✓
   - `.evidence-banner` (flex column, three rows). ✓
-  - `.lang-toggle` (muted VI/EN buttons). TODO: defer to task 5 (LangToggle component not yet built)
+  - `.lang-toggle` (muted VI/EN buttons). ✓ (added with task 5; also added `@media (max-width: 639px)` block hiding `.nav-hide-mobile` links and `.badge-kiro`)
 
   Respect existing design tokens; no new custom properties.
 
@@ -205,3 +205,5 @@ i18n layer.
   Initial verification: `npm test` 112/112 ✅, `typecheck` ✅, `check:claims` ✅, `next build` ✅
 
   Post-bugfix verification: `npm test` 134/134 ✅, `typecheck` ✅, `check:claims` ✅, `next build` ✅
+
+  Post-U10 verification: `npm test` 134/134 ✅, `typecheck` ✅, `check:claims` ✅, `next build` ✅

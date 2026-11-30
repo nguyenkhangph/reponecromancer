@@ -368,3 +368,18 @@ details.log summary:hover { color: var(--text); }
 .eb-status { color: var(--muted); }
 .eb-status a { color: var(--kiro); text-decoration: none; }
 .eb-status a:hover { text-decoration: underline; }
+
+/* -- U10 language toggle --------------------------------------------------- */
+.lang-toggle { display: inline-flex; align-items: center; gap: 2px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; white-space: nowrap; }
+.lang-toggle button { background: none; border: 0; color: var(--faint); cursor: pointer; padding: 4px 5px; border-radius: 4px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; transition: color 0.12s; line-height: 1; }
+.lang-toggle button:hover { color: var(--muted); }
+.lang-toggle button.on { color: var(--bone); }
+
+/* -- mobile nav (≤ 639px) -------------------------------------------------- */
+/* Hide secondary links on small screens; keep specimens, risen, judges, toggle, badge */
+@media (max-width: 639px) {
+  .nav-hide-mobile { display: none; }
+  .topbar nav { gap: 2px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .topbar nav::-webkit-scrollbar { display: none; }
+  .badge-kiro { display: none; }
+}

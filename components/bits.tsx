@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { useState, useEffect } from "react";
+import { LangContext, type Lang } from "../lib/i18n";
 
 export const REPO_URL = "https://github.com/nguyenkhangph/reponecromancer";
 
@@ -12,26 +16,66 @@ export function Sigil({ className = "sigil" }: { className?: string }) {
   );
 }
 
-export function TopBar() {
+function useLang(): [Lang, (l: Lang) => void] {
+  const [lang, setLangState] = useState<Lang>("en");
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("lang");
+      if (stored === "vi" || stored === "en") setLangState(stored);
+    } catch {
+      /* SSR or private browsing mode */
+    }
+  }, []);
+
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    try {
+      localStorage.setItem("lang", l);
+      document.documentElement.lang = l;
+    } catch {
+      /* SSR or private browsing mode */
+    }
+  };
+
+  return [lang, setLang];
+}
+
+function LangToggle({ lang, onToggle }: { lang: Lang; onToggle: (l: Lang) => void }) {
   return (
-    <header className="topbar">
-      <div className="wrap">
-        <Link href="/" className="wordmark">
-          <Sigil /> RepoNecromancer
-        </Link>
-        <nav>
-          <Link href="/#specimens">Specimens</Link>
-          <Link href="/risen">Risen</Link>
-          <Link href="/judge">Judges</Link>
-          <Link href="/#ritual">How it works</Link>
-          <Link href="/#kiro">Kiro</Link>
-          <a href={REPO_URL} target="_blank" rel="noreferrer">
-            GitHub
-          </a>
-          <span className="badge-kiro">Kiroween 2026</span>
-        </nav>
-      </div>
-    </header>
+    <span className="lang-toggle" aria-label="language toggle">
+      <button className={lang === "vi" ? "on" : ""} onClick={() => onToggle("vi")}>VI</button>
+      {" | "}
+      <button className={lang === "en" ? "on" : ""} onClick={() => onToggle("en")}>EN</button>
+    </span>
+  );
+}
+
+export function TopBar() {
+  const [lang, setLang] = useLang();
+
+  return (
+    <LangContext value={lang}>
+      <header className="topbar">
+        <div className="wrap">
+          <Link href="/" className="wordmark">
+            <Sigil /> RepoNecromancer
+          </Link>
+          <nav>
+            <Link href="/#specimens" className="nav-specimens">Specimens</Link>
+            <Link href="/risen" className="nav-risen">Risen</Link>
+            <Link href="/judge" className="nav-judge">Judges</Link>
+            <Link href="/#ritual" className="nav-hide-mobile">How it works</Link>
+            <Link href="/#kiro" className="nav-hide-mobile">Kiro</Link>
+            <a href={REPO_URL} target="_blank" rel="noreferrer" className="nav-hide-mobile">
+              GitHub
+            </a>
+            <LangToggle lang={lang} onToggle={setLang} />
+            <span className="badge-kiro">Kiroween 2026</span>
+          </nav>
+        </div>
+      </header>
+    </LangContext>
   );
 }
 
