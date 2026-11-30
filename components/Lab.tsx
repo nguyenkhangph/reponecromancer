@@ -9,6 +9,8 @@ import type { DepFinding, FilePatch, RunResult, Severity } from "@/engine/types"
 import type { LabBundle } from "@/lib/specimens";
 import { DiffView } from "./DiffView";
 import { Ecg } from "./bits";
+import { summarize, evidenceLevels } from "@/lib/summary";
+import type { EvidenceLevels } from "@/lib/summary";
 
 type Stage = "diagnose" | "ritual" | "compare";
 type Line = { text: string; cls?: "h" | "ok" | "bad" | "dim" };
@@ -38,6 +40,7 @@ function runSummary(r: RunResult) {
 function buildScript(b: LabBundle): Line[][] {
   const r = b.report;
   const v = r.vitals;
+  const risenLabel = isOwnTestRed(b) ? "risen under generated tests" : "resurrected";
   const s: Line[][] = [[], [], [], [], []];
   const deps = r.deps.length;
   s[0].push({ text: `$ necro exhume ${b.meta.title}`, cls: "h" });
@@ -71,12 +74,12 @@ function buildScript(b: LabBundle): Line[][] {
     const { before, after } = b.verify;
     s[4].push({ text: `  [corpse]       npm install ${before.install.ok ? "ok" : "FAILED"} (${(before.install.durationMs / 1000).toFixed(1)}s)`, cls: before.install.ok ? "dim" : "bad" });
     s[4].push({ text: `  [corpse]       node --test → ${runSummary(before)} passing`, cls: before.tests.fail ? "bad" : "dim" });
-    s[4].push({ text: `  [resurrected]  npm install ${after.install.ok ? "ok" : "FAILED"} (${(after.install.durationMs / 1000).toFixed(1)}s)`, cls: after.install.ok ? "ok" : "bad" });
-    s[4].push({ text: `  [resurrected]  node --test → ${runSummary(after)} passing`, cls: after.tests.fail ? "bad" : "ok" });
-    for (const c of after.checks) s[4].push({ text: `  [resurrected]  ${c.command} → ${c.ok ? "ok" : "FAILED"}`, cls: c.ok ? "ok" : "bad" });
+    s[4].push({ text: `  [${risenLabel}]  npm install ${after.install.ok ? "ok" : "FAILED"} (${(after.install.durationMs / 1000).toFixed(1)}s)`, cls: after.install.ok ? "ok" : "bad" });
+    s[4].push({ text: `  [${risenLabel}]  node --test → ${runSummary(after)} passing`, cls: after.tests.fail ? "bad" : "ok" });
+    for (const c of after.checks) s[4].push({ text: `  [${risenLabel}]  ${c.command} → ${c.ok ? "ok" : "FAILED"}`, cls: c.ok ? "ok" : "bad" });
     s[4].push({ text: `  verified on ${b.verify.node} · npm ${b.verify.npm} · ${b.verify.verifiedAt.slice(0, 10)}`, cls: "dim" });
     const alive = after.install.ok && after.tests.fail === 0 && after.checks.every((c) => c.ok);
-    s[4].push({ text: alive ? "\n  ⚡ IT'S ALIVE. ⚡" : "\n  ☠ still twitching — see the test board", cls: alive ? "ok" : "bad" });
+    s[4].push({ text: alive ? `\n  ⚡ IT'S ALIVE. ⚡` : "\n  ☠ still twitching — see the test board", cls: alive ? "ok" : "bad" });
   } else {
     s[4].push({ text: "  the web lab can't run npm for you — download the body and run:", cls: "dim" });
     s[4].push({ text: "  $ npm install && npm test" });
@@ -110,11 +113,96 @@ function CopyLink({ label = "Copy link" }: { label?: string }) {
   );
 }
 
+function isOwnTestRed(bundle: LabBundle): boolean {
+  return bundle.source === "risen" && (bundle as any).ownTest?.ok === false;
+}
+
+function ritualHeading(bundle: LabBundle): { text: string; colour?: string } {
+  if (bundle.source === "specimen") {
+    return { text: "The specimen lives." };
+  }
+  if (bundle.source === "risen" && isOwnTestRed(bundle)) {
+    return {
+      text: "Risen under generated tests — its own tests are still red.",
+      colour: "var(--amber)",
+    };
+  }
+  if (bundle.source === "github") {
+    return { text: "Patched — not verified here. Run the tests on your machine or in CI." };
+  }
+  return { text: "Resurrected." };
+}
+
+function SummaryStrip({ report }: { report: LabBundle["report"] }) {
+  const { broken, fixed, needYou } = summarize(report);
+  return (
+    <div className="summary-strip">
+      <span className="ss-broken">
+        <b>{broken}</b> broken
+      </span>
+      <span
+        className="ss-fixed"
+        title="codemod: an automated code edit applied by the engine"
+      >
+        <b>{fixed}</b> fixed
+      </span>
+      <span className="ss-need-you" style={needYou > 0 ? { color: "var(--amber)" } : undefined}>
+        <b>{needYou}</b> need you
+      </span>
+    </div>
+  );
+}
+
+const EVIDENCE_DOT: Record<string, string> = {
+  green: "var(--ecto)",
+  amber: "var(--amber)",
+  red: "var(--blood)",
+  grey: "var(--faint)",
+};
+
+function EvidenceBanner({ bundle }: { bundle: LabBundle }) {
+  const levels: EvidenceLevels = evidenceLevels(bundle);
+  return (
+    <div className="evidence-banner">
+      {levels.map((row, i) => (
+        <div key={i} className="eb-row">
+          <span
+            className="eb-dot"
+            style={{ background: EVIDENCE_DOT[row.colour] }}
+            aria-hidden="true"
+          />
+          <span className="eb-label">{row.label}</span>
+          <span className="eb-status">
+            {row.href ? (
+              <a href={row.href} target="_blank" rel="noreferrer">
+                {row.status} ↗
+              </a>
+            ) : (
+              row.status
+            )}
+            {row.tag ? (
+              <span
+                className="chip"
+                title="specimen: a bundled legacy repo verified against the engine"
+                style={{ marginLeft: 8 }}
+              >
+                {row.tag}
+              </span>
+            ) : null}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function Lab({ bundle }: { bundle: LabBundle }) {
   const { report, verify, meta } = bundle;
   const [stage, setStage] = useState<Stage>("diagnose");
   const [resurrected, setResurrected] = useState(false);
   const v = report.vitals;
+
+  const risenLabel = isOwnTestRed(bundle) ? "risen under generated tests" : "resurrected";
 
   const dead = report.deps.filter((d) => d.status === "dead" || d.status === "deprecated").length;
   const breaking = report.code.filter((c) => (c.severity === "fatal" || c.severity === "critical") && c.rule !== "callback-to-promise").length;
@@ -153,14 +241,14 @@ export function Lab({ bundle }: { bundle: LabBundle }) {
         </div>
         <div className="pulse-pair">
           <div className="pulse dead">
-            <div className="lbl">pulse · before</div>
+            <div className="lbl" title="pulse: 0–100 health score">pulse · before</div>
             <div className="val">{v.pulseBefore}%</div>
             <div className="bar">
               <i style={{ width: `${v.pulseBefore}%` }} />
             </div>
           </div>
           <div className={`pulse ${resurrected ? "alive" : "pending"}`}>
-            <div className="lbl">pulse · after</div>
+            <div className="lbl" title="pulse: 0–100 health score">pulse · after</div>
             <div className="val">{resurrected ? `${v.pulseAfter}%` : "—"}</div>
             <div className="bar">
               <i style={{ width: resurrected ? `${v.pulseAfter}%` : "0%" }} />
@@ -168,6 +256,9 @@ export function Lab({ bundle }: { bundle: LabBundle }) {
           </div>
         </div>
       </div>
+
+      <SummaryStrip report={report} />
+      <EvidenceBanner bundle={bundle} />
 
       <div className="stages" role="tablist">
         <button className={stage === "diagnose" ? "on" : ""} onClick={() => setStage("diagnose")} role="tab">
@@ -443,7 +534,9 @@ function Ritual({ bundle, done, onDone, onCompare }: { bundle: LabBundle; done: 
   return (
     <div className="ritual">
       <div className="altar">
-        <h3>{finished ? "The specimen lives." : "Perform the resurrection"}</h3>
+        <h3 style={ritualHeading(bundle).colour ? { color: ritualHeading(bundle).colour } : undefined}>
+          {finished ? ritualHeading(bundle).text : "Perform the resurrection"}
+        </h3>
         <p>
           {bundle.verify
             ? "Replays the real pipeline run: audit, codemods, test generation, and the npm install + node --test evidence captured for this specimen."
@@ -531,6 +624,7 @@ function RunSide({ title, run, kind }: { title: string; run: RunResult; kind: "b
 
 function Compare({ bundle }: { bundle: LabBundle }) {
   const { report, verify } = bundle;
+  const risenLabel = isOwnTestRed(bundle) ? "risen under generated tests" : "resurrected";
   const patches = report.patches;
   const firstCode = patches.find((p) => p.kind === "modified" && p.path !== "package.json") ?? patches[0];
   const [sel, setSel] = useState<string>(firstCode?.path ?? "");
@@ -640,7 +734,7 @@ function Compare({ bundle }: { bundle: LabBundle }) {
             {(["before", "after"] as const).map((k) => (
               <div key={k}>
                 <div className="col-h">
-                  {k === "before" ? "† legacy" : "⚡ resurrected"} · {runSummary(verify[k])}
+                  {k === "before" ? "† legacy" : `⚡ ${risenLabel}`} · {runSummary(verify[k])}
                 </div>
                 {verify[k].tests.cases.length === 0 ? <div className="tcase note">no test results — the suite could not start</div> : null}
                 {verify[k].tests.cases.map((c, i) => (

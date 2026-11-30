@@ -38,6 +38,7 @@ export default function Home() {
               <li>Download the patch, or hand it to your coding agent</li>
             </ol>
             <div className="not-box">
+              <h4 className="not-box-heading">This is not:</h4>
               <ul>
                 <li>Doesn't run your code on our servers</li>
                 <li>Never pushes to GitHub</li>

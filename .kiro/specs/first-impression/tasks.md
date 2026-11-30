@@ -6,7 +6,7 @@ i18n layer.
 
 ---
 
-- [ ] 1. **lib/summary.ts** — `summarize` and `evidenceLevels` — _Req U1, U2_
+- [x] 1. **lib/summary.ts** — `summarize` and `evidenceLevels` — _Req U1, U2_
 
   Create `lib/summary.ts`. Export:
   - `Summary` interface (`broken`, `fixed`, `needYou: number`).
@@ -30,7 +30,7 @@ i18n layer.
     413, with the sentences in U12 §2; `default` returns the "try again"
     message.
 
-- [ ] 3. **Unit tests** — `lib/summary.test.ts`, `lib/errors.test.ts` — _Req U1, U2, U12_
+- [x] 3. **Unit tests** — `lib/summary.test.ts`, `lib/errors.test.ts` — _Req U1, U2, U12_
 
   Create `lib/summary.test.ts` using `node:test` and `node:assert`:
   - `summarize`: at least one test per field, verifying the severity filter on
@@ -137,7 +137,7 @@ i18n layer.
     flatline, `☠` sigil, and `/#specimens` link.
   - Keep the `alive` guard for `setBundle`/`setError` after navigation.
 
-- [ ] 9. **components/Lab.tsx** — summary strip, evidence banner, glossary hints, ritual heading (U1, U2, U6, U11) — _Req U1, U2, U6, U11_
+- [x] 9. **components/Lab.tsx** — summary strip, evidence banner, glossary hints, ritual heading (U1, U2, U6, U11) — _Req U1, U2, U6, U11_
 
   - Import `summarize`, `evidenceLevels` from `lib/summary.ts`.
   - Add `<SummaryStrip>` sub-component:
@@ -166,18 +166,18 @@ i18n layer.
   - Add `title="codemod: an automated code edit applied by the engine"` to the
     "fixed" span in `SummaryStrip`.
 
-- [ ] 10. **app/globals.css** — new CSS classes — _Req U3, U13, U1, U2, U10_
+- [x] 10. **app/globals.css** — new CSS classes — _Req U3, U13, U1, U2, U10_
 
   Add the classes listed in design.md §CSS:
-  - `.steps-list` (counter-based numbered list).
-  - `.not-box` (amber-bordered disclaimer).
-  - `.summary-strip` (flex row, mono font).
-  - `.evidence-banner` (flex column, three rows).
-  - `.lang-toggle` (muted VI/EN buttons).
+  - `.steps-list` (counter-based numbered list). ✓
+  - `.not-box` (amber-bordered disclaimer). ✓ (also added `max-width: 720px` and `.not-box-heading`)
+  - `.summary-strip` (flex row, mono font). ✓
+  - `.evidence-banner` (flex column, three rows). ✓
+  - `.lang-toggle` (muted VI/EN buttons). TODO: defer to task 5 (LangToggle component not yet built)
 
   Respect existing design tokens; no new custom properties.
 
-- [ ] 11. **Verification**
+- [x] 11. **Verification**
 
   Run all checks and confirm they pass:
   ```
