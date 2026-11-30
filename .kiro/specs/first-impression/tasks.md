@@ -23,7 +23,7 @@ i18n layer.
   `Pick<LabBundle, "source" | "ciRunUrl"> & { ownTest?: { ok: boolean } | null }`
   so the module has no dependency on `lib/risen.ts`.
 
-- [ ] 2. **lib/errors.ts** — `nextStepFor` — _Req U12_
+- [x] 2. **lib/errors.ts** — `nextStepFor` — _Req U12_
 
   Create `lib/errors.ts`. Export:
   - `nextStepFor(status: number): string` — `switch` over 400, 404, 422, 429,
@@ -97,7 +97,7 @@ i18n layer.
   - Wrap the `{children}` in `app/layout.tsx` with `<LangProvider>`.
   - No other change to layout.
 
-- [ ] 7. **app/page.tsx** — hero copy rewrite (U3, U13) — _Req U3, U13_
+- [x] 7. **app/page.tsx** — hero copy rewrite (U3, U13) — _Req U3, U13_
 
   Replace lines 25–34 (the `<section className="hero">` inner content) with:
   - `<span className="eyebrow">Resurrection lab · online</span>` (unchanged).
@@ -117,7 +117,7 @@ i18n layer.
     `<HeroSection />`. Prefer the wrapper component approach to keep RSC
     benefits for the morgue and phases sections.
 
-- [ ] 8. **components/ExhumeClient.tsx** — honest loading + error messages (U5, U12) — _Req U5, U12_
+- [x] 8. **components/ExhumeClient.tsx** — honest loading + error messages (U5, U12) — _Req U5, U12_
 
   - Remove `STEPS`, `step` state, and the `setInterval` that advances `step`.
   - Add `elapsed` state (`number`, init `0`).

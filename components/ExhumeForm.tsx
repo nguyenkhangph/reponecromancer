@@ -5,7 +5,7 @@ import { useState } from "react";
 
 const SUGGESTIONS = ["request/request", "bower/bower", "gulpjs/gulp-util"];
 
-export function ExhumeForm() {
+export function ExhumeForm({ label = "⚡ Analyze" }: { label?: string }) {
   const router = useRouter();
   const [value, setValue] = useState("");
   const [err, setErr] = useState<string | null>(null);
@@ -34,7 +34,7 @@ export function ExhumeForm() {
           <input value={value} onChange={(e) => setValue(e.target.value)} placeholder="owner/abandoned-repo" spellCheck={false} autoComplete="off" aria-label="GitHub repository" />
         </label>
         <button className="btn btn-ecto" type="submit">
-          ⚡ Exhume
+          {label}
         </button>
       </form>
       {err ? (

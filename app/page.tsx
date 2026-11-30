@@ -23,16 +23,28 @@ export default function Home() {
           <div className="wrap">
             <span className="eyebrow">Resurrection lab · online</span>
             <h1>
-              Raise <em>dead repos</em>.
-              <br />
-              Prove they live.
+              Old repo won't run on <em>modern Node</em>?
             </h1>
             <p className="lede">
-              RepoNecromancer exhumes abandoned JavaScript projects, diagnoses <b>what killed them</b>, transplants dead dependencies, sutures
-              breaking changes with <b>AST codemods</b>, and proves the patient is alive with <b>generated regression tests</b> that run green on
-              Node 22.
+              Paste the link — in a minute you'll see what broke and what we can fix, and we'll say plainly what we haven't verified.
             </p>
-            <ExhumeForm />
+            <p className="sub-line">
+              Read-only: we don't run your code on our servers or push anything to GitHub. Review every change before you download.
+            </p>
+            <ExhumeForm label="⚡ Analyze" />
+            <ol className="steps-list">
+              <li>Paste a repo link</li>
+              <li>See three numbers: what broke · what we fixed · what's left for you, plus how well it's proven</li>
+              <li>Download the patch, or hand it to your coding agent</li>
+            </ol>
+            <div className="not-box">
+              <ul>
+                <li>Doesn't run your code on our servers</li>
+                <li>Never pushes to GitHub</li>
+                <li>Won't promise 'green' — only what we patched and what's proven</li>
+                <li>JavaScript / Node.js only for now</li>
+              </ul>
+            </div>
           </div>
           <div style={{ marginTop: 40 }}>
             <Ecg alive />
@@ -43,8 +55,8 @@ export default function Home() {
           <div className="wrap">
             <div className="section-head">
               <h2>The morgue</h2>
-              <span className="count">{SPECIMENS.length} specimens · verified on every build</span>
-              <p>Synthetic specimens modelled on real 2012–2014 codebases. Each one was installed and tested before and after resurrection — the numbers below are real runs.</p>
+              <span className="count">{SPECIMENS.length} <span title="specimen: a bundled legacy repo verified against the engine">specimens</span> · verified on every build</span>
+              <p>Synthetic <span title="specimen: a bundled legacy repo verified against the engine">specimens</span> modelled on real 2012–2014 codebases. Each one was installed and tested before and after resurrection — the numbers below are real runs.</p>
             </div>
             <div className="specimens">
               {SPECIMENS.map((s, i) => {
@@ -76,7 +88,7 @@ export default function Home() {
                       </div>
                     </div>
                     <div className="dod">
-                      † {s.dateOfDeath} · pulse {sum.pulseBefore}% → {sum.pulseAfter}%
+                      † {s.dateOfDeath} · <span title="pulse: 0–100 health score">pulse</span> {sum.pulseBefore}% → {sum.pulseAfter}%
                     </div>
                   </Link>
                 );
@@ -120,12 +132,12 @@ export default function Home() {
               <div className="kiro-card">
                 <h4>Steering</h4>
                 <p>
-                  Product, tech, structure and the “resurrection lab” UI language in <code>.kiro/steering</code>.
+                  Product, tech, structure and the "resurrection lab" UI language in <code>.kiro/steering</code>.
                 </p>
               </div>
               <div className="kiro-card">
                 <h4>Hooks</h4>
-                <p>Saving a codemod re-runs the engine tests; touching a specimen re-verifies it; specs stay in sync with code.</p>
+                <p>Saving a <span title="codemod: an automated code edit applied by the engine">codemod</span> re-runs the engine tests; touching a <span title="specimen: a bundled legacy repo verified against the engine">specimen</span> re-verifies it; specs stay in sync with code.</p>
               </div>
               <div className="kiro-card">
                 <h4>MCP</h4>

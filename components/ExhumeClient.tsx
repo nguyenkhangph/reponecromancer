@@ -4,37 +4,44 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { LabBundle } from "@/lib/specimens";
+import { nextStepFor } from "@/lib/errors";
 import { Ecg } from "./bits";
 import { ExhumeForm } from "./ExhumeForm";
 import { Lab } from "./Lab";
-
-const STEPS = ["digging up the repository…", "reading package.json…", "asking the npm registry who died…", "running 31 codemods…", "writing regression tests…"];
 
 export function ExhumeClient() {
   const repo = useSearchParams().get("repo") ?? "";
   const [bundle, setBundle] = useState<LabBundle | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [step, setStep] = useState(0);
+  const [rawError, setRawError] = useState<string | null>(null);
+  const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
     if (!repo) return;
     let alive = true;
     setBundle(null);
     setError(null);
-    setStep(0);
-    const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 1100);
+    setRawError(null);
+    setElapsed(0);
+    const ticker = setInterval(() => setElapsed((s) => s + 1), 1000);
     fetch(`/api/resurrect?repo=${encodeURIComponent(repo)}`)
       .then(async (r) => {
         const j = await r.json();
         if (!alive) return;
-        if (!r.ok) setError(j.error ?? `Request failed (${r.status})`);
-        else setBundle(j);
+        if (!r.ok) {
+          setRawError(j.error ?? null);
+          setError(nextStepFor(r.status));
+        } else {
+          setBundle(j);
+        }
       })
-      .catch((e) => alive && setError(String(e)))
-      .finally(() => clearInterval(t));
+      .catch((e) => {
+        if (alive) setError(nextStepFor(0));
+      })
+      .finally(() => clearInterval(ticker));
     return () => {
       alive = false;
-      clearInterval(t);
+      clearInterval(ticker);
     };
   }, [repo]);
 
@@ -52,7 +59,12 @@ export function ExhumeClient() {
     return (
       <div className="loading">
         <Ecg alive={false} />
-        <div className="err" style={{ fontSize: 16 }}>☠ {error}</div>
+        <div className="err" style={{ fontSize: 16 }}>
+          ☠ {error}
+        </div>
+        {rawError ? (
+          <small style={{ color: "var(--bone)", opacity: 0.5 }}>{rawError}</small>
+        ) : null}
         <p style={{ marginTop: 24 }}>
           Try another repo, or open a <Link href="/#specimens">verified specimen</Link>.
         </p>
@@ -67,9 +79,7 @@ export function ExhumeClient() {
       <div className="loading">
         <Ecg alive={false} />
         <div>
-          ⛏ github.com/{repo}
-          <br />
-          <span style={{ color: "var(--ecto)" }}>{STEPS[step]}</span>
+          Fetching github.com/{repo} and checking every dependency against the npm registry… ({elapsed}s)
         </div>
       </div>
     );
