@@ -129,9 +129,19 @@ describe("summarize", () => {
     assert.equal(summarize(r).broken, 4);
   });
 
-  it("fixed: counts fixed code findings", () => {
+  it("fixed: counts fixed fatal/critical non-callback code findings", () => {
     const r = makeReport({ code: [makeCodeFinding("fatal", "node-global", true)] });
     assert.equal(summarize(r).fixed, 1);
+  });
+
+  it("fixed: does NOT count warning code findings even if fixed", () => {
+    const r = makeReport({ code: [makeCodeFinding("warning", "some-rule", true)] });
+    assert.equal(summarize(r).fixed, 0);
+  });
+
+  it("fixed: does NOT count callback-to-promise even if fixed fatal", () => {
+    const r = makeReport({ code: [makeCodeFinding("fatal", "callback-to-promise", true)] });
+    assert.equal(summarize(r).fixed, 0);
   });
 
   it("fixed: does NOT count unfixed code findings", () => {
@@ -139,14 +149,19 @@ describe("summarize", () => {
     assert.equal(summarize(r).fixed, 0);
   });
 
-  it("fixed: counts removed deps", () => {
+  it("fixed: counts removed dead/deprecated deps", () => {
     const r = makeReport({ deps: [makeDep("dead", "remove")] });
     assert.equal(summarize(r).fixed, 1);
   });
 
-  it("fixed: counts replaced deps", () => {
+  it("fixed: counts replaced dead/deprecated deps", () => {
     const r = makeReport({ deps: [makeDep("deprecated", "replace")] });
     assert.equal(summarize(r).fixed, 1);
+  });
+
+  it("fixed: does NOT count removed healthy deps (not in broken)", () => {
+    const r = makeReport({ deps: [makeDep("healthy", "remove")] });
+    assert.equal(summarize(r).fixed, 0);
   });
 
   it("fixed: does NOT count upgraded deps", () => {
@@ -174,6 +189,39 @@ describe("summarize", () => {
     assert.equal(summarize(r).needYou, 0);
   });
 
+  it("needYou: counts dead dep with no remove/replace action", () => {
+    const r = makeReport({ deps: [makeDep("dead", "keep")] });
+    assert.equal(summarize(r).needYou, 1);
+  });
+
+  it("needYou: counts deprecated dep with no remove/replace action", () => {
+    const r = makeReport({ deps: [makeDep("deprecated", "upgrade")] });
+    assert.equal(summarize(r).needYou, 1);
+  });
+
+  it("needYou: does NOT count dead dep that is removed", () => {
+    const r = makeReport({ deps: [makeDep("dead", "remove")] });
+    assert.equal(summarize(r).needYou, 0);
+  });
+
+  it("invariant: fixed + needYou === broken", () => {
+    const r = makeReport({
+      code: [
+        makeCodeFinding("fatal", "node-global", true),
+        makeCodeFinding("critical", "express-v4", false),
+        makeCodeFinding("warning", "some-rule", true),
+        makeCodeFinding("fatal", "callback-to-promise", false),
+      ],
+      deps: [
+        makeDep("dead", "remove"),
+        makeDep("deprecated", "keep"),
+        makeDep("healthy", "upgrade"),
+      ],
+    });
+    const s = summarize(r);
+    assert.equal(s.fixed + s.needYou, s.broken, "fixed + needYou must equal broken");
+  });
+
   it("empty report → all zeros", () => {
     const r = makeReport({});
     assert.deepEqual(summarize(r), { broken: 0, fixed: 0, needYou: 0 });
@@ -181,7 +229,7 @@ describe("summarize", () => {
 });
 
 // ---------------------------------------------------------------------------
-// summarize — preset counts (mirror Lab.tsx vital-card logic, Lab.tsx line 120)
+// summarize — preset counts + invariant on presets and risen receipts
 // ---------------------------------------------------------------------------
 
 describe("summarize preset counts", () => {
@@ -205,6 +253,21 @@ describe("summarize preset counts", () => {
     assert.equal(s.broken, codePortion + depPortion);
   });
 
+  it("crypt-keeper-cli: fixed = 14 (12 code + 2 dep)", () => {
+    const s = summarize(cryptData.report);
+    assert.equal(s.fixed, 14);
+  });
+
+  it("crypt-keeper-cli: needYou = 0", () => {
+    const s = summarize(cryptData.report);
+    assert.equal(s.needYou, 0);
+  });
+
+  it("crypt-keeper-cli: invariant fixed + needYou === broken", () => {
+    const s = summarize(cryptData.report);
+    assert.equal(s.fixed + s.needYou, s.broken);
+  });
+
   it("ghost-todo-api: code portion of broken = 18", () => {
     const r = ghostData.report;
     const codePortion = r.code.filter(
@@ -220,6 +283,11 @@ describe("summarize preset counts", () => {
     assert.equal(s.broken, codePortion + depPortion);
   });
 
+  it("ghost-todo-api: invariant fixed + needYou === broken", () => {
+    const s = summarize(ghostData.report);
+    assert.equal(s.fixed + s.needYou, s.broken);
+  });
+
   it("bower-zombie-widget: code portion of broken = 6", () => {
     const r = zombieData.report;
     const codePortion = r.code.filter(
@@ -233,6 +301,27 @@ describe("summarize preset counts", () => {
       (d) => d.status === "dead" || d.status === "deprecated",
     ).length;
     assert.equal(s.broken, codePortion + depPortion);
+  });
+
+  it("bower-zombie-widget: invariant fixed + needYou === broken", () => {
+    const s = summarize(zombieData.report);
+    assert.equal(s.fixed + s.needYou, s.broken);
+  });
+});
+
+describe("summarize risen receipt invariants", () => {
+  const req = createRequire(import.meta.url);
+  const wsData = req("../data/risen/learnboost--websocket.io.json") as { report: NecropsyReport };
+  const chatData = req("../data/risen/danielbaulig--chat.io.json") as { report: NecropsyReport };
+
+  it("learnboost--websocket.io: invariant fixed + needYou === broken", () => {
+    const s = summarize(wsData.report);
+    assert.equal(s.fixed + s.needYou, s.broken);
+  });
+
+  it("danielbaulig--chat.io: invariant fixed + needYou === broken", () => {
+    const s = summarize(chatData.report);
+    assert.equal(s.fixed + s.needYou, s.broken);
   });
 });
 

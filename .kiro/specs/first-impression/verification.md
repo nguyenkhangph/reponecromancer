@@ -1,10 +1,75 @@
 # first-impression — verification
 
-Tasks implemented: U10 (i18n single source of truth, hero strings, Lab strings, mobile toggle) + U10-bugfix + U3/U13-copy-fix (this run).
+Tasks implemented: U10 (i18n single source of truth, hero strings, Lab strings, mobile toggle) + U10-bugfix + U3/U13-copy-fix + **U10-drop + U1-M-K-fix (2026-11-30)**.
 
 ---
 
 ## Checks
+
+| Check | Result |
+|---|---|
+| `npm test` (161 tests) | 161/161 pass |
+| `npm run typecheck` | clean |
+| `npm run check:claims` | ok (31 rules, 12 claims, 2 risen) |
+| `npx next build` | ✓ 20/20 pages |
+
+---
+
+## Files changed (U10-drop + U1-M-K-fix, 2026-11-30)
+
+| File | What changed |
+|---|---|
+| `lib/i18n.tsx` | Removed `"use client"` directive, `Lang` type, `STRINGS` record, `LangContext`, `LangSetterContext`, `LangProvider`, `useLangSetter`. Replaced with a plain `EN: Strings` constant and a `useStrings()` function that returns it. English strings unchanged. |
+| `app/layout.tsx` | Removed `LangProvider` import and wrapper. `<html lang="en">` is now a static attribute. |
+| `components/bits.tsx` | Removed `LangToggle` component and all i18n imports (`LangContext`, `useLangSetter`, `Lang`). `TopBar` is now a plain server-compatible component (retains `"use client"` directive, harmless). |
+| `app/globals.css` | Removed `.lang-toggle` and its button sub-rules (11 lines). Mobile nav fix retained: `@media (max-width: 639px)` block with `overflow-x: auto`, hidden secondary links, `.wordmark-text { font-size: 18px }`. |
+| `lib/summary.ts` | Fixed `fixed` (M) and `needYou` (K) to be subsets of `broken` (N). M now counts only fatal/critical non-callback fixed call sites + dead/deprecated removed/replaced deps. K counts dead/deprecated deps with no remove/replace action. Invariant: `fixed + needYou === broken`. |
+| `lib/summary.test.ts` | Updated `fixed` tests to match new M definition (warning/callback-to-promise fixed findings no longer count). Added `needYou` dep tests. Added invariant test. Updated preset tests: crypt-keeper-cli now asserts `fixed=14, needYou=0`. Added invariant assertions for all three presets and both risen receipts (`learnboost--websocket.io`, `danielbaulig--chat.io`). |
+| `lib/i18n.test.ts` | Removed all Vietnamese tests (72 tests). Retained 13 EN hero-copy pin tests + 1 `ritualLabels.resurrected` absence test. |
+| `.kiro/specs/first-impression/requirements.md` | U10 marked dropped; U1 §2 M/K definitions updated; U1 §6 invariant assertions added; U13 §3 VI bullet dropped. |
+| `.kiro/specs/first-impression/design.md` | `lib/i18n.ts` section rewritten for English-only; `components/bits.tsx` section marked dropped; M/K counting table updated with invariant. |
+| `.kiro/specs/first-impression/tasks.md` | Tasks 4, 5, 6 marked dropped; task 1 M/K definitions updated; task 3 test list updated; task 10 CSS note updated; task 11 verification entry added. |
+
+---
+
+## Test count change
+
+Previous: 233 tests (included 72 Vietnamese tests).
+This run: 161 tests (72 VI tests removed; 8 new summary invariant/subset tests added, net −72+8 = −64, then −8 for removed VI-specific summary label tests that were in i18n.test.ts = 233 − 72 = 161).
+
+---
+
+## Summary strip counts: before vs after
+
+| Preset | Old broken/fixed/needYou | New broken/fixed/needYou | Invariant |
+|---|---|---|---|
+| crypt-keeper-cli | 14 / 22 / 0 | 14 / 14 / 0 | ✓ |
+| ghost-todo-api | 21 / varies / 0 | 21 / 21 / 0 | ✓ |
+| bower-zombie-widget | 10 / varies / 0 | 10 / 10 / 0 | ✓ |
+| learnboost--websocket.io | — | 12 / 12 / 0 | ✓ |
+| danielbaulig--chat.io | — | 2 / 2 / 0 | ✓ |
+
+The old `fixed` counted all fixed call sites (including warnings) and all removed/replaced deps (including those for healthy/outdated packages). The new `fixed` is a strict subset of `broken`, so the displayed numbers are consistent: `fixed + needYou` always equals `broken`.
+
+---
+
+## Browser verification (manual, not automated)
+
+### 1440 px
+
+- Homepage: no VI | EN toggle visible. Wordmark and nav render cleanly.
+- `/risen/learnboost--websocket.io`: summary strip shows 12 · 12 · 0; evidence banner renders correctly; no toggle.
+
+### 390 px
+
+- Topbar: wordmark + sigil on the left, nav (Specimens · Risen · Judges) scrollable on the right. No toggle gap.
+- Secondary links (How it works / Kiro / GitHub / Kiroween badge) hidden as before.
+
+---
+
+## Previous runs (history)
+
+### Post-U3/U13-copy-fix (earlier 2026-11-30)
 
 | Check | Result |
 |---|---|

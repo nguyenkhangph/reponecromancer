@@ -63,8 +63,7 @@ tool does not do, so I can decide quickly whether it fits my situation.
    - "JavaScript / Node.js only for now"
 2. THE SYSTEM SHALL style the box in a muted, non-alarming way (amber border is
    acceptable; it must not look like an error).
-3. WHEN the page is rendered in Vietnamese (U10) EACH bullet SHALL be translated
-   naturally; word-for-word translation is not acceptable.
+3. ~~WHEN the page is rendered in Vietnamese (U10) EACH bullet SHALL be translated naturally.~~ (U10 dropped 2026-11-30 — English only.)
 
 ## Requirement U1 — Summary strip (components/Lab.tsx)
 
@@ -85,10 +84,16 @@ human — before I read any tab, so I can decide in seconds whether to proceed.
      (components/Lab.tsx line 120: `report.code.filter(c => (c.severity ===
      "fatal" || c.severity === "critical") && c.rule !== "callback-to-promise")`)
      plus the dead/deprecated dep count.
-   - **M fixed** = `report.code` entries where `fixed === true`, plus
-     `report.deps` entries where `action.type` is "remove" or "replace".
+   - **M fixed** = `report.code` entries where `severity` is "fatal" or
+     "critical", `rule !== "callback-to-promise"`, and `fixed === true`, plus
+     `report.deps` entries where `status` is "dead" or "deprecated" **and**
+     `action.type` is "remove" or "replace". M is a subset of N, so
+     `fixed + needYou === broken`.
    - **K need you** = `report.code` entries where `severity` is "fatal" or
-     "critical", `fixed === false`, and `rule !== "callback-to-promise"`.
+     "critical", `fixed === false`, and `rule !== "callback-to-promise"`, plus
+     `report.deps` entries where `status` is "dead" or "deprecated" **and**
+     `action.type` is neither "remove" nor "replace". K is a subset of N, so
+     `fixed + needYou === broken`.
 3. THE SYSTEM SHALL derive these numbers from a pure function
    `summarize(report: NecropsyReport): Summary` exported from `lib/summary.ts`
    with no side effects.
@@ -99,9 +104,10 @@ human — before I read any tab, so I can decide in seconds whether to proceed.
 6. The unit tests for `summarize` SHALL assert the same call-site count as the
    Lab's "breaking call sites" vital card (components/Lab.tsx line 120) for
    three presets:
-   - crypt-keeper-cli: `summarize(report).broken` equals 12 + dead/deprecated dep count.
-   - ghost-todo-api: `summarize(report).broken` equals 18 + dead/deprecated dep count.
-   - bower-zombie-widget: `summarize(report).broken` equals 6 + dead/deprecated dep count.
+   - crypt-keeper-cli: `summarize(report).broken` equals 12 + dead/deprecated dep count (14 total); `fixed = 14`; `needYou = 0`; invariant `fixed + needYou === broken`.
+   - ghost-todo-api: `summarize(report).broken` equals 18 + dead/deprecated dep count; invariant holds.
+   - bower-zombie-widget: `summarize(report).broken` equals 6 + dead/deprecated dep count; invariant holds.
+   The unit tests SHALL also assert the invariant `fixed + needYou === broken` for both real risen receipts (`learnboost--websocket.io`, `danielbaulig--chat.io`).
    The code-entry portion of `broken` is
    `report.code.filter(c => (c.severity === "fatal" || c.severity === "critical") && c.rule !== "callback-to-promise").length`
    — the same severity filter used by the vital card.
@@ -218,37 +224,9 @@ understand them.
    against the engine"` to its containing element.
 4. Homepage glossary hints are covered by U3 acceptance criteria 7–9.
 
-## Requirement U10 — VI/EN language toggle
+## Requirement U10 — VI/EN language toggle ~~[Dropped 2026-11-30: global competition, English only]~~
 
-**User story:** As a Vietnamese reader, I want to switch the interface to
-Vietnamese so I can evaluate the tool in my first language.
+> **Dropped 2026-11-30:** This is a global hackathon; the site and video are English only. The toggle, `LangProvider`, Vietnamese string catalogue, and all Vietnamese tests have been removed. `lib/i18n.tsx` retains English strings only. `<html lang="en">` is set statically in layout.
 
-#### Acceptance criteria
-
-1. THE SYSTEM SHALL render a "VI | EN" toggle in `TopBar` (components/bits.tsx).
-2. WHEN the user clicks "VI" THE SYSTEM SHALL set the page language to `vi`,
-   set `document.documentElement.lang = "vi"`, store `"vi"` in
-   `localStorage["lang"]`, and re-render all strings covered by this feature
-   in Vietnamese.
-3. WHEN the user clicks "EN" THE SYSTEM SHALL set the page language to `en`,
-   set `document.documentElement.lang = "en"`, store `"en"` in
-   `localStorage["lang"]`, and re-render all strings covered by this feature
-   in English.
-4. THE SYSTEM SHALL read the initial language from `localStorage["lang"]`
-   inside a `useEffect` (after mount), not during the initial render or in a
-   `useState` initialiser. The server render and the first client render SHALL
-   both produce English (`"en"`); the language switches to the stored value
-   only after hydration, in the effect, so there is no server/client mismatch.
-   The `try/catch` SHALL cover both the read and any subsequent write.
-5. THE SYSTEM SHALL cover the following strings in `lib/i18n.ts`: hero h1,
-   lede, sub-line, three steps, "This is not…" heading (`notBoxHeading`) and
-   four bullets, "⚡ Analyze" button label, evidence banner row labels, summary
-   strip labels, and ritual heading strings (`ritualLabels`: `specimenLives`,
-   `risenOwnRed`, `githubPatched`, `resurrected`). The ritual labels are
-   required because the `ritualHeading()` helper previously hardcoded English;
-   without them clicking VI would still show English in the Resurrect stage
-   heading. Existing strings outside this feature are out of scope.
-6. Vietnamese copy SHALL be natural idiomatic Vietnamese; word-for-word
-   translation from English is not acceptable.
-7. THE SYSTEM SHALL NOT throw or crash if `localStorage` is unavailable (SSR,
-   private browsing); the `try/catch` SHALL cover both read and write.
+~~**User story:** As a Vietnamese reader, I want to switch the interface to
+Vietnamese so I can evaluate the tool in my first language.~~

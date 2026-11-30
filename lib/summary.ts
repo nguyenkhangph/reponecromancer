@@ -29,18 +29,38 @@ export function summarize(report: NecropsyReport): Summary {
     report.deps.filter((d) => d.status === "dead" || d.status === "deprecated")
       .length;
 
+  // M fixed: fatal/critical non-callback call sites that were fixed,
+  // plus dead/deprecated deps whose action is remove or replace.
+  // M is a subset of N (broken), so fixed + needYou === broken.
   const fixed =
-    report.code.filter((c) => c.fixed).length +
+    report.code.filter(
+      (c) =>
+        (c.severity === "fatal" || c.severity === "critical") &&
+        c.rule !== "callback-to-promise" &&
+        c.fixed,
+    ).length +
     report.deps.filter(
-      (d) => d.action.type === "remove" || d.action.type === "replace",
+      (d) =>
+        (d.status === "dead" || d.status === "deprecated") &&
+        (d.action.type === "remove" || d.action.type === "replace"),
     ).length;
 
-  const needYou = report.code.filter(
-    (c) =>
-      !c.fixed &&
-      (c.severity === "fatal" || c.severity === "critical") &&
-      c.rule !== "callback-to-promise",
-  ).length;
+  // K need you: fatal/critical non-callback call sites not fixed,
+  // plus dead/deprecated deps with no remove/replace action.
+  // K is a subset of N (broken), and fixed + needYou === broken.
+  const needYou =
+    report.code.filter(
+      (c) =>
+        !c.fixed &&
+        (c.severity === "fatal" || c.severity === "critical") &&
+        c.rule !== "callback-to-promise",
+    ).length +
+    report.deps.filter(
+      (d) =>
+        (d.status === "dead" || d.status === "deprecated") &&
+        d.action.type !== "remove" &&
+        d.action.type !== "replace",
+    ).length;
 
   return { broken, fixed, needYou };
 }

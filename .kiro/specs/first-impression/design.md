@@ -29,8 +29,10 @@ Counting rules map directly to U1 acceptance criteria 2:
 | Field | Source |
 |---|---|
 | `broken` | `code.filter(c => (c.severity==='fatal'\|\|c.severity==='critical') && c.rule!=='callback-to-promise').length` + `deps.filter(d => d.status==='dead'\|\|d.status==='deprecated').length` |
-| `fixed` | `code.filter(c => c.fixed).length` + `deps.filter(d => d.action.type==='remove'\|\|d.action.type==='replace').length` |
-| `needYou` | `code.filter(c => !c.fixed && (c.severity==='fatal'\|\|c.severity==='critical') && c.rule!=='callback-to-promise').length` |
+| `fixed` | `code.filter(c => (c.severity==='fatal'\|\|c.severity==='critical') && c.rule!=='callback-to-promise' && c.fixed).length` + `deps.filter(d => (d.status==='dead'\|\|d.status==='deprecated') && (d.action.type==='remove'\|\|d.action.type==='replace')).length` |
+| `needYou` | `code.filter(c => !c.fixed && (c.severity==='fatal'\|\|c.severity==='critical') && c.rule!=='callback-to-promise').length` + `deps.filter(d => (d.status==='dead'\|\|d.status==='deprecated') && d.action.type!=='remove' && d.action.type!=='replace').length` |
+
+Invariant: `fixed + needYou === broken`. M and K are both subsets of N.
 
 The `broken` count mirrors exactly the `breaking` count on the Diagnose stage's
 "breaking call sites" vital card (components/Lab.tsx line 120:
@@ -90,79 +92,21 @@ No I/O. Status codes and copy are fixed by U12 acceptance criteria 2.
 
 ## lib/i18n.ts
 
-```ts
-export type Lang = "en" | "vi";
-
-export interface Strings {
-  heroH1:       string;          // rendered as JSX — caller splits on "modern Node" for <em>
-  heroH1Em:     string;          // the emphasised fragment, for callers that need it separately
-  lede:         string;
-  subLine:      string;
-  steps:        [string, string, string];
-  notBox:       [string, string, string, string];
-  analyzeBtn:   string;
-  summaryLabels: { broken: string; fixed: string; needYou: string };
-  evidenceLabels: {
-    staticRow:    string;
-    genTestsRow:  string;
-    ownTestsRow:  string;
-    ranLive:      string;
-    notRunHere:   string;
-    ranCISpecimen: string;
-    ranCIRisen:   string;
-    ownPass:      string;
-    ownRed:       string;
-    notRun:       string;
-  };
-}
-
-export const STRINGS: Record<Lang, Strings> = { en: { … }, vi: { … } };
-```
-
-The `vi` object is natural Vietnamese authored for this spec; it is not a
-mechanical translation. The UI only renders whichever language the toggle
-selects — there is no server-side locale detection.
-
-**localStorage integration** lives in `components/bits.tsx` where `TopBar` is
-defined. It is a client component. To avoid a server/client hydration mismatch,
-`localStorage` must NOT be read during the initial render (not in a `useState`
-initialiser). Instead, the hook initialises to `"en"` and reads the stored
-preference in a `useEffect` after mount:
+> **U10 dropped 2026-11-30:** English only. The file exports a plain `EN: Strings` constant and a `useStrings()` function that returns it. No `Lang` type, no `LangContext`, no `LangProvider`, no Vietnamese strings.
 
 ```ts
-"use client";
-function useLang(): [Lang, (l: Lang) => void] {
-  const [lang, setLangState] = useState<Lang>("en");
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("lang");
-      if (stored === "vi" || stored === "en") setLangState(stored);
-    } catch { /* SSR or private mode */ }
-  }, []);
-
-  const setLang = (l: Lang) => {
-    setLangState(l);
-    try {
-      localStorage.setItem("lang", l);
-      document.documentElement.lang = l;
-    } catch { /* SSR or private mode */ }
-  };
-  return [lang, setLang];
-}
+export interface Strings { … }
+export const EN: Strings = { … };
+export function useStrings(): Strings { return EN; }
 ```
 
-The server renders English. The first client render also produces English
-(before the effect fires). The effect fires after hydration and updates the
-language to the stored value, triggering a re-render. This eliminates the
-React hydration mismatch that would occur if `localStorage` were read in the
-`useState` initialiser.
+Components call `useStrings()` unchanged — the hook signature is preserved.
 
-The `lang` value must be threaded from `TopBar` down to consumers.
-Because `TopBar` and the hero section are in different subtrees, the cleanest
-approach is a small `LangContext` (React context) exported from `lib/i18n.ts`,
-provided by a `LangProvider` wrapper in the root layout and consumed by any
-component that renders translated copy.
+---
+
+## components/bits.tsx — VI/EN toggle (U10) ~~[Dropped 2026-11-30]~~
+
+> **U10 dropped 2026-11-30.** `LangToggle` and all i18n hook usage removed from `TopBar`. The `"use client"` directive is retained (harmless). `.wordmark-text { white-space: nowrap }` and the mobile nav fix (`overflow-x: auto`) are kept.
 
 ---
 
@@ -272,28 +216,9 @@ appear in the heading for source "github" or for source "risen" with
 
 ---
 
-## components/bits.tsx — VI/EN toggle (U10)
+## components/bits.tsx — VI/EN toggle (U10) ~~[Dropped 2026-11-30]~~
 
-`TopBar` gains two changes:
-1. A `useLang()` call (the hook described in lib/i18n.ts above).
-2. A `<LangToggle lang={lang} onToggle={setLang} />` rendered at the right of
-   the `<nav>`, before the `badge-kiro` span.
-
-```tsx
-function LangToggle({ lang, onToggle }: { lang: Lang; onToggle: (l: Lang) => void }) {
-  return (
-    <span className="lang-toggle" aria-label="language toggle">
-      <button className={lang === "vi" ? "on" : ""} onClick={() => onToggle("vi")}>VI</button>
-      {" | "}
-      <button className={lang === "en" ? "on" : ""} onClick={() => onToggle("en")}>EN</button>
-    </span>
-  );
-}
-```
-
-`TopBar` becomes `"use client"` to hold the `useLang` hook. The rest of the
-component is unchanged. `LangContext` is provided by a client wrapper
-`<LangProvider>` in `app/layout.tsx`.
+> **U10 dropped 2026-11-30.** `LangToggle` and all i18n hook usage removed from `TopBar`. The `"use client"` directive is retained (harmless). `.wordmark-text { white-space: nowrap }` and the mobile nav fix (`overflow-x: auto`) are kept.
 
 ---
 

@@ -1,9 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useContext } from "react";
-import { LangContext, useLangSetter } from "../lib/i18n";
-import type { Lang } from "../lib/i18n";
 
 export const REPO_URL = "https://github.com/nguyenkhangph/reponecromancer";
 
@@ -17,18 +14,6 @@ export function Sigil({ className = "sigil" }: { className?: string }) {
   );
 }
 
-function LangToggle() {
-  const lang = useContext(LangContext);
-  const setLang = useLangSetter();
-  return (
-    <span className="lang-toggle" aria-label="language toggle">
-      <button className={lang === "vi" ? "on" : ""} onClick={() => setLang("vi")}>VI</button>
-      {" | "}
-      <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>EN</button>
-    </span>
-  );
-}
-
 export function TopBar() {
   return (
     <header className="topbar">
@@ -36,7 +21,6 @@ export function TopBar() {
         <Link href="/" className="wordmark">
           <Sigil /> <span className="wordmark-text">RepoNecromancer</span>
         </Link>
-        <LangToggle />
         <nav>
           <Link href="/#specimens" className="nav-specimens">Specimens</Link>
           <Link href="/risen" className="nav-risen">Risen</Link>

@@ -10,12 +10,14 @@ i18n layer.
 
   Create `lib/summary.ts`. Export:
   - `Summary` interface (`broken`, `fixed`, `needYou: number`).
-  - `summarize(report: NecropsyReport): Summary` — counts per U1 §2:
+  - `summarize(report: NecropsyReport): Summary` — counts per U1 §2 (updated 2026-11-30):
     - `broken`: `code.filter(c => (c.severity === "fatal" || c.severity === "critical") && c.rule !== "callback-to-promise").length` +
       `deps.filter(d => d.status === "dead" || d.status === "deprecated").length`.
-      This mirrors the vital card at components/Lab.tsx line 120 exactly.
-    - `fixed`: `code.filter(c => c.fixed).length` + `deps.filter(d => d.action.type === "remove" || d.action.type === "replace").length`.
-    - `needYou`: `code.filter(c => !c.fixed && (c.severity === "fatal" || c.severity === "critical") && c.rule !== "callback-to-promise").length`.
+    - `fixed` (M, subset of N): `code.filter(c => (c.severity==="fatal"||c.severity==="critical") && c.rule!=="callback-to-promise" && c.fixed).length` +
+      `deps.filter(d => (d.status==="dead"||d.status==="deprecated") && (d.action.type==="remove"||d.action.type==="replace")).length`.
+    - `needYou` (K, subset of N): `code.filter(c => !c.fixed && (c.severity === "fatal" || c.severity === "critical") && c.rule !== "callback-to-promise").length` +
+      `deps.filter(d => (d.status==="dead"||d.status==="deprecated") && d.action.type!=="remove" && d.action.type!=="replace").length`.
+    - Invariant: `fixed + needYou === broken`.
   - `EvidenceColour`, `EvidenceRow`, `EvidenceLevels` types.
   - `evidenceLevels(bundle): EvidenceLevels` — logic table in design.md §lib/summary.ts.
 
@@ -33,20 +35,16 @@ i18n layer.
 - [x] 3. **Unit tests** — `lib/summary.test.ts`, `lib/errors.test.ts` — _Req U1, U2, U12_
 
   Create `lib/summary.test.ts` using `node:test` and `node:assert`:
-  - `summarize`: at least one test per field, verifying the severity filter on
-    `broken` and `needYou` (a warning-severity finding with
-    `rule !== "callback-to-promise"` must NOT increment `broken`; a
-    fatal/critical finding must).
-  - `summarize` with preset reports asserting that the code-entry portion of
-    `broken` equals
-    `report.code.filter(c => (c.severity === "fatal" || c.severity === "critical") && c.rule !== "callback-to-promise").length`,
-    confirming the strip matches the Lab's "breaking call sites" vital card
-    (components/Lab.tsx line 120) for each preset:
-    - crypt-keeper-cli: code portion = 12.
-    - ghost-todo-api: code portion = 18.
-    - bower-zombie-widget: code portion = 6.
-  - `evidenceLevels`: one test per branch in the logic table (source="github",
-    "specimen", "risen" with ownTest.ok=true, "risen" with ownTest.ok=false).
+  - `summarize`: at least one test per field, verifying the severity filter and subset invariant.
+    A warning-severity finding with `rule !== "callback-to-promise"` must NOT increment `broken`, `fixed`, or `needYou`.
+    A fixed fatal/critical non-callback finding increments `fixed`, not `needYou`.
+    A dead dep with `keep` action increments `needYou`; a dead dep with `remove` increments `fixed`.
+  - `summarize` with preset reports asserting code-entry portion of `broken` and the invariant `fixed + needYou === broken`:
+    - crypt-keeper-cli: code portion = 12; `fixed = 14`; `needYou = 0`.
+    - ghost-todo-api: code portion = 18; invariant holds.
+    - bower-zombie-widget: code portion = 6; invariant holds.
+  - Invariant `fixed + needYou === broken` for both risen receipts: `learnboost--websocket.io`, `danielbaulig--chat.io`.
+  - `evidenceLevels`: one test per branch in the logic table (source="github", "specimen", "risen" with ownTest.ok=true, "risen" with ownTest.ok=false).
   - Assert row 1 is always green "ran live".
   - Assert the SYNTHETIC tag appears only for source="specimen".
   - Assert "still red" appears only for risen+ownTest.ok=false.
@@ -67,60 +65,25 @@ i18n layer.
   `ritualHeading()`, and `buildScriptLines()` output for both
   `learnboost--websocket.io` and `danielbaulig--chat.io`.
 
-- [x] 4. **lib/i18n.tsx** — string catalogue and LangContext — _Req U10_
+- ~~[x] 4. **lib/i18n.tsx** — string catalogue and LangContext — _Req U10_ [**Dropped 2026-11-30: global competition, English only**]~~
 
-  Create `lib/i18n.ts`. Define and export:
-  - `Lang` type (`"en" | "vi"`).
-  - `Strings` interface (all fields from design.md §lib/i18n.ts).
-  - `STRINGS: Record<Lang, Strings>` with complete `en` and `vi` entries.
-    Vietnamese copy must be natural idiomatic Vietnamese.
-  - `LangContext` (React context, default `"en"`).
-  - `LangSetterContext` (separate context for the setter, so reading `lang`
-    does not re-render setter-only consumers such as `LangToggle`).
-  - `LangProvider` client component that:
-    - Initialises `lang` state to `"en"` (no `localStorage` read at this point).
-    - Reads `localStorage["lang"]` in a `useEffect` after mount, inside
-      `try/catch`, and calls `setLang` if a valid value is found.
-    - Sets `document.documentElement.lang` when the language changes.
-    - Provides both `LangContext` and `LangSetterContext`.
-    - Stabilises the setter with `useCallback`.
-  - `useStrings()` hook that returns `STRINGS[useContext(LangContext)]`.
-  - `useLangSetter()` hook that returns `useContext(LangSetterContext)`.
+  ~~U10 dropped. `lib/i18n.tsx` retains English strings only as a plain `EN: Strings` constant.
+  `useStrings()` returns `EN` directly. `LangContext`, `LangProvider`, `LangSetterContext`,
+  `useLangSetter`, `Lang` type, and all Vietnamese strings removed.~~
 
-  The server render and first client render always produce English. The
-  `useEffect` fires after hydration and switches to the stored language,
-  preventing any server/client mismatch.
+  History: previously created full `STRINGS: Record<Lang, Strings>` with `en` and `vi` entries,
+  `LangContext`, `LangProvider`, `LangSetterContext`, `useLangSetter`, and `useStrings` hooks.
+  U3/U13-copy-fix added approved spec text for all EN strings. Dropped this run.
 
-  **U10-bugfix additions:** Added `notBoxHeading` and `ritualLabels`
-  (`specimenLives`, `risenOwnRed`, `githubPatched`, `resurrected`) to the
-  `Strings` interface and both locales, so the ritual heading and not-box
-  heading in the UI come from the string catalogue rather than being hardcoded.
+- ~~[x] 5. **components/bits.tsx** — VI/EN toggle in TopBar — _Req U10_ [**Dropped 2026-11-30**]~~
 
-  **U3/U13-copy-fix:** Replaced all EN hero strings (`heroH1`, `lede`, `subLine`,
-  `steps[0–2]`, `notBox[0–3]`) with the U3/U13 approved spec text. Replaced VI
-  equivalents with the approved Vietnamese copy. Updated `summaryLabels.broken`
-  (`"hỏng"`), `summaryLabels.fixed` (`"đã sửa"`), `evidenceLabels.ownRed`
-  (`"vẫn đỏ"`), and `ritualLabels.risenOwnRed`. Deleted `ritualLabels.resurrected`
-  from both locales and from the `Strings` interface (unused; must never be shown
-  per U2 §7). `components/Lab.tsx` fallback updated to remove the now-deleted key.
+  ~~U10 dropped. `LangToggle` component and all i18n imports removed from `TopBar`.~~
 
-- [x] 5. **components/bits.tsx** — VI/EN toggle in TopBar — _Req U10_
+  History: previously added `LangToggle` between wordmark and nav, imported `LangContext`/`useLangSetter`. Dropped this run.
 
-  - `"use client"` directive present.
-  - Deleted local `useLang()` hook and shadow `LangContext.Provider` re-provision.
-  - `TopBar` reads `lang` via `useContext(LangContext)` and `setLang` via
-    `useLangSetter()` — single source of truth is `LangProvider` in layout.
-  - `LangToggle` is a flex sibling of `<nav>` inside `.topbar .wrap`,
-    positioned between the wordmark and the nav (outside the scrolling nav).
-    At 390 px the toggle is therefore always visible and cannot be pushed off-screen.
-  - Added `<span class="wordmark-text">` around the text part of the wordmark
-    so its font-size can be shrunk on mobile without affecting the sigil.
+- ~~[x] 6. **app/layout.tsx** — wrap root with `LangProvider` — _Req U10_ [**Dropped 2026-11-30**]~~
 
-- [x] 6. **app/layout.tsx** — wrap root with `LangProvider` — _Req U10_
-
-  - Import `LangProvider` from `lib/i18n.tsx`.
-  - Wrap the `{children}` in `app/layout.tsx` with `<LangProvider>`.
-  - No other change to layout.
+  ~~U10 dropped. `LangProvider` removed from layout. `<html lang="en">` is set statically.~~
 
 - [x] 7. **app/page.tsx** — hero copy rewrite (U3, U13) — _Req U3, U13_
 
@@ -211,7 +174,8 @@ i18n layer.
   - `.not-box` (amber-bordered disclaimer). ✓ (also added `max-width: 720px` and `.not-box-heading`)
   - `.summary-strip` (flex row, mono font). ✓
   - `.evidence-banner` (flex column, three rows). ✓
-  - `.lang-toggle` (muted VI/EN buttons). ✓ (added with task 5; also added `@media (max-width: 639px)` block hiding `.nav-hide-mobile` links and `.badge-kiro`)
+  - `.lang-toggle` (muted VI/EN buttons). ✓ → **Removed 2026-11-30 (U10 dropped).**
+  - Mobile nav fix retained: `@media (max-width: 639px)` block hiding `.nav-hide-mobile` links and `.badge-kiro`; nav `overflow-x: auto`; `.wordmark-text { font-size: 18px }`. ✓
 
   **U10-bugfix:** Updated `@media (max-width: 639px)` block to add
   `.wordmark-text { font-size: 18px }`. Added `.wordmark-text { white-space: nowrap }`
@@ -238,3 +202,5 @@ i18n layer.
   Post-U10-bugfix verification: `npm test` 206/206 ✅, `typecheck` ✅, `check:claims` ✅, `next build` ✅ (20/20 pages)
 
   Post-U3/U13-copy-fix verification: `npm test` 233/233 ✅, `typecheck` ✅, `check:claims` ok (31/12/2) ✅, `next build` ✅ (20/20 pages)
+
+  Post-U10-drop + U1-M-K-fix (2026-11-30): `npm test` 161/161 ✅, `typecheck` ✅, `check:claims` ok (31/12/2) ✅, `next build` ✅ (20/20 pages)
