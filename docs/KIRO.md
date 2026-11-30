@@ -74,6 +74,7 @@ The Stop hook appends to `docs/kiro-log.md` from 2026-11-28.
 | 2026-11-29 | Kiro IDE | Gate probe: failing test added and removed; engine-tests-on-save fired, stop-gate likely run by the agent itself, pre-push-gate not seen | unknown | `docs/kiro-sessions/2026-11-29-gate-probe.md` |
 | 2026-11-29 | Kiro IDE | Gates re-run with logging: stop-gate BLOCK then pass, pre-push-gate blocks `git push --dry-run`, agent removes the probe | unknown | `docs/kiro-sessions/2026-11-29-gates-observed.md` |
 | 2026-11-30 | Kiro IDE | `node-eol-bugfix`: spec first (amended after review), then Kiro implements `engine/node-eol.ts` + call sites + 47 new tests; a review probe found 6 regressions and Kiro fixed them tests-first (67/67) | unknown | `docs/kiro-sessions/2026-11-30-node-eol-bugfix.md` |
+| 2026-11-30 | Kiro IDE (screen-recorded with OBS for the demo video) | Power `reponecromancer` activated by Kiro, `@reponecromancer/necro/exhume_repo` + `plan_transplant` on LearnBoost/websocket.io (pulse 36%, CI on Node 22/24); a gate-probe test made `stop-gate` BLOCK on a Kiro Stop event (`docs/gate-runs.log`, 02:14Z–02:35Z). A first take showed `>=20` because the installed Power still had the pre-fix bundle; re-importing the Power and reloading the window fixed it | 0.24–0.49 per chat | demo video |
 
 ## 4. Hooks and when they fired
 
