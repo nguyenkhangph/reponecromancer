@@ -4,6 +4,7 @@
  */
 import type { NecropsyReport } from "@/engine/types";
 import type { LabBundle } from "@/lib/specimens";
+import type { Strings } from "@/lib/i18n";
 
 // ---------------------------------------------------------------------------
 // Summary
@@ -64,14 +65,31 @@ type EvidenceBundle = Pick<LabBundle, "source" | "ciRunUrl"> & {
   ownTest?: { ok: boolean } | null;
 };
 
-export function evidenceLevels(bundle: EvidenceBundle): EvidenceLevels {
+/** English defaults — used when no labels are passed (e.g. in tests). */
+const EN_LABELS: Strings["evidenceLabels"] = {
+  staticRow: "Static analysis",
+  genTestsRow: "Generated tests",
+  ownTestsRow: "Own tests",
+  ranLive: "ran live",
+  notRunHere: "not run here; run them on your machine or in CI",
+  ranCISpecimen: "ran in CI on Node 22 — synthetic specimen",
+  ranCIRisen: "ran in GitHub Actions on Node 22",
+  ownPass: "pass",
+  ownRed: "still red",
+  notRun: "not run",
+};
+
+export function evidenceLevels(
+  bundle: EvidenceBundle,
+  labels: Strings["evidenceLabels"] = EN_LABELS,
+): EvidenceLevels {
   const { source, ciRunUrl } = bundle;
   const ownTest = bundle.ownTest;
 
   // Row 0: static analysis — always green
   const staticRow: EvidenceRow = {
-    label: "Static analysis",
-    status: "ran live",
+    label: labels.staticRow,
+    status: labels.ranLive,
     colour: "green",
   };
 
@@ -79,23 +97,23 @@ export function evidenceLevels(bundle: EvidenceBundle): EvidenceLevels {
   let genRow: EvidenceRow;
   if (source === "specimen") {
     genRow = {
-      label: "Generated tests",
-      status: "ran in CI on Node 22 — synthetic specimen",
+      label: labels.genTestsRow,
+      status: labels.ranCISpecimen,
       colour: "green",
       tag: "SYNTHETIC",
     };
   } else if (source === "risen") {
     genRow = {
-      label: "Generated tests",
-      status: "ran in GitHub Actions on Node 22",
+      label: labels.genTestsRow,
+      status: labels.ranCIRisen,
       colour: "green",
       href: ciRunUrl ?? undefined,
     };
   } else {
     // github
     genRow = {
-      label: "Generated tests",
-      status: "not run here; run them on your machine or in CI",
+      label: labels.genTestsRow,
+      status: labels.notRunHere,
       colour: "amber",
     };
   }
@@ -104,12 +122,12 @@ export function evidenceLevels(bundle: EvidenceBundle): EvidenceLevels {
   let ownRow: EvidenceRow;
   if (source === "risen") {
     if (ownTest?.ok === false) {
-      ownRow = { label: "Own tests", status: "still red", colour: "red" };
+      ownRow = { label: labels.ownTestsRow, status: labels.ownRed, colour: "red" };
     } else {
-      ownRow = { label: "Own tests", status: "pass", colour: "green" };
+      ownRow = { label: labels.ownTestsRow, status: labels.ownPass, colour: "green" };
     }
   } else {
-    ownRow = { label: "Own tests", status: "not run", colour: "grey" };
+    ownRow = { label: labels.ownTestsRow, status: labels.notRun, colour: "grey" };
   }
 
   return [staticRow, genRow, ownRow];

@@ -3,6 +3,7 @@ import { Ecg, Footer, TopBar } from "@/components/bits";
 import { ExhumeForm } from "@/components/ExhumeForm";
 import { SPECIMENS, specimenSummary } from "@/lib/specimens";
 import { RULES } from "@/engine/codemods";
+import { HeroSection } from "@/components/HeroSection";
 
 const RULE_COUNT = Object.keys(RULES).length;
 
@@ -19,38 +20,7 @@ export default function Home() {
     <>
       <TopBar />
       <main>
-        <section className="hero">
-          <div className="wrap">
-            <span className="eyebrow">Resurrection lab · online</span>
-            <h1>
-              Old repo won't run on <em>modern Node</em>?
-            </h1>
-            <p className="lede">
-              Paste the link — in a minute you'll see what broke and what we can fix, and we'll say plainly what we haven't verified.
-            </p>
-            <p className="sub-line">
-              Read-only: we don't run your code on our servers or push anything to GitHub. Review every change before you download.
-            </p>
-            <ExhumeForm label="⚡ Analyze" />
-            <ol className="steps-list">
-              <li>Paste a repo link</li>
-              <li>See three numbers: what broke · what we fixed · what's left for you, plus how well it's proven</li>
-              <li>Download the patch, or hand it to your coding agent</li>
-            </ol>
-            <div className="not-box">
-              <h4 className="not-box-heading">This is not:</h4>
-              <ul>
-                <li>Doesn't run your code on our servers</li>
-                <li>Never pushes to GitHub</li>
-                <li>Won't promise 'green' — only what we patched and what's proven</li>
-                <li>JavaScript / Node.js only for now</li>
-              </ul>
-            </div>
-          </div>
-          <div style={{ marginTop: 40 }}>
-            <Ecg alive />
-          </div>
-        </section>
+        <HeroSection />
 
         <section className="block" id="specimens">
           <div className="wrap">

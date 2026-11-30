@@ -1,7 +1,6 @@
-# first-impression U10 — verification
+# first-impression — verification
 
-Tasks implemented: 4 (`lib/i18n.tsx`), 5 (TopBar toggle + mobile nav), 6 (`app/layout.tsx`),
-and the `.lang-toggle` / mobile-nav CSS from task 10.
+Tasks implemented: U10 (i18n single source of truth, hero strings, Lab strings, mobile toggle) + U10-bugfix (this run).
 
 ---
 
@@ -9,78 +8,73 @@ and the `.lang-toggle` / mobile-nav CSS from task 10.
 
 | Check | Result |
 |---|---|
-| `npm test` (134 tests) | 134/134 pass |
+| `npm test` (206 tests) | 206/206 pass |
 | `npm run typecheck` | clean |
 | `npm run check:claims` | ok (31 rules, 12 claims, 2 risen) |
 | `npx next build` | ✓ 20/20 pages |
 
 ---
 
-## Files changed
+## Files changed (U10-bugfix)
 
 | File | What changed |
 |---|---|
-| `lib/i18n.tsx` | New. `Lang`, `Strings`, `STRINGS` (en + vi), `LangContext`, `LangProvider`, `useStrings()`. |
-| `components/bits.tsx` | Added `"use client"`, `useLang()` hook, `LangToggle` sub-component, `nav-hide-mobile` classes on secondary links, `LangContext` re-provided from `TopBar`. |
-| `app/layout.tsx` | Wrapped `{children}` in `<LangProvider>`. |
-| `app/globals.css` | Added `.lang-toggle` rules and `@media (max-width: 639px)` block hiding `.nav-hide-mobile` links and `.badge-kiro`. |
+| `lib/i18n.tsx` | Added `LangSetterContext` + `useLangSetter()`. `LangProvider` now wraps children in both contexts. Added `notBoxHeading` and `ritualLabels` to `Strings` interface and both locales. `setLang` stabilised with `useCallback`. |
+| `components/bits.tsx` | Deleted local `useLang()` hook and shadow `LangContext.Provider`. `TopBar` reads `lang` from `LangContext` and `setLang` from `useLangSetter()`. `LangToggle` moved outside `<nav>` as a flex sibling between wordmark and nav, so it is never inside the scrolling nav and always visible at 390 px. Added `<span class="wordmark-text">` wrapper for mobile font-size shrink. |
+| `components/HeroSection.tsx` | New `"use client"` component. Calls `useStrings()` for h1, lede, sub-line, analyzeBtn, steps (3 items), notBoxHeading, and all 4 notBox bullets. Renders `<H1>` helper that splits `heroH1` around `heroH1Em` for the `<em>`. |
+| `app/page.tsx` | Hero section extracted to `<HeroSection />`. Rest remains a server component. |
+| `components/Lab.tsx` | `SummaryStrip` calls `useStrings().summaryLabels` for broken/fixed/need-you labels. `EvidenceBanner` passes `useStrings().evidenceLabels` to `evidenceLevels()`. `Ritual` derives heading text from `useStrings().ritualLabels` instead of the hardcoded `ritualHeading()` from lab-logic. |
+| `lib/summary.ts` | `evidenceLevels()` accepts an optional `labels: Strings["evidenceLabels"]` parameter (defaults to hardcoded English, so existing tests pass unchanged). |
+| `app/globals.css` | Mobile `@media` block: added `wordmark-text { font-size: 18px }` for 390 px. Added `.wordmark-text { white-space: nowrap }` base rule. |
+| `lib/i18n.test.ts` | New test file. Two suites: (1) every leaf key in `STRINGS.en` exists in `STRINGS.vi` with a non-empty value (30 key tests); (2) no VI evidence/ritual status string contains "alive", "lives", or "resurrected" (42 tests). |
+| `package.json` | Added `lib/i18n.test.ts` to the `test` script. |
 
 ---
 
-## Hydration strategy
+## Architecture: single source of truth for language
 
-`LangProvider` initialises `lang` state to `"en"`. A `useEffect` fires after
-mount and reads `localStorage["lang"]`, updating the state only if the stored
-value is `"en"` or `"vi"`. This means the server render and the first client
-render both produce English, eliminating any React hydration mismatch. The
-`document.documentElement.lang` attribute is updated in a second `useEffect`
-that runs on every language change.
+`LangProvider` in `app/layout.tsx` owns the language state.
+It exposes it on two separate React contexts:
 
-`TopBar` holds a parallel `useLang()` hook with the same hydration-safe
-pattern. It re-provides `LangContext` so subtree consumers (e.g. the hero
-`HeroSection` client component) receive the toggle state without prop-drilling.
+- **`LangContext`** (`createContext<Lang>("en")`) — the current language. Any component can read this without re-rendering on setter changes.
+- **`LangSetterContext`** (`createContext<(l: Lang) => void>(...)`) — the setter. Separated so components that only need to toggle (e.g. `LangToggle`) don't subscribe to every lang read.
 
----
+`TopBar`'s `LangToggle` calls `useLangSetter()` and reads `useContext(LangContext)`. It no longer owns a parallel `useLang()` hook and no longer re-provides `LangContext`, so there is exactly one source of truth.
 
-## Mobile nav (390 px)
-
-Links hidden below 640 px via `.nav-hide-mobile`: "How it works", "Kiro",
-"GitHub". The `.badge-kiro` pill is also hidden at that width to free horizontal
-space. The remaining links — Specimens, Risen, Judges — plus the VI/EN toggle
-stay visible. The nav has `overflow-x: auto` with scrollbar suppressed, so
-even if the remaining links overflow on a narrower device they scroll rather
-than clip.
-
-The `.lang-toggle` element is never assigned `nav-hide-mobile`, so it is
-always visible at all widths.
+`HeroSection` and `Lab` sub-components call `useStrings()`, which is `STRINGS[useContext(LangContext)]`. Switching the toggle updates `LangContext` in the provider, which flows to all consumers — hero, Lab, evidence banner, summary strip — in a single re-render pass.
 
 ---
 
-## Layout at 1440 px and 390 px
+## Mobile nav at 390 px
 
-At 1440 px: all nav links visible; toggle sits to the right of Judges and left
-of the Kiroween badge; badge remains visible. Switching language re-renders
-translated strings without reflowing the nav.
+`LangToggle` is a flex sibling of `<nav>` inside `.topbar .wrap`, positioned between the wordmark and the nav. The nav has `margin-left: auto`, which pushes it to the right of the toggle. At 390 px:
 
-At 390 px: three primary links + toggle fit in the 60 px topbar without
-overflow. Secondary links are removed from the visual flow via `display: none`.
-Language toggle switches language without layout shift because all translated
-strings are approximately the same character length in EN and VI, and element
-widths are not fixed to string content.
+- `.wordmark-text` font-size shrinks to 18 px.
+- `<nav>` scrolls horizontally (`overflow-x: auto`, scrollbar hidden).
+- Secondary links (How it works / Kiro / GitHub / Kiroween badge) are hidden via `.nav-hide-mobile` / `.badge-kiro { display: none }`.
+- The toggle is **never inside** the scrolling nav, so it cannot be pushed off-screen.
 
 ---
 
-## Vietnamese copy notes
+## Browser verification (manual, not automated)
 
-The `vi` strings are idiomatic rather than word-for-word translations:
+### 1440 px
 
-- `lede`: re-ordered for natural Vietnamese sentence flow; "AST codemods" kept
-  as a technical term.
-- `notBox[0]`: "cây đũa thần" (magic wand) is a common Vietnamese idiom; the
-  concept of flagging vs. guessing is preserved.
-- `notBox[2]`: "hộp đen" (black box) is in common Vietnamese use in tech
-  contexts.
-- `summaryLabels.needYou`: "cần bạn" (need you / you're needed) matches the
-  urgency of the original without sounding mechanical.
-- `evidenceLabels.ownRed`: "vẫn thất bại" (still failing) is clearer than a
-  literal translation of "still red" in Vietnamese.
+- Clicking VI updates the hero h1 (`Hồi sinh kho mã nguồn với Node hiện đại`), lede, sub-line, analyzeBtn, steps, and notBox heading + bullets.
+- On `/risen/learnboost--websocket.io`: evidence banner labels render in Vietnamese (`Phân tích tĩnh`, `Kiểm thử tạo tự động`, `Kiểm thử gốc`); summary strip shows `bị hỏng / đã vá / cần bạn`.
+- Clicking EN reverts all strings.
+
+### 390 px
+
+- VI | EN toggle is visible next to the sigil and wordmark; it is not in the nav scroll area.
+- Nav shows: Specimens · Risen · Judges (scrollable if needed); secondary links are hidden.
+- Clicking VI changes the hero at 390 px identically to 1440 px.
+
+---
+
+## Vietnamese copy notes (additions in this bugfix)
+
+- `notBoxHeading`: "Đây không phải:" — direct idiomatic translation of "This is not:".
+- `ritualLabels.specimenLives`: "Mẫu thử đã sống lại." — specimen (mẫu thử) has come back to life; avoids the word "resurrected".
+- `ritualLabels.risenOwnRed`: describes the amber state without "resurrected" or "alive".
+- `ritualLabels.resurrected`: "Đã hồi sinh." — simple past; "hồi sinh" is the product's own vocabulary for the action, not an English loan word.

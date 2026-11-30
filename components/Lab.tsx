@@ -11,8 +11,9 @@ import { DiffView } from "./DiffView";
 import { Ecg } from "./bits";
 import { summarize, evidenceLevels } from "@/lib/summary";
 import type { EvidenceLevels } from "@/lib/summary";
-import { isOwnTestRed, ritualHeading, buildScriptLines } from "@/lib/lab-logic";
+import { isOwnTestRed, buildScriptLines } from "@/lib/lab-logic";
 import type { Line } from "@/lib/lab-logic";
+import { useStrings } from "@/lib/i18n";
 
 type Stage = "diagnose" | "ritual" | "compare";
 
@@ -65,19 +66,20 @@ function CopyLink({ label = "Copy link" }: { label?: string }) {
 
 function SummaryStrip({ report }: { report: LabBundle["report"] }) {
   const { broken, fixed, needYou } = summarize(report);
+  const { summaryLabels: lbl } = useStrings();
   return (
     <div className="summary-strip">
       <span className="ss-broken">
-        <b>{broken}</b> broken
+        <b>{broken}</b> {lbl.broken}
       </span>
       <span
         className="ss-fixed"
         title="codemod: an automated code edit applied by the engine"
       >
-        <b>{fixed}</b> fixed
+        <b>{fixed}</b> {lbl.fixed}
       </span>
       <span className="ss-need-you" style={needYou > 0 ? { color: "var(--amber)" } : undefined}>
-        <b>{needYou}</b> need you
+        <b>{needYou}</b> {lbl.needYou}
       </span>
     </div>
   );
@@ -91,7 +93,8 @@ const EVIDENCE_DOT: Record<string, string> = {
 };
 
 function EvidenceBanner({ bundle }: { bundle: LabBundle }) {
-  const levels: EvidenceLevels = evidenceLevels(bundle);
+  const { evidenceLabels } = useStrings();
+  const levels: EvidenceLevels = evidenceLevels(bundle, evidenceLabels);
   return (
     <div className="evidence-banner">
       {levels.map((row, i) => (
@@ -420,6 +423,7 @@ function Diagnose({ bundle, dead, breaking, onNext }: { bundle: LabBundle; dead:
 
 function Ritual({ bundle, done, onDone, onCompare }: { bundle: LabBundle; done: boolean; onDone: () => void; onCompare: () => void }) {
   const script = useMemo(() => buildScriptLines(bundle), [bundle]);
+  const { ritualLabels } = useStrings();
   const [phase, setPhase] = useState(done ? PHASES.length : -1);
   const [lines, setLines] = useState<Line[]>(done ? script.flat() : []);
   const timers = useRef<number[]>([]);
@@ -461,11 +465,19 @@ function Ritual({ bundle, done, onDone, onCompare }: { bundle: LabBundle; done: 
   const running = phase >= 0 && phase < PHASES.length;
   const finished = phase >= PHASES.length;
 
+  // Derive heading text and colour from i18n strings instead of the hardcoded lab-logic helper.
+  const heading: { text: string; colour?: string } = (() => {
+    if (bundle.source === "specimen") return { text: ritualLabels.specimenLives };
+    if (bundle.source === "risen" && isOwnTestRed(bundle)) return { text: ritualLabels.risenOwnRed, colour: "var(--amber)" };
+    if (bundle.source === "github") return { text: ritualLabels.githubPatched };
+    return { text: ritualLabels.resurrected };
+  })();
+
   return (
     <div className="ritual">
       <div className="altar">
-        <h3 style={ritualHeading(bundle).colour ? { color: ritualHeading(bundle).colour } : undefined}>
-          {finished ? ritualHeading(bundle).text : "Perform the resurrection"}
+        <h3 style={heading.colour ? { color: heading.colour } : undefined}>
+          {finished ? heading.text : "Perform the resurrection"}
         </h3>
         <p>
           {bundle.verify

@@ -240,10 +240,14 @@ Vietnamese so I can evaluate the tool in my first language.
    both produce English (`"en"`); the language switches to the stored value
    only after hydration, in the effect, so there is no server/client mismatch.
    The `try/catch` SHALL cover both the read and any subsequent write.
-5. THE SYSTEM SHALL cover only the strings introduced by this feature in
-   `lib/i18n.ts`: hero h1, lede, sub-line, three steps, "This is not…" bullets,
-   "⚡ Analyze" button label, evidence banner row labels, and summary strip
-   labels. Existing strings outside this feature are out of scope.
+5. THE SYSTEM SHALL cover the following strings in `lib/i18n.ts`: hero h1,
+   lede, sub-line, three steps, "This is not…" heading (`notBoxHeading`) and
+   four bullets, "⚡ Analyze" button label, evidence banner row labels, summary
+   strip labels, and ritual heading strings (`ritualLabels`: `specimenLives`,
+   `risenOwnRed`, `githubPatched`, `resurrected`). The ritual labels are
+   required because the `ritualHeading()` helper previously hardcoded English;
+   without them clicking VI would still show English in the Resurrect stage
+   heading. Existing strings outside this feature are out of scope.
 6. Vietnamese copy SHALL be natural idiomatic Vietnamese; word-for-word
    translation from English is not acceptable.
 7. THE SYSTEM SHALL NOT throw or crash if `localStorage` is unavailable (SSR,

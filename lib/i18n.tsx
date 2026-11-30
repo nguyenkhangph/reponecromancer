@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import type { ReactNode } from "react";
 
 export type Lang = "en" | "vi";
@@ -11,6 +11,7 @@ export interface Strings {
   lede: string;
   subLine: string;
   steps: [string, string, string];
+  notBoxHeading: string;
   notBox: [string, string, string, string];
   analyzeBtn: string;
   summaryLabels: { broken: string; fixed: string; needYou: string };
@@ -26,6 +27,12 @@ export interface Strings {
     ownRed: string;
     notRun: string;
   };
+  ritualLabels: {
+    specimenLives: string;
+    risenOwnRed: string;
+    githubPatched: string;
+    resurrected: string;
+  };
 }
 
 export const STRINGS: Record<Lang, Strings> = {
@@ -39,6 +46,7 @@ export const STRINGS: Record<Lang, Strings> = {
       "Watch the engine exhume, diagnose, and patch.",
       "Download the resurrected tree and verify it yourself.",
     ],
+    notBoxHeading: "This is not:",
     notBox: [
       "Not a magic wand — ambiguous call sites are flagged, not guessed.",
       "Not a rewrite — untouched code keeps its original formatting byte-for-byte.",
@@ -59,6 +67,12 @@ export const STRINGS: Record<Lang, Strings> = {
       ownRed: "still red",
       notRun: "not run",
     },
+    ritualLabels: {
+      specimenLives: "The specimen lives.",
+      risenOwnRed: "Risen under generated tests — its own tests are still red.",
+      githubPatched: "Patched — not verified here. Run the tests on your machine or in CI.",
+      resurrected: "Resurrected.",
+    },
   },
   vi: {
     heroH1: "Hồi sinh kho mã nguồn với Node hiện đại",
@@ -70,6 +84,7 @@ export const STRINGS: Record<Lang, Strings> = {
       "Theo dõi engine đào xới, chẩn đoán và vá lỗi.",
       "Tải cây mã nguồn đã được hồi sinh về và tự kiểm tra.",
     ],
+    notBoxHeading: "Đây không phải:",
     notBox: [
       "Không phải cây đũa thần — các điểm gọi hàm mơ hồ được đánh dấu, không phải tự đoán.",
       "Không phải viết lại — phần mã không thay đổi giữ nguyên định dạng từng byte.",
@@ -90,10 +105,21 @@ export const STRINGS: Record<Lang, Strings> = {
       ownRed: "vẫn thất bại",
       notRun: "chưa chạy",
     },
+    ritualLabels: {
+      specimenLives: "Mẫu thử đã sống lại.",
+      risenOwnRed: "Đã hồi sinh dưới kiểm thử tạo tự động — kiểm thử gốc vẫn thất bại.",
+      githubPatched: "Đã vá — chưa xác minh ở đây. Chạy kiểm thử trên máy của bạn hoặc trong CI.",
+      resurrected: "Đã hồi sinh.",
+    },
   },
 };
 
 export const LangContext = createContext<Lang>("en");
+
+/** Setter exposed separately so reading `lang` does not re-render on every
+ *  toggle — only components that import `useLangSetter` pay the render cost. */
+// eslint-disable-next-line @typescript-eslint/no-empty-function
+export const LangSetterContext = createContext<(l: Lang) => void>(() => {});
 
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
@@ -117,18 +143,26 @@ export function LangProvider({ children }: { children: ReactNode }) {
     }
   }, [lang]);
 
-  function setLang(l: Lang) {
+  const setLang = useCallback((l: Lang) => {
     setLangState(l);
     try {
       localStorage.setItem("lang", l);
     } catch {
       /* private browsing mode */
     }
-  }
+  }, []);
 
-  return <LangContext value={lang}>{children}</LangContext>;
+  return (
+    <LangSetterContext value={setLang}>
+      <LangContext value={lang}>{children}</LangContext>
+    </LangSetterContext>
+  );
 }
 
 export function useStrings(): Strings {
   return STRINGS[useContext(LangContext)];
+}
+
+export function useLangSetter(): (l: Lang) => void {
+  return useContext(LangSetterContext);
 }

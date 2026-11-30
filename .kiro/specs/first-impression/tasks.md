@@ -75,27 +75,38 @@ i18n layer.
   - `STRINGS: Record<Lang, Strings>` with complete `en` and `vi` entries.
     Vietnamese copy must be natural idiomatic Vietnamese.
   - `LangContext` (React context, default `"en"`).
+  - `LangSetterContext` (separate context for the setter, so reading `lang`
+    does not re-render setter-only consumers such as `LangToggle`).
   - `LangProvider` client component that:
     - Initialises `lang` state to `"en"` (no `localStorage` read at this point).
     - Reads `localStorage["lang"]` in a `useEffect` after mount, inside
       `try/catch`, and calls `setLang` if a valid value is found.
     - Sets `document.documentElement.lang` when the language changes.
-    - Provides the context value.
+    - Provides both `LangContext` and `LangSetterContext`.
+    - Stabilises the setter with `useCallback`.
   - `useStrings()` hook that returns `STRINGS[useContext(LangContext)]`.
+  - `useLangSetter()` hook that returns `useContext(LangSetterContext)`.
 
   The server render and first client render always produce English. The
   `useEffect` fires after hydration and switches to the stored language,
   preventing any server/client mismatch.
 
+  **U10-bugfix additions:** Added `notBoxHeading` and `ritualLabels`
+  (`specimenLives`, `risenOwnRed`, `githubPatched`, `resurrected`) to the
+  `Strings` interface and both locales, so the ritual heading and not-box
+  heading in the UI come from the string catalogue rather than being hardcoded.
+
 - [x] 5. **components/bits.tsx** — VI/EN toggle in TopBar — _Req U10_
 
-  - Add `"use client"` directive to the file (TopBar reads localStorage).
-  - Implement `useLang()` hook (design.md §components/bits.tsx).
-  - Add `<LangToggle>` sub-component.
-  - Render `<LangToggle>` at the right of the `<nav>` element, before the
-    `badge-kiro` span.
-  - `TopBar` passes `lang` and `setLang` to `LangToggle`; it does not expose
-    them to its own callers.
+  - `"use client"` directive present.
+  - Deleted local `useLang()` hook and shadow `LangContext.Provider` re-provision.
+  - `TopBar` reads `lang` via `useContext(LangContext)` and `setLang` via
+    `useLangSetter()` — single source of truth is `LangProvider` in layout.
+  - `LangToggle` is a flex sibling of `<nav>` inside `.topbar .wrap`,
+    positioned between the wordmark and the nav (outside the scrolling nav).
+    At 390 px the toggle is therefore always visible and cannot be pushed off-screen.
+  - Added `<span class="wordmark-text">` around the text part of the wordmark
+    so its font-size can be shrunk on mobile without affecting the sigil.
 
 - [x] 6. **app/layout.tsx** — wrap root with `LangProvider` — _Req U10_
 
@@ -122,6 +133,10 @@ i18n layer.
     translated strings must be injected via a child client component
     `<HeroSection />`. Prefer the wrapper component approach to keep RSC
     benefits for the morgue and phases sections.
+
+  **U10-bugfix:** Implemented as `components/HeroSection.tsx` (`"use client"`),
+  which calls `useStrings()` for all hero strings including `notBoxHeading`.
+  `app/page.tsx` remains a server component and imports `<HeroSection />`.
 
 - [x] 8. **components/ExhumeClient.tsx** — honest loading + error messages (U5, U12) — _Req U5, U12_
 
@@ -190,6 +205,10 @@ i18n layer.
   - `.evidence-banner` (flex column, three rows). ✓
   - `.lang-toggle` (muted VI/EN buttons). ✓ (added with task 5; also added `@media (max-width: 639px)` block hiding `.nav-hide-mobile` links and `.badge-kiro`)
 
+  **U10-bugfix:** Updated `@media (max-width: 639px)` block to add
+  `.wordmark-text { font-size: 18px }`. Added `.wordmark-text { white-space: nowrap }`
+  base rule. Toggle is outside nav so no `overflow-x` suppression needed for it.
+
   Respect existing design tokens; no new custom properties.
 
 - [x] 11. **Verification**
@@ -207,3 +226,5 @@ i18n layer.
   Post-bugfix verification: `npm test` 134/134 ✅, `typecheck` ✅, `check:claims` ✅, `next build` ✅
 
   Post-U10 verification: `npm test` 134/134 ✅, `typecheck` ✅, `check:claims` ✅, `next build` ✅
+
+  Post-U10-bugfix verification: `npm test` 206/206 ✅, `typecheck` ✅, `check:claims` ✅, `next build` ✅ (20/20 pages)

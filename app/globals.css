@@ -70,6 +70,7 @@ button { font-family: inherit; }
 .topbar .wrap { display: flex; align-items: center; gap: 20px; height: 60px; }
 .wordmark { font-family: var(--gothic); font-size: 26px; color: var(--bone); text-decoration: none; letter-spacing: 0.5px; display: flex; align-items: center; gap: 10px; }
 .wordmark .sigil { width: 26px; height: 26px; }
+.wordmark-text { white-space: nowrap; }
 .topbar nav { margin-left: auto; display: flex; gap: 6px; align-items: center; }
 .topbar nav a { text-decoration: none; color: var(--muted); font-size: 14px; padding: 6px 10px; border-radius: 6px; }
 .topbar nav a:hover { color: var(--text); background: var(--panel); }
@@ -376,10 +377,11 @@ details.log summary:hover { color: var(--text); }
 .lang-toggle button.on { color: var(--bone); }
 
 /* -- mobile nav (≤ 639px) -------------------------------------------------- */
-/* Hide secondary links on small screens; keep specimens, risen, judges, toggle, badge */
+/* Toggle sits outside <nav> next to the wordmark; nav scrolls horizontally */
 @media (max-width: 639px) {
   .nav-hide-mobile { display: none; }
   .topbar nav { gap: 2px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .topbar nav::-webkit-scrollbar { display: none; }
   .badge-kiro { display: none; }
+  .wordmark-text { font-size: 18px; }
 }
