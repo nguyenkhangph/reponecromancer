@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-const SUGGESTIONS = ["request/request", "bower/bower", "gulpjs/gulp-util"];
+const SUGGESTIONS = ["LearnBoost/websocket.io", "bower/bower", "gulpjs/gulp-util"];
 
 export function ExhumeForm({ label = "⚡ Analyze" }: { label?: string }) {
   const router = useRouter();
