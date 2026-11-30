@@ -85,6 +85,7 @@ export function risenBundle(r: RisenRecord): LabBundle {
     source: "risen",
     repoUrl: r.htmlUrl,
     ciRunUrl: r.ciRunUrl,
+    ownTest: r.ownTest,
     notes: [
       `Real public repository, pinned at ${r.sha.slice(0, 12)}. Installed and tested before/after on Node ${r.node.replace(/^v/, "")} in GitHub Actions — not a heuristic.`,
       ...(r.ownTest ? [`The resurrected tree's own \`npm test\` (${r.ownTest.command.replace(/^npm test → /, "")}): ${r.ownTest.ok ? "passed" : "failed — see the CI log"}.`] : []),

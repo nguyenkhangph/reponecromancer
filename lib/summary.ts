@@ -66,7 +66,7 @@ type EvidenceBundle = Pick<LabBundle, "source" | "ciRunUrl"> & {
 
 export function evidenceLevels(bundle: EvidenceBundle): EvidenceLevels {
   const { source, ciRunUrl } = bundle;
-  const ownTest = (bundle as { ownTest?: { ok: boolean } | null }).ownTest;
+  const ownTest = bundle.ownTest;
 
   // Row 0: static analysis — always green
   const staticRow: EvidenceRow = {

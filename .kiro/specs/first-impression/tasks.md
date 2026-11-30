@@ -61,6 +61,12 @@ i18n layer.
   "test": "node --import tsx --test engine/engine.test.ts engine/node-eol.test.ts engine/configs.test.ts lib/summary.test.ts lib/errors.test.ts"
   ```
 
+  **Bugfix (review):** Added `lib/risen-bundle.test.ts` (24 assertions loading
+  real receipts via `risenBundle()`) and added it to the `package.json` test
+  script. These tests cover the `ownTest` pass-through, evidence row 2 status,
+  `ritualHeading()`, and `buildScriptLines()` output for both
+  `learnboost--websocket.io` and `danielbaulig--chat.io`.
+
 - [ ] 4. **lib/i18n.ts** — string catalogue and LangContext — _Req U10_
 
   Create `lib/i18n.ts`. Define and export:
@@ -166,6 +172,15 @@ i18n layer.
   - Add `title="codemod: an automated code edit applied by the engine"` to the
     "fixed" span in `SummaryStrip`.
 
+  **Bugfix (review):** The original implementation of `isOwnTestRed` used
+  `(bundle as any).ownTest` because `ownTest` was absent from `LabBundle`.
+  `risenBundle()` also did not copy the field through from `RisenRecord`.
+  Fixed by: adding `ownTest` to `LabBundle` in `lib/specimens.ts`; passing it
+  through in `lib/risen.ts`; extracting `isOwnTestRed`, `ritualHeading`, and
+  `buildScriptLines` to `lib/lab-logic.ts` (typed, no `as any`); removing the
+  duplicate local definitions from `components/Lab.tsx`. Covered by new test
+  file `lib/risen-bundle.test.ts` (real receipts, 24 assertions).
+
 - [x] 10. **app/globals.css** — new CSS classes — _Req U3, U13, U1, U2, U10_
 
   Add the classes listed in design.md §CSS:
@@ -186,3 +201,7 @@ i18n layer.
   npm run check:claims
   npx next build
   ```
+
+  Initial verification: `npm test` 112/112 ✅, `typecheck` ✅, `check:claims` ✅, `next build` ✅
+
+  Post-bugfix verification: `npm test` 134/134 ✅, `typecheck` ✅, `check:claims` ✅, `next build` ✅
