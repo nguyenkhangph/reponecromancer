@@ -83,14 +83,14 @@ describe("summarize", () => {
     assert.equal(summarize(r).broken, 1);
   });
 
-  it("broken: does NOT count warning findings", () => {
-    const r = makeReport({ code: [makeCodeFinding("warning", "some-rule", false)] });
+  it("broken: does NOT count fixed warning/info findings", () => {
+    const r = makeReport({ code: [makeCodeFinding("warning", "some-rule", true), makeCodeFinding("info", "some-rule", true)] });
     assert.equal(summarize(r).broken, 0);
   });
 
-  it("broken: does NOT count info findings", () => {
+  it("broken: counts an unfixed info finding (it is flagged in the Lab list)", () => {
     const r = makeReport({ code: [makeCodeFinding("info", "some-rule", false)] });
-    assert.equal(summarize(r).broken, 0);
+    assert.deepEqual(summarize(r), { broken: 1, fixed: 0, needYou: 1 });
   });
 
   it("broken: does NOT count callback-to-promise even if fatal", () => {
@@ -179,9 +179,9 @@ describe("summarize", () => {
     assert.equal(summarize(r).needYou, 0);
   });
 
-  it("needYou: does NOT count warning findings", () => {
+  it("needYou: counts an unfixed warning finding", () => {
     const r = makeReport({ code: [makeCodeFinding("warning", "some-rule", false)] });
-    assert.equal(summarize(r).needYou, 0);
+    assert.equal(summarize(r).needYou, 1);
   });
 
   it("needYou: does NOT count callback-to-promise even if unfixed critical", () => {

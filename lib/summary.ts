@@ -11,50 +11,41 @@ import type { Strings } from "@/lib/i18n";
 // ---------------------------------------------------------------------------
 
 export interface Summary {
-  /** fatal/critical non-callback code findings + dead/deprecated deps */
+  /** non-callback call sites that are fatal/critical or left unfixed + dead/deprecated deps */
   broken: number;
   /** fixed code findings + removed/replaced deps */
   fixed: number;
-  /** unfixed fatal/critical non-callback code findings */
+  /** unfixed non-callback call sites (any severity) + dead/deprecated deps with no remove/replace */
   needYou: number;
 }
 
 export function summarize(report: NecropsyReport): Summary {
+  // A call site counts if it is fatal/critical, or if it was left unfixed
+  // (any severity) — so every flagged site in the Lab list shows up here.
+  const counts = (c: NecropsyReport["code"][number]) =>
+    c.rule !== "callback-to-promise" &&
+    (c.severity === "fatal" || c.severity === "critical" || !c.fixed);
   const broken =
-    report.code.filter(
-      (c) =>
-        (c.severity === "fatal" || c.severity === "critical") &&
-        c.rule !== "callback-to-promise",
-    ).length +
+    report.code.filter(counts).length +
     report.deps.filter((d) => d.status === "dead" || d.status === "deprecated")
       .length;
 
-  // M fixed: fatal/critical non-callback call sites that were fixed,
+  // M fixed: counted call sites that were fixed,
   // plus dead/deprecated deps whose action is remove or replace.
   // M is a subset of N (broken), so fixed + needYou === broken.
   const fixed =
-    report.code.filter(
-      (c) =>
-        (c.severity === "fatal" || c.severity === "critical") &&
-        c.rule !== "callback-to-promise" &&
-        c.fixed,
-    ).length +
+    report.code.filter((c) => counts(c) && c.fixed).length +
     report.deps.filter(
       (d) =>
         (d.status === "dead" || d.status === "deprecated") &&
         (d.action.type === "remove" || d.action.type === "replace"),
     ).length;
 
-  // K need you: fatal/critical non-callback call sites not fixed,
+  // K need you: counted call sites not fixed (any severity),
   // plus dead/deprecated deps with no remove/replace action.
   // K is a subset of N (broken), and fixed + needYou === broken.
   const needYou =
-    report.code.filter(
-      (c) =>
-        !c.fixed &&
-        (c.severity === "fatal" || c.severity === "critical") &&
-        c.rule !== "callback-to-promise",
-    ).length +
+    report.code.filter((c) => counts(c) && !c.fixed).length +
     report.deps.filter(
       (d) =>
         (d.status === "dead" || d.status === "deprecated") &&
