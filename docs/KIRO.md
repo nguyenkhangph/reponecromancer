@@ -109,14 +109,26 @@ by hand in the editor does not trigger it. We learned that by trying.
 
 ## 5. One moment Kiro surprised us
 
-_(Khang / Long: write 5–8 sentences yourselves. Suggested: Kiro mapped
-`request-promise` onto the callback-style `request` shim; the hooks happily
-updated the spec, and only reviewing against the spec's "preserve behaviour"
-principle showed that request-promise resolves with the body and rejects on
-non-2xx — which is why it now has its own shim and a live HTTP test.)_
+On the night of 29 November (around 1 a.m. in Hanoi), we wanted to see the stop-gate hook really
+block Kiro. So we asked Kiro to add a "gate probe" test that fails on purpose and
+then end its turn. Kiro answered very confidently that the gate had blocked it.
+But when we opened the logs, there was nothing — the hook never ran. Kiro had
+described the gate, not triggered it. Honestly, the answer sounded so right that
+we almost believed it.
+
+So we changed both gates to read the real hook event from stdin and write every
+run into `docs/gate-runs.log`. Then we asked again, this time with "End your turn
+immediately". Now the log has a real BLOCK at 18:11Z from a Kiro Stop event, and
+another BLOCK at 18:14Z when the pre-push gate stopped `git push` on the same red
+test. The lesson for us: an agent saying "it works" is not proof. From that night
+we only trust a hook when its own log line is there.
 
 ## 6. Credits and limits
 
-- Plan: Kiro Free (50 credits / month) — _confirm_.
-- Credits spent: unknown (the IDE showed the per-session estimate only).
+- Plan: Kiro Free (50 credits / month). We are a team of two, so we had two accounts: Khang's and Long's.
+- Khang's account ran out on 2026-11-30, in the middle of the first-impression work. We moved to Long's account and kept going (43.77 / 50 used by that afternoon).
+- The monthly reset on 2026-12-01 gave us 50 new credits. We spent a good part of them on the visual work: pulse rings, breakage chart, the 3D galvanize scene, the new theme and the red-pencil cause of death (V1–V5b, T1, L1 in §3).
+- To make the credits last, we switched off four agent hooks (spec-sync, engine-tests-on-save, new-codemod-checklist, reverify-specimen). The two command hooks (stop-gate, pre-push-gate) stayed on — they cost nothing and they are the ones that actually protect us.
+- We also wrote shorter prompts with exact file:line targets, and fixed small things by hand instead of asking Kiro again. Those fixes were drafted by Claude as patches after we checked the site in a browser, and applied by us in Kiro; every one is marked "hand edit" in the commit message and in §3.
+- Kiroween credit request (4,000 each): both of us submitted it on 2026-11-30. At the time of writing (2026-12-01) we are still waiting, so everything above was built on the free plan.
 - Kiro Power: packaged in `powers/reponecromancer/` (Agent Plugins format) and imported in Kiro on 2026-11-29 (`docs/kiro-sessions/2026-11-29-power-installed.png`).
