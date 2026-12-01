@@ -68,7 +68,9 @@ function DepStatusIcon({ status }: { status: DepFinding["status"] }) {
       </svg>
     );
   }
-  // alive / healthy / outdated / unknown → small green heart
+  // unknown → no icon (we could not check it, so we don't paint it healthy)
+  if (status === "unknown") return null;
+  // alive / healthy / outdated → small green heart  
   return (
     <svg {...common}>
       <path d="M7 11.5 C7 11.5 1.5 7.5 1.5 4.5 C1.5 2.8 2.8 1.5 4.5 1.5 C5.5 1.5 6.4 2 7 2.8 C7.6 2 8.5 1.5 9.5 1.5 C11.2 1.5 12.5 2.8 12.5 4.5 C12.5 7.5 7 11.5 7 11.5Z" fill="var(--ecto)" opacity="0.9" />
