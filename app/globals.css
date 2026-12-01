@@ -142,11 +142,14 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; font-optical-sizing: a
 
 /* Primary action = copper fill */
 .btn-ecto { background: linear-gradient(160deg, var(--copper-2), var(--copper)); color: #1b1410; border-color: transparent; }
-.btn-ecto:hover { background: linear-gradient(160deg, color-mix(in srgb, var(--copper-2) 85%, #fff), color-mix(in srgb, var(--copper) 88%, #fff)); }
+.btn-ecto:hover { color: #1b1410; background: linear-gradient(160deg, color-mix(in srgb, var(--copper-2) 85%, #fff), color-mix(in srgb, var(--copper) 88%, #fff)); }
 .btn-ecto:disabled { opacity: 0.5; cursor: wait; }
 
 .btn-ghost { background: transparent; color: var(--text); border-color: var(--line-2); }
-.btn-ghost:hover { border-color: var(--muted); }
+.btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+/* "Copied" note under the copy-prompt button: hangs right on desktop, wraps under the button on phones */
+.copy-note { position: absolute; top: calc(100% + 4px); right: 0; white-space: nowrap; }
+@media (max-width: 640px) { .copy-note { position: static; display: block; margin-top: 6px; white-space: normal; max-width: calc(100vw - 64px); } }
 .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; border-radius: 8px; }
 .hint { font-size: 13px; color: var(--faint); margin-top: 10px; font-family: var(--mono); }
 .hint button { background: none; border: 0; color: var(--muted); font-family: var(--mono); font-size: 13px; cursor: pointer; text-decoration: underline dotted; padding: 0 4px; }

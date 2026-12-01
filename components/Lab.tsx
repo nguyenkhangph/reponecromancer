@@ -93,8 +93,12 @@ function ByFileChart({ breakingCode }: { breakingCode: import("@/engine/types").
   return (
     <div style={{ padding: "12px 18px 4px", borderBottom: "1px solid var(--line)" }}>
       {visible.map((r) => {
-        const fixedPct = max > 0 ? (r.fixed / max) * 100 : 0;
-        const unfixedPct = max > 0 ? ((r.total - r.fixed) / max) * 100 : 0;
+        // Bar length = how many sites the file has (relative to the busiest file);
+        // inside the bar, green = fixed and red = still needs you. No grey track, so a
+        // fully fixed file never looks half done.
+        const lenPct = max > 0 ? (r.total / max) * 100 : 0;
+        const fixedPct = r.total > 0 ? (r.fixed / r.total) * 100 : 0;
+        const unfixedPct = r.total > 0 ? ((r.total - r.fixed) / r.total) * 100 : 0;
         return (
           <div key={r.file} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5, minWidth: 0 }}>
             <span
@@ -114,13 +118,15 @@ function ByFileChart({ breakingCode }: { breakingCode: import("@/engine/types").
             >
               {r.file}
             </span>
-            <div style={{ flex: 1, display: "flex", height: 8, borderRadius: 3, overflow: "hidden", background: "var(--panel-2)", minWidth: 40 }}>
-              {fixedPct > 0 && (
-                <div style={{ width: `${fixedPct}%`, background: "var(--ecto)", opacity: 0.8 }} />
-              )}
-              {unfixedPct > 0 && (
-                <div style={{ width: `${unfixedPct}%`, background: "var(--blood)", opacity: 0.7 }} />
-              )}
+            <div style={{ flex: 1, minWidth: 40 }}>
+              <div style={{ width: `${lenPct}%`, minWidth: 6, display: "flex", height: 8, borderRadius: 3, overflow: "hidden" }}>
+                {fixedPct > 0 && (
+                  <div style={{ width: `${fixedPct}%`, background: "var(--ecto)", opacity: 0.8 }} />
+                )}
+                {unfixedPct > 0 && (
+                  <div style={{ width: `${unfixedPct}%`, background: "var(--blood)", opacity: 0.7 }} />
+                )}
+              </div>
             </div>
             <span style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--muted)", whiteSpace: "nowrap", flexShrink: 0 }}>
               {r.fixed}/{r.total} fixed
@@ -206,11 +212,8 @@ function CopyAgentBrief({ bundle }: { bundle: LabBundle }) {
         <span
           aria-live="polite"
           role="status"
+          className="copy-note"
           style={{
-            position: "absolute",
-            top: "calc(100% + 4px)",
-            left: 0,
-            whiteSpace: "nowrap",
             fontSize: 12,
             color: "var(--ecto)",
             fontFamily: "var(--mono)",
