@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Ecg, Footer, TopBar } from "@/components/bits";
 import { ExhumeForm } from "@/components/ExhumeForm";
-import { SPECIMENS, specimenSummary } from "@/lib/specimens";
+import { SPECIMENS, specimenSummary, getSpecimen } from "@/lib/specimens";
 import { RULES } from "@/engine/codemods";
 import { HeroSection } from "@/components/HeroSection";
+import { reanimationNodes } from "@/lib/reanimation";
 
 const RULE_COUNT = Object.keys(RULES).length;
 
@@ -16,11 +17,14 @@ const PHASES = [
 ];
 
 export default function Home() {
+  const cryptBundle = getSpecimen("crypt-keeper-cli");
+  const graphNodes = cryptBundle ? reanimationNodes(cryptBundle.report) : [];
+
   return (
     <>
       <TopBar />
       <main>
-        <HeroSection />
+        <HeroSection graphNodes={graphNodes} />
 
         <section className="block" id="specimens">
           <div className="wrap">
