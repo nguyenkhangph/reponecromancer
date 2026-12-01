@@ -59,7 +59,7 @@ function readPalette() {
 }
 
 // ─── scene geometry constants ─────────────────────────────────────────────────
-const RING_RADIUS = 2.8;
+const RING_RADIUS = 2.4;
 const MAX_NODES = 10;
 const LIGHTNING_SEGMENTS = 18;
 
@@ -123,7 +123,7 @@ function makeLabelTexture(
   const b = boneHex & 0xff;
 
   // Engraved look: dark shadow slightly offset, then the lighter text
-  ctx.font = "bold 22px serif";
+  ctx.font = "600 40px 'Fraunces Variable', Georgia, serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   // shadow / depth
@@ -257,13 +257,15 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
     });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-    renderer.setClearColor(pal.bg, 1);
+    // Match the page's centre tone (--bg-2) so the masked canvas edge disappears.
+    const sceneBg = cssHex(getComputedStyle(document.documentElement).getPropertyValue("--bg-2")) || pal.bg;
+    renderer.setClearColor(sceneBg, 1);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
+    renderer.toneMappingExposure = 1.35;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(pal.bg);
-    scene.fog = new THREE.Fog(pal.bg, 9, 24);
+    scene.background = new THREE.Color(sceneBg);
+    scene.fog = new THREE.Fog(sceneBg, 9, 24);
 
     // ── camera ────────────────────────────────────────────────────────────────
     const camera = new THREE.PerspectiveCamera(
@@ -273,8 +275,8 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
       40,
     );
     // ~22° down tilt: y = sin(22°) * r
-    camera.position.set(0, 2.8, 7.2);
-    camera.lookAt(0, 0, 0);
+    camera.position.set(0, 2.5, 6.4);
+    camera.lookAt(0, -0.45, 0);
 
     // ── post-processing (bloom) ───────────────────────────────────────────────
     const composer = new EffectComposer(renderer);
@@ -289,11 +291,14 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
     composer.addPass(new OutputPass());
 
     // ── lighting ──────────────────────────────────────────────────────────────
-    const ambient = new THREE.AmbientLight(0xffffff, 0.12);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.55);
     scene.add(ambient);
-    const fillLight = new THREE.DirectionalLight(0xffffff, 0.3);
+    const fillLight = new THREE.DirectionalLight(pal.copper2, 1.3);
     fillLight.position.set(-3, 4, 2);
     scene.add(fillLight);
+    const rimLight = new THREE.DirectionalLight(pal.kiro, 1.1);
+    rimLight.position.set(2, 3, -4);
+    scene.add(rimLight);
 
     // ── Tesla coil (centre) ───────────────────────────────────────────────────
     const coil = buildTeslaCoil(pal);
@@ -358,7 +363,7 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
       // Rounded top: rounded cylinder cap
       const topGeo = new THREE.SphereGeometry(0.21, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
       const stoneMat = new THREE.MeshStandardMaterial({
-        color: 0x2c2629,
+        color: 0x6a5e5c,
         roughness: 0.85,
         metalness: 0.05,
       });
@@ -380,7 +385,7 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
       labelPlane.position.set(0, 0.3, 0.07);
 
       // Small round lamp on top of tombstone
-      const lampGeo = new THREE.SphereGeometry(0.055, 10, 10);
+      const lampGeo = new THREE.SphereGeometry(0.085, 12, 12);
       const lampMat = new THREE.MeshStandardMaterial({
         color: pal.blood,
         emissive: new THREE.Color(pal.blood),
@@ -394,6 +399,7 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
       lampMaterials.push(lampMat);
 
       group.add(body, topCap, labelPlane, lamp);
+      group.scale.setScalar(1.45);
       stoneMaterials.push(stoneMat);
 
       // Billboard: face the camera on Y only (applied each frame)
@@ -550,11 +556,11 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
       const orbitAngle = (tSec / 40) * Math.PI * 2;
       targetX += (mouseX * MAX_PARALLAX - targetX) * 0.04;
       targetY += (mouseY * MAX_PARALLAX - targetY) * 0.04;
-      const camR = 7.2;
+      const camR = 6.4;
       camera.position.x = camR * Math.sin(orbitAngle + targetX);
       camera.position.z = camR * Math.cos(orbitAngle + targetX);
-      camera.position.y = 2.8 + targetY * 3;
-      camera.lookAt(0, 0, 0);
+      camera.position.y = 2.5 + targetY * 3;
+      camera.lookAt(0, -0.45, 0);
 
       // ── Tesla coil ECG pulse ──────────────────────────────────────────────
       const pulse = ecgPulse(tSec);
@@ -598,9 +604,11 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
           // Healed: lamp glows ecto
           lMat.color.set(pal.ecto);
           lMat.emissive.set(pal.ecto);
-          lMat.emissiveIntensity = 1.4;
+          lMat.emissiveIntensity = 2.6;
+          stoneMaterials[i].emissive.set(pal.ecto);
+          stoneMaterials[i].emissiveIntensity = 0.22;
           lLight.color.set(pal.ecto);
-          lLight.intensity = 1.6;
+          lLight.intensity = 2.4;
         } else if (isLit && !healed) {
           // Unhealed and struck: flicker blood
           flickerPhase[i] += dt * 10;
@@ -614,8 +622,9 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
           // Dark / idle
           lMat.color.set(pal.blood);
           lMat.emissive.set(pal.blood);
-          lMat.emissiveIntensity = 0.08;
+          lMat.emissiveIntensity = 0.35;
           lLight.intensity = 0;
+          stoneMaterials[i].emissiveIntensity = 0;
         }
       }
 
@@ -641,7 +650,7 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
 
         const labelOffset = new THREE.Vector3(
           nodePositions[i].x,
-          nodePositions[i].y + 0.95,
+          nodePositions[i].y + 1.45,
           nodePositions[i].z,
         );
         const p2 = project(labelOffset);
@@ -655,14 +664,14 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
         span.style.display = "";
 
         if (permanentlyLit[i]) {
-          span.style.color = "var(--ecto)";
-          span.textContent = nodes[i].name;
+          // Healed: the stone itself turns verdigris and carries the engraved name.
+          span.style.display = "none";
         } else if (isLit && !healed) {
           span.style.color = "var(--blood)";
           span.textContent = nodes[i].name + " — needs you";
         } else {
-          span.style.color = "var(--muted)";
-          span.textContent = nodes[i].name;
+          // Dark: the name is already engraved on the stone.
+          span.style.display = "none";
         }
       }
 
@@ -797,23 +806,6 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
         Animation: five dead dependencies of the synthetic crypt-keeper specimen
         are replaced or removed by the engine and turn green.
       </span>
-      <p
-        style={{
-          position: "absolute",
-          bottom: 10,
-          left: 0,
-          right: 0,
-          textAlign: "center",
-          fontFamily: "var(--mono)",
-          fontSize: 10,
-          color: "var(--muted)",
-          pointerEvents: "none",
-          margin: 0,
-          letterSpacing: "0.06em",
-        }}
-      >
-        crypt-keeper-cli · synthetic specimen
-      </p>
     </div>
   );
 }
