@@ -18,6 +18,7 @@ import { useStrings } from "@/lib/i18n";
 import { byFile } from "@/lib/by-file";
 import { causeOfDeath } from "@/lib/cause";
 import { agentBrief } from "@/lib/handoff";
+import { gitPatch } from "@/lib/git-patch";
 import { runtimeVerdict } from "@/lib/runtime-verdict";
 import type { RuntimeVerdict } from "@/lib/runtime-verdict";
 
@@ -226,6 +227,67 @@ function CopyAgentBrief({ bundle }: { bundle: LabBundle }) {
         <span aria-live="polite" role="status" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }} />
       )}
     </span>
+  );
+}
+
+/** Copyable `git apply resurrection.patch && npm install && npm test` line. */
+const APPLY_CMD = "git apply resurrection.patch && npm install && npm test";
+
+function CopyApplyCommand() {
+  const [state, setState] = useState<"idle" | "copied">("idle");
+  const timer = useRef<number | null>(null);
+
+  const copy = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(APPLY_CMD);
+    } catch {
+      return;
+    }
+    setState("copied");
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setState("idle"), 2000);
+  }, []);
+
+  useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); }, []);
+
+  return (
+    <div style={{ overflowX: "auto", maxWidth: "100%", paddingTop: 6 }}>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}>
+        <code
+          style={{
+            fontFamily: "var(--mono)",
+            fontSize: 12,
+            color: "var(--bone)",
+            opacity: 0.7,
+            userSelect: "all",
+          }}
+        >
+          {APPLY_CMD}
+        </code>
+        <span style={{ position: "relative", display: "inline-flex", flexDirection: "column", alignItems: "flex-start", flexShrink: 0 }}>
+          <button
+            className="btn btn-ghost btn-sm"
+            onClick={copy}
+            style={{ fontFamily: "var(--mono)", fontSize: 11 }}
+            aria-label="Copy git apply command"
+          >
+            {state === "copied" ? "Copied ✓" : "copy"}
+          </button>
+          {state === "copied" ? (
+            <span
+              aria-live="polite"
+              role="status"
+              className="copy-note"
+              style={{ fontSize: 11, color: "var(--ecto)", fontFamily: "var(--mono)", pointerEvents: "none" }}
+            >
+              Copied — paste into your terminal
+            </span>
+          ) : (
+            <span aria-live="polite" role="status" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }} />
+          )}
+        </span>
+      </span>
+    </div>
   );
 }
 
@@ -907,11 +969,22 @@ function Compare({ bundle }: { bundle: LabBundle }) {
     const tree = applyPatches(bundle.files, report);
     tree["NECROPSY.md"] = renderNecropsy(report, verify);
     tree["AGENTS.md"] = agentBrief(bundle);
+    tree["resurrection.patch"] = gitPatch(report.patches);
     const zip = zipSync(Object.fromEntries(Object.entries(tree).map(([p, c]) => [`${bundle.report.vitals.name}-resurrected/${p}`, strToU8(c)])), { level: 6 });
     const url = URL.createObjectURL(new Blob([zip as BlobPart], { type: "application/zip" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = `${bundle.report.vitals.name}-resurrected.zip`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+
+  const downloadPatch = () => {
+    const content = gitPatch(report.patches);
+    const url = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "resurrection.patch";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
@@ -953,6 +1026,9 @@ function Compare({ bundle }: { bundle: LabBundle }) {
         <span className="grow" />
         {bundle.source === "risen" ? (
           <>
+            <button className="btn btn-ghost btn-sm" onClick={downloadPatch}>
+              ⬇ resurrection.patch
+            </button>
             <button className="btn btn-ghost btn-sm" onClick={downloadNecropsy}>
               ⬇ NECROPSY.md
             </button>
@@ -965,6 +1041,9 @@ function Compare({ bundle }: { bundle: LabBundle }) {
           </>
         ) : (
           <>
+            <button className="btn btn-ghost btn-sm" onClick={downloadPatch}>
+              ⬇ resurrection.patch
+            </button>
             <button className="btn btn-ecto btn-sm" onClick={download}>
               ⬇ Download resurrected repo (.zip)
             </button>
@@ -972,6 +1051,7 @@ function Compare({ bundle }: { bundle: LabBundle }) {
           </>
         )}
       </div>
+      <CopyApplyCommand />
 
       <div className="panel">
         <header>

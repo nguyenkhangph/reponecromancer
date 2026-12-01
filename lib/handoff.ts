@@ -141,6 +141,11 @@ ${needsSection}
 npm install && npm test   (and npm run lint / build if the repo has them)
 \`\`\`
 
+Alternatively, apply the patch to your own clone:
+\`\`\`
+git apply resurrection.patch && npm install && npm test
+\`\`\`
+
 ## How much is proven
 
 ${provenLines}
