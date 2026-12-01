@@ -15,6 +15,7 @@ import type { EvidenceLevels } from "@/lib/summary";
 import { isOwnTestRed, buildScriptLines } from "@/lib/lab-logic";
 import type { Line } from "@/lib/lab-logic";
 import { useStrings } from "@/lib/i18n";
+import { byFile } from "@/lib/by-file";
 
 type Stage = "diagnose" | "ritual" | "compare";
 
@@ -27,6 +28,108 @@ const PHASES = [
 ] as const;
 
 const SEV_LABEL: Record<Severity, string> = { fatal: "fatal", critical: "critical", warning: "warning", info: "info" };
+
+/** 14 px inline SVG icons for dependency status pills. */
+function DepStatusIcon({ status }: { status: DepFinding["status"] }) {
+  const size = 14;
+  const common = { width: size, height: size, viewBox: "0 0 14 14", "aria-hidden": true as const, style: { display: "inline-block", verticalAlign: "middle", marginRight: 4, flexShrink: 0 } };
+  if (status === "dead") {
+    // Tombstone: rounded rect body + arched top
+    return (
+      <svg {...common}>
+        <rect x="3" y="5" width="8" height="7" rx="1" fill="var(--blood)" opacity="0.9" />
+        <path d="M3 7 Q3 2 7 2 Q11 2 11 7" fill="var(--blood)" opacity="0.9" />
+        <line x1="7" y1="7" x2="7" y2="10" stroke="var(--bg)" strokeWidth="1.2" />
+        <line x1="5.5" y1="8.2" x2="8.5" y2="8.2" stroke="var(--bg)" strokeWidth="1.2" />
+      </svg>
+    );
+  }
+  if (status === "deprecated") {
+    // Cracked tombstone: same shape + a crack line
+    return (
+      <svg {...common}>
+        <rect x="3" y="5" width="8" height="7" rx="1" fill="var(--amber)" opacity="0.9" />
+        <path d="M3 7 Q3 2 7 2 Q11 2 11 7" fill="var(--amber)" opacity="0.9" />
+        <polyline points="6,3.5 7.5,6 6.5,8 8,11" fill="none" stroke="var(--bg)" strokeWidth="1.1" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (status === "fossil") {
+    // Bone: two circles at ends, a bar in the middle
+    return (
+      <svg {...common}>
+        <circle cx="2.8" cy="3.2" r="2" fill="var(--amber)" opacity="0.85" />
+        <circle cx="11.2" cy="3.2" r="2" fill="var(--amber)" opacity="0.85" />
+        <circle cx="2.8" cy="10.8" r="2" fill="var(--amber)" opacity="0.85" />
+        <circle cx="11.2" cy="10.8" r="2" fill="var(--amber)" opacity="0.85" />
+        <rect x="3.5" y="2" width="7" height="2.4" rx="1" fill="var(--amber)" opacity="0.85" />
+        <rect x="3.5" y="9.6" width="7" height="2.4" rx="1" fill="var(--amber)" opacity="0.85" />
+        <rect x="5.5" y="4" width="3" height="6" rx="0.5" fill="var(--amber)" opacity="0.85" />
+      </svg>
+    );
+  }
+  // alive / healthy / outdated / unknown → small green heart
+  return (
+    <svg {...common}>
+      <path d="M7 11.5 C7 11.5 1.5 7.5 1.5 4.5 C1.5 2.8 2.8 1.5 4.5 1.5 C5.5 1.5 6.4 2 7 2.8 C7.6 2 8.5 1.5 9.5 1.5 C11.2 1.5 12.5 2.8 12.5 4.5 C12.5 7.5 7 11.5 7 11.5Z" fill="var(--ecto)" opacity="0.9" />
+    </svg>
+  );
+}
+
+const BY_FILE_MAX_ROWS = 6;
+
+function ByFileChart({ breakingCode }: { breakingCode: import("@/engine/types").CodeFinding[] }) {
+  const rows = byFile(breakingCode);
+  if (rows.length === 0) return null;
+  const max = rows[0].total;
+  const visible = rows.slice(0, BY_FILE_MAX_ROWS);
+  const overflow = rows.length - BY_FILE_MAX_ROWS;
+  return (
+    <div style={{ padding: "12px 18px 4px", borderBottom: "1px solid var(--line)" }}>
+      {visible.map((r) => {
+        const fixedPct = max > 0 ? (r.fixed / max) * 100 : 0;
+        const unfixedPct = max > 0 ? ((r.total - r.fixed) / max) * 100 : 0;
+        return (
+          <div key={r.file} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5, minWidth: 0 }}>
+            <span
+              title={r.file}
+              style={{
+                fontFamily: "var(--mono)",
+                fontSize: 11,
+                color: "var(--muted)",
+                width: 180,
+                flexShrink: 0,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+                direction: "rtl",
+                textAlign: "left",
+              }}
+            >
+              {r.file}
+            </span>
+            <div style={{ flex: 1, display: "flex", height: 8, borderRadius: 3, overflow: "hidden", background: "var(--panel-2)", minWidth: 40 }}>
+              {fixedPct > 0 && (
+                <div style={{ width: `${fixedPct}%`, background: "var(--ecto)", opacity: 0.8 }} />
+              )}
+              {unfixedPct > 0 && (
+                <div style={{ width: `${unfixedPct}%`, background: "var(--blood)", opacity: 0.7 }} />
+              )}
+            </div>
+            <span style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--muted)", whiteSpace: "nowrap", flexShrink: 0 }}>
+              {r.fixed}/{r.total} fixed
+            </span>
+          </div>
+        );
+      })}
+      {overflow > 0 && (
+        <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--faint)", paddingBottom: 4 }}>
+          +{overflow} more {overflow === 1 ? "file" : "files"}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function fmtAction(d: DepFinding) {
   const a = d.action;
@@ -292,7 +395,10 @@ function Diagnose({ bundle, dead, breaking, onNext }: { bundle: LabBundle; dead:
                   <td className="ver">{d.declared}</td>
                   <td className="ver">{d.latest ?? "?"}</td>
                   <td>
-                    <span className={`status ${d.status}`}>{d.status}</span>
+                    <span className={`status ${d.status}`} style={{ display: "inline-flex", alignItems: "center" }}>
+                      <DepStatusIcon status={d.status} />
+                      {d.status}
+                    </span>
                   </td>
                   <td className="cause">{d.cause}</td>
                   <td>
@@ -335,7 +441,9 @@ function Diagnose({ bundle, dead, breaking, onNext }: { bundle: LabBundle; dead:
           </span>
         </header>
         {breakingCode.length ? (
-          <ul className="findings">
+          <>
+            <ByFileChart breakingCode={breakingCode} />
+            <ul className="findings">
             {breakingCode.map((c, i) => (
               <li key={i}>
                 <span className={`sev ${c.severity}`} title={SEV_LABEL[c.severity]} />
@@ -351,6 +459,7 @@ function Diagnose({ bundle, dead, breaking, onNext }: { bundle: LabBundle; dead:
               </li>
             ))}
           </ul>
+          </>
         ) : (
           <div className="note" style={{ padding: 18 }}>
             No known breaking API usage found in the scanned sources.
