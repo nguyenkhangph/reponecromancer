@@ -157,8 +157,8 @@ export function ReanimationGraph({ nodes: rawNodes, repo }: Props) {
     <div className="reanim-wrap" aria-label={`Dependency reanimation diagram for ${repo}`}>
       <svg
         viewBox="0 0 320 320"
-        width="320"
-        height="320"
+        width="440"
+        height="440"
         className="reanim-svg"
         aria-hidden="true"
         style={{ opacity: phase === "fade" ? 0 : 1, transition: phase === "fade" ? `opacity ${FADE_MS}ms ease` : "none" }}
@@ -195,7 +195,7 @@ export function ReanimationGraph({ nodes: rawNodes, repo }: Props) {
           const isLit = lit[i] || phase === "hold";
           const color = isLit
             ? (node.healed ? "var(--ecto)" : "var(--blood)")
-            : "var(--faint)";
+            : "var(--blood)";
           const glowId = `glow-${i}`;
 
           return (
@@ -221,7 +221,7 @@ export function ReanimationGraph({ nodes: rawNodes, repo }: Props) {
               />
               {/* Tombstone when not yet lit */}
               {!isLit && (
-                <g color="var(--faint)">
+                <g color="var(--blood)">
                   <Tombstone x={pos.x} y={pos.y} />
                 </g>
               )}
