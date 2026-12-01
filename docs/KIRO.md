@@ -94,6 +94,7 @@ The Stop hook appends to `docs/kiro-log.md` from 2026-11-28.
 | 2026-12-01 | Kiro IDE, Default mode | R1 `?repo=` share links redirect to `/exhume` (`lib/repo-param.ts` + tests), "owner/your-old-side-project" placeholder, "Run it yourself" line for GitHub results | ~1–2 | `28ddeba` |
 | 2026-12-01 | Kiro IDE, Default mode | N1 "Will it run on Node 22 / 24?" card (`lib/runtime-verdict.ts` + tests) | ~2–3 | `e1dbf94` |
 | 2026-12-01 | Kiro IDE, hand edits after browser review (no agent). Fixes drafted by Claude, applied and committed by us | Cause note says what to use instead of quoting code (`'events'` was shown as the reason). N1: Kiro's "As-is" only counted fatal sites that were still unfixed, so specimens that run 0/10 tests on Node 22 showed a grey "?"; As-is now uses the recorded legacy run first ("no — 0/10 tests on Node 22"), and Node 24 is shown as "not run" because we never ran it for these results | 0 | `f2b6b0d`, `24acce5` |
+| 2026-12-01 | Kiro IDE, hand edits after re-shooting the demo (no agent). Fixes drafted by Claude, applied and committed by us | "Open the CI run" lost its text on hover (the global link hover colour beat the button colour); the "Copied — paste it into…" note ran off the right edge on desktop and over the diff on a phone; per-file bars drew a grey track, so a 6/6-fixed file looked half done | 0 | `635c0cf` |
 
 ## 4. Hooks and when they fired
 
