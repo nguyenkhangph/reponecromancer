@@ -9,6 +9,7 @@ import type { DepFinding, FilePatch, RunResult, Severity } from "@/engine/types"
 import type { LabBundle } from "@/lib/specimens";
 import { DiffView } from "./DiffView";
 import { Ecg } from "./bits";
+import { PulseRing } from "./PulseRing";
 import { summarize, evidenceLevels } from "@/lib/summary";
 import type { EvidenceLevels } from "@/lib/summary";
 import { isOwnTestRed, buildScriptLines } from "@/lib/lab-logic";
@@ -175,17 +176,11 @@ export function Lab({ bundle }: { bundle: LabBundle }) {
         <div className="pulse-pair">
           <div className="pulse dead">
             <div className="lbl" title="pulse: 0–100 health score">pulse · before</div>
-            <div className="val">{v.pulseBefore}%</div>
-            <div className="bar">
-              <i style={{ width: `${v.pulseBefore}%` }} />
-            </div>
+            <PulseRing value={v.pulseBefore} tone="dead" />
           </div>
           <div className={`pulse ${resurrected ? "alive" : "pending"}`}>
             <div className="lbl" title="pulse: 0–100 health score">pulse · after</div>
-            <div className="val">{resurrected ? `${v.pulseAfter}%` : "—"}</div>
-            <div className="bar">
-              <i style={{ width: resurrected ? `${v.pulseAfter}%` : "0%" }} />
-            </div>
+            <PulseRing value={resurrected ? v.pulseAfter : null} tone={resurrected ? "alive" : "pending"} />
           </div>
         </div>
       </div>

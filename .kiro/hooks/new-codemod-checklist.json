@@ -10,7 +10,7 @@
         "type": "agent",
         "prompt": "The graveyard/knowledge base changed. For each new or changed package entry: (1) ensure engine/engine.test.ts covers it, (2) update .kiro/specs/migration-plan/requirements.md and tasks.md, (3) if it introduces a package make sure INTRODUCED has a reason. Summarise what you updated."
       },
-      "enabled": true
+      "enabled": false
     }
   ]
 }

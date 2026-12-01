@@ -166,17 +166,10 @@ footer.foot .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: 
 .lab-head .sub { color: var(--muted); margin-top: 6px; max-width: 720px; }
 .toe { display: flex; gap: 18px; flex-wrap: wrap; font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 12px; }
 .toe b { color: var(--text); font-weight: 400; }
-.pulse-pair { display: flex; gap: 10px; }
-.pulse { width: 150px; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 12px 14px; }
-.pulse .lbl { font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
-.pulse .val { font-family: var(--mono); font-size: 32px; font-weight: 700; line-height: 1.1; }
-.pulse.dead .val { color: var(--blood); }
-.pulse.alive .val { color: var(--ecto); text-shadow: 0 0 18px rgba(141, 255, 92, 0.4); }
-.pulse.pending .val { color: var(--faint); }
-.pulse .bar { height: 4px; background: var(--line); border-radius: 2px; margin-top: 8px; overflow: hidden; }
-.pulse .bar i { display: block; height: 100%; background: currentColor; transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
-.pulse.dead .bar i { background: var(--blood); }
-.pulse.alive .bar i { background: var(--ecto); }
+.pulse-pair { display: flex; gap: 12px; flex-wrap: wrap; }
+.pulse { width: 120px; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.pulse .lbl { font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); align-self: stretch; text-align: center; }
+@media (max-width: 639px) { .pulse { width: 108px; } }
 @media (max-width: 760px) { .lab-head { grid-template-columns: 1fr; } }
 
 .stages { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 22px 0 26px; position: sticky; top: 60px; background: rgba(5, 8, 7, 0.9); backdrop-filter: blur(8px); z-index: 40; overflow-x: auto; }

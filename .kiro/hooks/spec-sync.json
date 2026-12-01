@@ -9,7 +9,7 @@
         "type": "agent",
         "prompt": "Review the changes made in this session.\n1. Update the checkboxes in the matching .kiro/specs/*/tasks.md. Keep edits minimal. Do not tick a task you cannot point to a file for.\n2. If implemented behaviour differs from requirements.md, either update the requirement (with a short rationale) or open a TODO task.\n3. Append one dated bullet to docs/kiro-log.md with: date (YYYY-MM-DD), spec/task id, files touched, and which checks were run with their result. Do not rewrite earlier entries. If the session changed no files, append nothing.\n4. Summarise what you updated."
       },
-      "enabled": true
+      "enabled": false
     }
   ]
 }
