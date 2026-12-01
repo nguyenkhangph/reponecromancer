@@ -936,6 +936,12 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
       }
 
       // ── Node lamp / monolith state ─────────────────────────────────────────
+      // A new cycle starts dark: every healable stone goes back to dead (red)
+      // so each loop shows the dead → struck → healed story again, not only the first.
+      if (gs.phase === "dark") {
+        permanentLit.fill(false);
+        prevLit.fill(false);
+      }
       for (let i = 0; i < n; i++) {
         const isLit  = gs.lit[i];
         const healed = nodes[i].healed;
