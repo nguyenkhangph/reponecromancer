@@ -1,6 +1,6 @@
 # ⚰️⚡ RepoNecromancer
 
-[![CI](https://github.com/nguyenkhangph/reponecromancer/actions/workflows/ci.yml/badge.svg)](https://github.com/nguyenkhangph/reponecromancer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-8dff5c.svg)](LICENSE) [![Live lab](https://img.shields.io/badge/live-reponecromancer.fun-a983ff.svg)](https://www.reponecromancer.fun)
+[![CI](https://github.com/nguyenkhangph/reponecromancer/actions/workflows/ci.yml/badge.svg)](https://github.com/nguyenkhangph/reponecromancer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-8dff5c.svg)](LICENSE) [![Live lab](https://img.shields.io/badge/live-reponecromancer.fun-a983ff.svg)](https://www.reponecromancer.fun) [![Demo video](https://img.shields.io/badge/demo-2%3A57%20video-e0473f.svg)](https://youtu.be/92HS2tp68_Q)
 
 **Raise dead repos — and say exactly how much is proven.**
 
