@@ -103,9 +103,14 @@ export function causeOfDeath(
  *   "Bundled Connect middleware removed in Express 4"  → "removed in Express 4"
  */
 function extractNote(message: string): string {
-  // Prefer the content of a parenthetical at the end.
-  const paren = /\(([^)]+)\)\s*$/.exec(message);
-  if (paren) return paren[1];
+  // Prefer a trailing parenthetical, but only when it explains the death
+  // ("removed in Node 12"), not when it is code ("require('events')").
+  const paren = /\(([^()]+)\)\s*$/.exec(message);
+  if (paren && /\b(removed|deprecated|dropped|gone|since|Node|Express|jQuery)\b/i.test(paren[1])) return paren[1];
+
+  // "old → new" messages: say what to use instead.
+  const arrow = /→\s*(.+)$/.exec(message);
+  if (arrow) return `use ${arrow[1].trim()}`;
 
   // Otherwise look for "removed/deprecated/dropped ... in ..." anywhere.
   const clause = /\b(removed|deprecated|dropped)\b.{0,80}$/i.exec(message);

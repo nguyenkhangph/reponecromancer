@@ -255,3 +255,14 @@ describe("causeOfDeath — real specimens agree with the header", () => {
     });
   }
 });
+
+describe("causeOfDeath — note for code-shaped messages", () => {
+  it("does not use a code parenthetical as the note; says what to use instead", () => {
+    const r = causeOfDeath({ code: [{ rule: "x", file: "a.js", line: 1, severity: "fatal", message: "process.EventEmitter → require('events')", snippet: "process.EventEmitter", fixed: true }] as any });
+    assert.equal(r?.note, "use require('events')");
+  });
+  it("keeps an explanatory parenthetical", () => {
+    const r = causeOfDeath({ code: [{ rule: "x", file: "a.js", line: 1, severity: "fatal", message: "util.puts/print/debug/error (removed in Node 12)", snippet: "util.puts", fixed: true }] as any });
+    assert.equal(r?.note, "removed in Node 12");
+  });
+});
