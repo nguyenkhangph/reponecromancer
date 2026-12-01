@@ -175,7 +175,7 @@ CLAIMS.md      every claim in README/DEVPOST with its status
 
 ## Team
 
-Bùi Hoàng Long — core engine & Kiro workflow · Phạm Nguyễn Khang — web UI, demo & Devpost
+Bui Hoang Long — core engine & Kiro workflow · Pham Nguyen Khang — web UI, demo & Devpost
 
 ## License
 
