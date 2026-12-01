@@ -238,190 +238,46 @@ function EvidenceBanner({ bundle }: { bundle: LabBundle }) {
 
 // ---------------------------------------------------------------------------
 // CauseExcerpt — hand-annotated code snippet in the Diagnose callout
-// ---------------------------------------------------------------------------
-
-/** Measures the pixel width of a text run in a monospace font at a given size. */
-function monoWidth(text: string, fontSize: number): number {
-  // JetBrains Mono is 0.6× the em for each character (typical mono ratio).
-  return text.length * fontSize * 0.6;
-}
-
 /**
- * A small code excerpt with a red-pencil ellipse around the offending
- * expression and a cursive annotation note.
+ * A small code excerpt with a red-pencil loop around the offending expression
+ * and a short handwritten note. The loop is an SVG inside an inline-block span
+ * that wraps the expression itself, so it follows the real text width (no
+ * character-width guessing) and scrolls with the code on narrow screens.
  */
 function CauseExcerpt({ bundle }: { bundle: LabBundle }) {
   const cod = causeOfDeath(bundle.report, bundle.files);
   if (!cod) return null;
-
-  const FONT_SIZE = 12;
-  // Horizontal padding inside the code block (matches the padding-left below)
-  const CODE_PADDING_LEFT = 48; // wide enough for 4-digit line numbers + gap
-
-  // We need to know the pixel offset of the highlight within its line so we
-  // can position the SVG ellipse. We derive it from character counts.
-  const findingLine = cod.snippetLines.find((l) => l.n === cod.line);
   const hl = cod.highlight;
-
-  let ellipseX = 0;
-  let ellipseW = 0;
-  let ellipseY = 0; // offset from top of the code block
-  let hasEllipse = false;
-
-  if (findingLine && hl) {
-    const lineIndex = cod.snippetLines.indexOf(findingLine);
-    const lineHeight = FONT_SIZE * 1.7; // matches line-height below
-    ellipseY = lineIndex * lineHeight + lineHeight / 2;
-    // characters before the highlight
-    const before = findingLine.text.slice(0, hl.start);
-    const expr = findingLine.text.slice(hl.start, hl.end);
-    ellipseX = CODE_PADDING_LEFT + monoWidth(before, FONT_SIZE);
-    ellipseW = monoWidth(expr, FONT_SIZE);
-    hasEllipse = ellipseW > 0;
-  }
-
-  const lineHeight = FONT_SIZE * 1.7;
-  const blockHeight = cod.snippetLines.length * lineHeight;
-  // Extra space below so the ellipse stroke isn't clipped
-  const svgHeight = blockHeight + 20;
-
   return (
-    <div
-      style={{
-        marginTop: 10,
-        fontFamily: "var(--mono)",
-        fontSize: FONT_SIZE,
-        lineHeight: `${lineHeight}px`,
-        position: "relative",
-        userSelect: "none",
-      }}
-    >
-      {/* Code lines */}
-      <div
-        style={{
-          position: "relative",
-          paddingLeft: CODE_PADDING_LEFT,
-          paddingTop: 6,
-          paddingBottom: 6,
-          background: "color-mix(in srgb, var(--bg) 60%, var(--panel))",
-          borderRadius: 5,
-          border: "1px solid color-mix(in srgb, var(--blood) 20%, transparent)",
-          overflow: "hidden",
-        }}
-      >
-        {/* File + line reference, right-aligned */}
-        <div
-          style={{
-            position: "absolute",
-            top: 4,
-            right: 8,
-            fontSize: 10,
-            color: "var(--muted)",
-            fontFamily: "var(--mono)",
-            pointerEvents: "none",
-            lineHeight: 1,
-          }}
-        >
-          {cod.file}:{cod.line}
-        </div>
-
-        {cod.snippetLines.map((sl) => (
-          <div
-            key={sl.n}
-            style={{
-              display: "flex",
-              alignItems: "baseline",
-              height: lineHeight,
-              background:
-                sl.n === cod.line
-                  ? "color-mix(in srgb, var(--blood) 8%, transparent)"
-                  : undefined,
-            }}
-          >
-            {/* Line number gutter */}
-            <span
-              style={{
-                position: "absolute",
-                left: 0,
-                width: CODE_PADDING_LEFT - 12,
-                textAlign: "right",
-                color: sl.n === cod.line ? "var(--blood)" : "var(--faint)",
-                fontSize: 10,
-                pointerEvents: "none",
-                lineHeight: `${lineHeight}px`,
-              }}
-            >
-              {sl.n}
-            </span>
-            {/* Code text */}
-            <span style={{ color: sl.n === cod.line ? "var(--bone)" : "var(--muted)", whiteSpace: "pre" }}>
-              {sl.text}
-            </span>
-          </div>
-        ))}
-
-        {/* SVG overlay for the ellipse (and cursive note) */}
-        {hasEllipse && (
-          <svg
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              top: 6,
-              left: 0,
-              width: "100%",
-              height: svgHeight,
-              overflow: "visible",
-              pointerEvents: "none",
-            }}
-          >
-            {/* Hand-drawn ellipse: a slightly wobbly closed path */}
-            <ellipse
-              cx={ellipseX + ellipseW / 2}
-              cy={ellipseY}
-              rx={ellipseW / 2 + 5}
-              ry={lineHeight / 2 + 3}
-              fill="none"
-              stroke="var(--blood)"
-              strokeWidth={1.8}
-              strokeLinecap="round"
-              strokeDasharray="2 1.5"
-              pathLength={100}
-              style={{ filter: "url(#pencil-wobble)" }}
-            />
-            {/* feTurbulence gives the wobbly hand-drawn feel */}
-            <defs>
-              <filter id="pencil-wobble" x="-20%" y="-50%" width="140%" height="200%">
-                <feTurbulence
-                  type="fractalNoise"
-                  baseFrequency="0.04 0.07"
-                  numOctaves="2"
-                  seed="4"
-                  result="noise"
-                />
-                <feDisplacementMap
-                  in="SourceGraphic"
-                  in2="noise"
-                  scale="1.8"
-                  xChannelSelector="R"
-                  yChannelSelector="G"
-                />
-              </filter>
-            </defs>
-            {/* Cursive annotation note */}
-            <text
-              x={ellipseX + ellipseW / 2 + ellipseW / 2 + 10}
-              y={ellipseY + 4}
-              fill="var(--blood)"
-              fontSize={11}
-              fontFamily="'Segoe Script', 'Bradley Hand', 'Brush Script MT', 'Comic Sans MS', cursive"
-              fontStyle="italic"
-              opacity={0.9}
-            >
-              {cod.note}
-            </text>
-          </svg>
-        )}
+    <div className="cause-x">
+      <div className="cause-x-ref">{cod.file}:{cod.line}</div>
+      <div className="cause-x-code" role="figure" aria-label={`${cod.file} line ${cod.line}: ${cod.note}`}>
+        {cod.snippetLines.map((sl) => {
+          const hit = sl.n === cod.line;
+          return (
+            <div key={sl.n} className={hit ? "cause-x-line hit" : "cause-x-line"}>
+              <span className="cause-x-n">{sl.n}</span>
+              <span className="cause-x-t">
+                {hit && hl ? (
+                  <>
+                    {sl.text.slice(0, hl.start)}
+                    <span className="pencil">
+                      {sl.text.slice(hl.start, hl.end)}
+                      <svg aria-hidden="true" viewBox="0 0 100 40" preserveAspectRatio="none">
+                        <path d="M6 22 C 6 6, 40 3, 62 4 C 86 5, 97 12, 95 22 C 93 33, 66 37, 44 36 C 18 35, 3 30, 5 19 C 6 13, 14 9, 24 8" />
+                      </svg>
+                    </span>
+                    {sl.text.slice(hl.end)}
+                  </>
+                ) : (
+                  sl.text
+                )}
+              </span>
+            </div>
+          );
+        })}
       </div>
+      {hl ? <div className="cause-x-note">↑ {cod.note}</div> : null}
     </div>
   );
 }

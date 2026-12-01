@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { getSpecimen } from "./specimens";
 import { causeOfDeath } from "./cause.js";
 import type { CodeFinding } from "@/engine/types";
 
@@ -226,4 +227,31 @@ describe("causeOfDeath — highlight", () => {
       assert.equal(lineText.slice(result.highlight.start, result.highlight.end), f.snippet);
     }
   });
+});
+
+describe("causeOfDeath — follows report.vitals.causeOfDeath", () => {
+  const code = [
+    { rule: "a", file: "app.js", line: 10, severity: "critical", message: "first critical", snippet: "x()", fixed: true },
+    { rule: "b", file: "app.js", line: 11, severity: "fatal", message: "the named one", snippet: "y()", fixed: true },
+  ] as any;
+  it("picks the finding the vitals name, not simply the first one", () => {
+    const r = causeOfDeath({ code, vitals: { causeOfDeath: "the named one (app.js:11)" } });
+    assert.equal(r?.line, 11);
+    assert.equal(r?.file, "app.js");
+  });
+  it("returns null when the named cause is not a code finding (dependency/config)", () => {
+    const r = causeOfDeath({ code, vitals: { causeOfDeath: "request@2.0.0: deprecated" } });
+    assert.equal(r, null);
+  });
+});
+
+describe("causeOfDeath — real specimens agree with the header", () => {
+  for (const id of ["crypt-keeper-cli", "ghost-todo-api", "bower-zombie-widget"]) {
+    it(`${id}: excerpt file:line matches vitals.causeOfDeath`, () => {
+      const b = getSpecimen(id)!;
+      const r = causeOfDeath(b.report, b.files);
+      assert.ok(r, "expected an excerpt");
+      assert.ok(b.report.vitals.causeOfDeath.endsWith(`(${r!.file}:${r!.line})`));
+    });
+  }
 });

@@ -40,13 +40,18 @@ const FATAL_OR_CRITICAL: ReadonlySet<CodeFinding["severity"]> = new Set(["fatal"
  * the file map). Returns null when there are no qualifying findings.
  */
 export function causeOfDeath(
-  report: Pick<NecropsyReport, "code">,
+  report: Pick<NecropsyReport, "code"> & { vitals?: Pick<NecropsyReport["vitals"], "causeOfDeath"> },
   files?: Record<string, string>,
 ): CauseOfDeath | null {
-  const finding = report.code.find(
-    (c) =>
-      FATAL_OR_CRITICAL.has(c.severity) && c.rule !== "callback-to-promise",
-  );
+  // When the report names its cause of death, show exactly that code finding
+  // (the engine writes it as "<message> (<file>:<line>)"). If the named cause is
+  // a dependency or config finding rather than a line of code, show no excerpt.
+  const named = report.vitals?.causeOfDeath;
+  const finding = named
+    ? report.code.find((c) => `${c.message} (${c.file}:${c.line})` === named)
+    : report.code.find(
+        (c) => FATAL_OR_CRITICAL.has(c.severity) && c.rule !== "callback-to-promise",
+      );
   if (!finding) return null;
 
   const { file, line, snippet, message } = finding;

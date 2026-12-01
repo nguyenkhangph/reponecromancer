@@ -508,3 +508,20 @@ details.log summary:hover { color: var(--text); }
   .terminal .cursor { animation: none; opacity: 1; }
   .phase-list li.active .dot { animation: none; }
 }
+
+/* ---------- cause of death excerpt (red pencil) ---------- */
+.cause-x { margin-top: 12px; max-width: 100%; }
+.cause-x-ref { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.cause-x-code { font-family: var(--mono); font-size: 12.5px; line-height: 1.9; padding: 8px 14px 8px 0; background: color-mix(in srgb, var(--bg) 60%, var(--panel)); border: 1px solid color-mix(in srgb, var(--blood) 22%, transparent); border-radius: 6px; overflow-x: auto; }
+.cause-x-line { display: flex; white-space: pre; min-width: max-content; }
+.cause-x-line.hit { background: color-mix(in srgb, var(--blood) 9%, transparent); }
+.cause-x-n { width: 40px; flex: none; text-align: right; padding-right: 14px; color: var(--faint); font-size: 11px; }
+.cause-x-line.hit .cause-x-n { color: var(--blood); }
+.cause-x-t { color: var(--muted); }
+.cause-x-line.hit .cause-x-t { color: var(--bone); }
+.pencil { position: relative; display: inline-block; }
+.pencil svg { position: absolute; left: -10px; top: -7px; width: calc(100% + 20px); height: calc(100% + 14px); overflow: visible; pointer-events: none; }
+.pencil path { fill: none; stroke: var(--blood); stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.9; }
+.cause-x-note { margin: 6px 0 0 40px; color: var(--blood); font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; font-size: 14px; transform: rotate(-2deg); transform-origin: left; }
+.callout > div { min-width: 0; }
+.callout .v { overflow-wrap: anywhere; }
