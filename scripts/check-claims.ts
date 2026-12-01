@@ -10,6 +10,7 @@
  * - the Hall of the Risen count in README.md matches green receipts in data/risen
  * - docs/kiro-usage.json only claims surfaces that have files behind them
  */
+import { isRisen, type RisenRecord } from "../lib/risen";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { RULES } from "../engine/codemods";
@@ -79,8 +80,8 @@ const risenDir = join(root, "data", "risen");
 const risen = existsSync(risenDir)
   ? readdirSync(risenDir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(risenDir, f), "utf8")) as { green: boolean; ciRunUrl: string | null; owner: string; repo: string; verify: { before: Run; after: Run } })
   : [];
-// same definition as lib/risen.ts isRisen(): green after AND strictly better than before
-const green = risen.filter((r) => r.green && (!r.verify.before.install.ok || r.verify.before.tests.pass < r.verify.after.tests.pass));
+// lib/risen.ts isRisen() itself, so this check can never drift from what /risen shows
+const green = risen.filter((r) => isRisen(r as unknown as RisenRecord));
 for (const r of green) if (!r.ciRunUrl) fail(`data/risen ${r.owner}/${r.repo} is green but has no CI run URL`);
 const m = readme.match(/(\d+) real (public )?repos? (risen|resurrected)/);
 if (green.length && !m) fail(`README.md does not state how many real repos are risen (${green.length})`);

@@ -46,8 +46,11 @@ installs + tests both trees on Node 22. `LearnBoost/websocket.io` goes from
 `DanielBaulig/chat.io` from 0/1 to 1/1. That is "risen under generated
 tests", not "restored": both repos' own 2012 `npm test` suites are still red
 (they need old `make` targets and test dependencies), and each receipt shows
-it. We attempted 13 repos and list the 11 that did not rise, with the reason,
-on the same page.
+it. A third repo, `3rd-Eden/jackpot`, is different: its author's own mocha
+suite (`make test`) exits 1 on Node 22 and exits 0 after the patch, in the
+same CI run. Only the test file needed the fix (`process.EventEmitter` at
+`test/jackpot.test.js:20`); the library already loaded. We attempted 14
+repos and list the 11 that did not rise, with the reason, on the same page.
 
 **Quality gates.** fast-check properties (idempotent, output always parses,
 inert code untouched, each rule fires inside random noise; 1,000 runs each in

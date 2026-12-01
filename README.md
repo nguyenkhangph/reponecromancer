@@ -41,15 +41,16 @@ abandoned public repos — that is what the Hall of the Risen is for.
 
 ### Hall of the Risen (real public repos, verified in GitHub Actions)
 
-2 real public repos risen so far: the legacy tree fails, the resurrected tree
+3 real public repos risen so far: the legacy tree fails, the resurrected tree
 is fully green, both on Node 22 in CI — not a heuristic pulse.
 
 | Repo (pinned) | Legacy tree | Resurrected tree | What killed it |
 |---|---|---|---|
 | [`LearnBoost/websocket.io`](https://github.com/LearnBoost/websocket.io/tree/4c1c25b) | 2/8 modules load | **8/8** | `process.EventEmitter` (removed from Node) in 3 modules, plus `new Buffer()` |
 | [`DanielBaulig/chat.io`](https://github.com/DanielBaulig/chat.io/tree/cd99c6c) | 0/1 | **1/1** | `process.EventEmitter`; Express 3 `app.configure` in the example |
+| [`3rd-Eden/jackpot`](https://github.com/3rd-Eden/jackpot/tree/7da2fbf) | author's `make test` (mocha) exits 1 | **exits 0** | `process.EventEmitter` in `test/jackpot.test.js:20`. The library itself already loaded; the author's own suite was what broke |
 
-We tried 13 repos; the 11 that did not rise are listed on
+We tried 14 repos; the 11 that did not rise are listed on
 [/risen](https://www.reponecromancer.fun/risen) with the reason (native
 modules that no longer build, `process.binding('net')`, browser-only code,
 repos that were never dead). One attempt exposed a real engine bug — it
