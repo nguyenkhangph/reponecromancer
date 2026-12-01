@@ -12,7 +12,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --import tsx --test engine/engine.test.ts engine/node-eol.test.ts engine/configs.test.ts lib/summary.test.ts lib/errors.test.ts lib/risen-bundle.test.ts lib/i18n.test.ts lib/ring.test.ts lib/by-file.test.ts lib/reanimation.test.ts lib/galvanize.test.ts",
+    "test": "node --import tsx --test engine/engine.test.ts engine/node-eol.test.ts engine/configs.test.ts lib/summary.test.ts lib/errors.test.ts lib/risen-bundle.test.ts lib/i18n.test.ts lib/ring.test.ts lib/by-file.test.ts lib/reanimation.test.ts lib/galvanize.test.ts lib/cause.test.ts",
     "typecheck": "tsc --noEmit",
     "necro": "tsx cli/necro.ts",
     "necro:verify": "tsx scripts/verify-presets.ts",
