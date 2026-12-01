@@ -18,6 +18,8 @@ import { useStrings } from "@/lib/i18n";
 import { byFile } from "@/lib/by-file";
 import { causeOfDeath } from "@/lib/cause";
 import { agentBrief } from "@/lib/handoff";
+import { runtimeVerdict } from "@/lib/runtime-verdict";
+import type { RuntimeVerdict } from "@/lib/runtime-verdict";
 
 type Stage = "diagnose" | "ritual" | "compare";
 
@@ -290,6 +292,116 @@ function EvidenceBanner({ bundle }: { bundle: LabBundle }) {
 }
 
 // ---------------------------------------------------------------------------
+// RuntimeVerdictCard — compact "Will it run on Node 22 / 24?" card
+
+type ChipState = "yes" | "no" | "grey";
+
+function NodeChip({ major, state }: { major: 22 | 24; state: ChipState }) {
+  const color =
+    state === "yes"
+      ? "var(--ecto)"
+      : state === "no"
+      ? "var(--blood)"
+      : "var(--faint)";
+  const bg =
+    state === "yes"
+      ? "var(--ecto-dim)"
+      : state === "no"
+      ? "var(--blood-dim)"
+      : "rgba(111,101,96,0.14)";
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 5,
+        fontFamily: "var(--mono)",
+        fontSize: 12,
+        color,
+        background: bg,
+        border: `1px solid ${color}`,
+        borderRadius: 999,
+        padding: "3px 10px",
+        whiteSpace: "nowrap",
+      }}
+    >
+      <span
+        style={{ width: 7, height: 7, borderRadius: "50%", background: color, flexShrink: 0 }}
+        aria-hidden="true"
+      />
+      Node {major}
+    </span>
+  );
+}
+
+function verdictChipState(v: RuntimeVerdict, col: "as-is" | "after"): ChipState {
+  if (col === "as-is") {
+    // Red if there are unfixed fatal blockers OR declared range is all-eol.
+    return v.blockers > 0 || v.declaredState === "all-eol" ? "no" : "grey";
+  }
+  // After-patch column.
+  if (v.verdict === "after patch: yes (generated tests)") return "yes";
+  if (v.verdict === "after patch: needs you") return "grey";
+  // "not verified here" or any other — grey (unknown)
+  return "grey";
+}
+
+function verdictLabel(v: RuntimeVerdict, col: "as-is" | "after"): string {
+  if (col === "as-is") {
+    return v.blockers > 0 || v.declaredState === "all-eol" ? "no" : "?";
+  }
+  if (v.verdict === "after patch: yes (generated tests)") return "yes (generated tests)";
+  if (v.verdict === "after patch: needs you") return "needs you";
+  return "not verified here";
+}
+
+function RuntimeVerdictCard({ bundle }: { bundle: LabBundle }) {
+  const v = runtimeVerdict(bundle);
+  const asisState = verdictChipState(v, "as-is");
+  const afterState = verdictChipState(v, "after");
+
+  return (
+    <div className="rv-card" aria-label="Node 22 / 24 compatibility verdict">
+      <div className="rv-title">Will it run on Node 22 / 24?</div>
+      <div className="rv-cols">
+        <div className="rv-col">
+          <div className="rv-col-head">As-is</div>
+          <div className="rv-chips">
+            <NodeChip major={22} state={asisState} />
+            <NodeChip major={24} state={asisState} />
+          </div>
+          <div className="rv-col-label" style={{ color: asisState === "no" ? "var(--blood)" : "var(--faint)" }}>
+            {verdictLabel(v, "as-is")}
+          </div>
+        </div>
+        <div className="rv-divider" aria-hidden="true">→</div>
+        <div className="rv-col">
+          <div className="rv-col-head">After our patch</div>
+          <div className="rv-chips">
+            <NodeChip major={22} state={afterState} />
+            <NodeChip major={24} state={afterState} />
+          </div>
+          <div
+            className="rv-col-label"
+            style={{
+              color:
+                afterState === "yes"
+                  ? "var(--ecto)"
+                  : afterState === "no"
+                  ? "var(--blood)"
+                  : "var(--faint)",
+            }}
+          >
+            {verdictLabel(v, "after")}
+          </div>
+        </div>
+      </div>
+      <div className="rv-next">{v.next}</div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // CauseExcerpt — hand-annotated code snippet in the Diagnose callout
 /**
  * A small code excerpt with a red-pencil loop around the offending expression
@@ -451,6 +563,7 @@ function Diagnose({ bundle, dead, breaking, onNext }: { bundle: LabBundle; dead:
   const breakingCode = r.code.filter((c) => c.rule !== "callback-to-promise");
   return (
     <div>
+      <RuntimeVerdictCard bundle={bundle} />
       <div className="callout">
         <div className="skull">☠</div>
         <div>
