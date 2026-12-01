@@ -12,7 +12,7 @@ If a fact below is not backed by a file, a commit or a screenshot, treat it as a
 
 | Surface | Where | Used how |
 |---|---|---|
-| Specs (EARS) | `.kiro/specs/{audit-engine,migration-plan,test-generation,resurrection-lab-ui}` | Requirements → design → tasks for each engine phase; Kiro sessions implemented tasks against them (see §3) |
+| Specs (EARS) | `.kiro/specs/{audit-engine,migration-plan,test-generation,resurrection-lab-ui,first-impression,sabotage-proof,git-patch-export}` | Requirements → design → tasks; Kiro sessions implemented tasks against them (see §3). The last two were written by Kiro on 2026-12-01 and reviewed by us before any code |
 | Bugfix spec | `.kiro/specs/golden-master-bugfix/` | Records a defect from a Kiro task (`bad1027`), its fix (`b1794bb`) and the guard test |
 | Steering | `.kiro/steering/` | Always-on `product`, `tech`, `structure`; `fileMatch` `codemods.md` (engine) and `lab-ui.md` (UI); manual `#devpost-writeup` |
 | Hooks | `.kiro/hooks/` | PostFileSave: engine tests, new-codemod checklist, specimen re-verify. Stop: `Keep specs honest` (agent) and `stop-gate` (command). PreToolUse: `pre-push-gate` on `git push` / `gh pr create` |

@@ -13,7 +13,7 @@ resurrected tree on Node 22.
 Built for **Kiroween 2026, Resurrection track**, using Kiro specs, steering,
 hooks and MCP (see [`/.kiro`](.kiro) and the "Built with Kiro" section below).
 
-> Live lab: https://www.reponecromancer.fun · For judges: [/judge](https://www.reponecromancer.fun/judge) · Real repos: [/risen](https://www.reponecromancer.fun/risen) · Demo video: _(YouTube link, under 3 min)_
+> Live lab: https://www.reponecromancer.fun · For judges: [/judge](https://www.reponecromancer.fun/judge) · Real repos: [/risen](https://www.reponecromancer.fun/risen) · Demo video: [2:57 on YouTube](https://youtu.be/Qrsk0IhzSvU)
 
 ---
 
