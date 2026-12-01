@@ -24,7 +24,7 @@
  *  - UnrealBloomPass + .galvanize-wrap radial-gradient edge fade
  *  - Clean WebGL disposal on unmount
  *  - prefers-reduced-motion support
- *  - devicePixelRatio capped at 2
+ *  - devicePixelRatio capped at 1.5
  */
 
 import { useEffect, useRef } from "react";
@@ -136,43 +136,49 @@ function makeCalibrationTexture(copperHex: number): THREE.CanvasTexture {
   return new THREE.CanvasTexture(cv);
 }
 
-/** Monolith label: beveled border + engraved package name, high DPI. */
+/** Name plate: dark background, 1 px copper border, JetBrains Mono text, high DPI. */
 function makeLabelTexture(
   name: string,
-  boneHex: number,
+  textHex: number,
   copperHex: number,
 ): THREE.CanvasTexture {
-  const W = 512, H = 192;
+  // High-res canvas so the name is crisp at any device pixel ratio.
+  // The plane is 0.52 × 0.19 world units, displayed ~90 CSS px wide at the
+  // scene's default zoom — 512 px gives ~5.7× oversampling, well above 1440 px.
+  const W = 512, H = 128;
   const cv  = document.createElement("canvas");
   cv.width = W; cv.height = H;
   const ctx = cv.getContext("2d")!;
-  ctx.clearRect(0, 0, W, H);
 
-  const br = (boneHex >> 16) & 0xff;
-  const bg = (boneHex >> 8) & 0xff;
-  const bb = boneHex & 0xff;
-  const cr = (copperHex >> 16) & 0xff;
-  const cg = (copperHex >> 8) & 0xff;
-  const cbb = copperHex & 0xff;
+  // Dark plate background
+  ctx.fillStyle = "rgba(14,11,16,0.92)";
+  ctx.fillRect(0, 0, W, H);
 
-  // Outer beveled frame
-  const pad = 8;
-  ctx.strokeStyle = `rgba(${cr},${cg},${cbb},0.55)`;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
-  // Inner hairline
-  ctx.strokeStyle = `rgba(${cr},${cg},${cbb},0.25)`;
-  ctx.lineWidth = 1;
-  ctx.strokeRect(pad + 5, pad + 5, W - (pad + 5) * 2, H - (pad + 5) * 2);
+  const cr  = (copperHex >> 16) & 0xff;
+  const cg  = (copperHex >> 8)  & 0xff;
+  const cb  = copperHex & 0xff;
+  const tr  = (textHex >> 16) & 0xff;
+  const tg  = (textHex >> 8)  & 0xff;
+  const tb  = textHex & 0xff;
 
-  // Shadow engraving
-  ctx.font = "bold 52px 'JetBrains Mono', monospace";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "rgba(0,0,0,0.65)";
+  // 1 px copper border
+  ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.75)`;
+  ctx.lineWidth   = 2;
+  ctx.strokeRect(1, 1, W - 2, H - 2);
+
+  // Name text — large enough that at 1440 px viewport the glyph height ≥ 22 CSS px.
+  // 72 px on a 512-wide texture that maps to ~90 CSS px → 72/512*90 ≈ 12.7 px ...
+  // The plane is 0.52 world units; at the camera distance (~6.5) and 50° FOV on a
+  // 520 px canvas: projected width ≈ 0.52/6.5 * (520/2/tan(25°)) ≈ 59 px.
+  // At 1440 px a 520 px canvas scales to ~160 px → glyph ≈ 72/512*160 ≈ 22.5 px ✓
+  ctx.font          = "bold 72px 'JetBrains Mono', monospace";
+  ctx.textAlign     = "center";
+  ctx.textBaseline  = "middle";
+  // Subtle shadow for depth
+  ctx.fillStyle     = "rgba(0,0,0,0.6)";
   ctx.fillText(name, W / 2 + 2, H / 2 + 2);
-  // Main engraved text
-  ctx.fillStyle = `rgba(${br},${bg},${bb},0.82)`;
+  // Main text
+  ctx.fillStyle     = `rgba(${tr},${tg},${tb},0.95)`;
   ctx.fillText(name, W / 2, H / 2);
 
   return new THREE.CanvasTexture(cv);
@@ -200,7 +206,7 @@ interface CoilRefs {
   plasmaCore: THREE.Mesh;
   plasmaShell: THREE.Mesh;
   plasmaMat: THREE.MeshStandardMaterial;
-  shellMat: THREE.MeshPhysicalMaterial;
+  shellMat: THREE.MeshStandardMaterial;
   coilLight: THREE.PointLight;
   filaments: THREE.Line[];
 }
@@ -219,7 +225,6 @@ function buildTeslaCoil(pal: ReturnType<typeof readPalette>): CoilRefs {
     color:     new THREE.Color(pal.copper2),
     metalness: 0.88,
     roughness: 0.28,
-    envMapIntensity: 1.4,
   });
   for (const [rt, rb, h, y] of stepDefs) {
     const geo  = new THREE.CylinderGeometry(rt, rb, h, 32);
@@ -254,7 +259,6 @@ function buildTeslaCoil(pal: ReturnType<typeof readPalette>): CoilRefs {
     color:     new THREE.Color(pal.copper),
     metalness: 0.94,
     roughness: 0.22,
-    envMapIntensity: 1.6,
   });
 
   for (let helix = 0; helix < 2; helix++) {
@@ -283,7 +287,6 @@ function buildTeslaCoil(pal: ReturnType<typeof readPalette>): CoilRefs {
     color:     new THREE.Color(pal.copper2),
     metalness: 0.96,
     roughness: 0.18,
-    envMapIntensity: 1.8,
   });
   const toroidGeo = new THREE.TorusGeometry(0.28, 0.072, 20, 48);
   const toroid    = new THREE.Mesh(toroidGeo, toroidMat);
@@ -305,19 +308,16 @@ function buildTeslaCoil(pal: ReturnType<typeof readPalette>): CoilRefs {
   plasmaCore.position.y = 0.34;
   group.add(plasmaCore);
 
-  // Translucent Fresnel-like glass shell
-  const shellMat = new THREE.MeshPhysicalMaterial({
-    color:              new THREE.Color(pal.kiro).multiplyScalar(0.08),
-    emissive:           new THREE.Color(pal.kiro),
-    emissiveIntensity:  0.18,
-    transmission:       0.78,
-    roughness:          0.06,
-    metalness:          0.0,
-    clearcoat:          1.0,
-    clearcoatRoughness: 0.04,
-    transparent:        true,
-    opacity:            0.72,
-    side:               THREE.FrontSide,
+  // Translucent glass shell — standard material, no transmission pass
+  const shellMat = new THREE.MeshStandardMaterial({
+    color:             new THREE.Color(pal.kiro).multiplyScalar(0.12),
+    emissive:          new THREE.Color(pal.kiro),
+    emissiveIntensity: 0.18,
+    roughness:         0.08,
+    metalness:         0.0,
+    transparent:       true,
+    opacity:           0.35,
+    side:              THREE.FrontSide,
   });
   const shellGeo   = new THREE.SphereGeometry(0.42, 36, 36);
   const plasmaShell = new THREE.Mesh(shellGeo, shellMat);
@@ -439,7 +439,7 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
 
     // ── renderer ──────────────────────────────────────────────────────────────
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
     const sceneBg = pal.bg2 || pal.bg;
     renderer.setClearColor(sceneBg, 1);
@@ -532,7 +532,6 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
       color:     new THREE.Color(pal.copper),
       metalness: 0.92,
       roughness: 0.24,
-      envMapIntensity: 1.5,
     });
     const ring = new THREE.Mesh(ringGeo, ringMat);
     ring.rotation.x = Math.PI / 2;
@@ -602,46 +601,53 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
       socketMeshes.push(socket);
       tGroup.add(socket);
 
-      // Monolith body — slightly tapered architectural slab
-      const bodyGeo = new THREE.BoxGeometry(0.38, 0.56, 0.11);
+      // Tombstone body — arch-top headstone silhouette
+      // Lower rectangular slab
+      const bodyGeo = new THREE.BoxGeometry(0.38, 0.44, 0.11);
       // Stone material (slate-ish, slightly weathered)
       const stoneMat = new THREE.MeshStandardMaterial({
         color:     0x504846,
         roughness: 0.88,
         metalness: 0.08,
-        envMapIntensity: 0.4,
       });
       stoneMats.push(stoneMat);
       const body = new THREE.Mesh(bodyGeo, stoneMat);
-      body.position.y = 0.33;
+      body.position.y = 0.27;
       tGroup.add(body);
 
-      // Slight top bevel cap
-      const capGeo  = new THREE.CylinderGeometry(0.14, 0.19, 0.04, 16);
-      const capMesh = new THREE.Mesh(capGeo, stoneMat);
-      capMesh.position.y = 0.64;
-      tGroup.add(capMesh);
+      // Rounded arch cap — half-cylinder lying flat across the top of the slab
+      const archGeo  = new THREE.CylinderGeometry(0.19, 0.19, 0.11, 20, 1, false, 0, Math.PI);
+      const archMesh = new THREE.Mesh(archGeo, stoneMat);
+      archMesh.position.y = 0.49;
+      archMesh.rotation.z = Math.PI / 2;  // axis along X so the arch crowns upward in Y
+      tGroup.add(archMesh);
 
-      // Engraved label on front face
-      const labelTex = makeLabelTexture(nodes[i].name, pal.bone, pal.copper);
+      // ── Name plate: camera-facing plate above the headstone ──────────────────
+      // Truncate at 14 chars so the name always fits at readable size
+      const rawName    = nodes[i].name;
+      const dispName   = rawName.length > 14 ? rawName.slice(0, 13) + "…" : rawName;
+      const labelTex   = makeLabelTexture(dispName, pal.text, pal.copper);
       labelTextures.push(labelTex);
-      const labelGeo  = new THREE.PlaneGeometry(0.33, 0.14);
-      const labelMat  = new THREE.MeshBasicMaterial({
-        map:        labelTex,
+      // Plate is wider than tall; sits 0.75 world-units above the socket (above arch top)
+      const labelGeo   = new THREE.PlaneGeometry(0.52, 0.19);
+      const labelMat   = new THREE.MeshBasicMaterial({
+        map:         labelTex,
         transparent: true,
-        depthWrite: false,
-        blending:   THREE.NormalBlending,
+        depthWrite:  false,
+        blending:    THREE.NormalBlending,
       });
       const labelPlane = new THREE.Mesh(labelGeo, labelMat);
-      labelPlane.position.set(0, 0.32, 0.057);
+      // Position above the arch; billboarding keeps it facing camera each frame
+      labelPlane.position.set(0, 0.78, 0.0);
       tGroup.add(labelPlane);
 
-      // Status LED filament strip along the base of the monolith
+      // Status LED filament strip along the base of the monolith.
+      // Starts blood-red (dead) and transitions to ecto (healed) on strike.
       const ledGeo = new THREE.BoxGeometry(0.30, 0.018, 0.012);
       const ledMat = new THREE.MeshStandardMaterial({
         color:             new THREE.Color(pal.blood),
         emissive:          new THREE.Color(pal.blood),
-        emissiveIntensity: 0.65,
+        emissiveIntensity: 1.2,   // clearly red from frame 0
         roughness:         0.15,
         metalness:         0.5,
       });
@@ -655,8 +661,8 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
       scene.add(tGroup);
       tombGroups.push(tGroup);
 
-      // Per-node point light (dim until lit)
-      const nl = new THREE.PointLight(pal.blood, 0, 2.8);
+      // Per-node point light — starts at low blood-red so dead nodes read as dead
+      const nl = new THREE.PointLight(pal.blood, 0.5, 2.8);
       nl.position.copy(pos);
       nl.position.y += 0.6;
       scene.add(nl);
@@ -937,10 +943,26 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
         const lLight = ledLights[i];
         const aMat   = auralMats[i];
 
+        // Unhealed nodes (needs-you) are never struck; keep them permanently
+        // blood-red with a slow ember flicker so they read as "broken" always.
+        if (!healed) {
+          flickerPhase[i] += dt * 2.0;   // slow ember
+          const ember = 0.65 + 0.35 * Math.sin(flickerPhase[i]);
+          lMat.color.set(pal.blood);
+          lMat.emissive.set(pal.blood);
+          lMat.emissiveIntensity = 0.9 + ember * 0.5;
+          stoneMats[i].emissive.set(pal.blood);
+          stoneMats[i].emissiveIntensity = 0.04 + ember * 0.03;
+          lLight.color.set(pal.blood);
+          lLight.intensity = 0.4 + ember * 0.3;
+          aMat.opacity = 0;
+          continue;
+        }
+
         // Detect landing (arc complete on this node)
         if (isLit && !prevLit[i]) {
           prevLit[i] = true;
-          if (healed) permanentLit[i] = true;
+          permanentLit[i] = true;   // healed nodes always become permanent on landing
           // Trigger shockwave + sparks at this node
           shockActive = true;
           shockAge    = 0;
@@ -948,7 +970,7 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
           sparkActive = true;
           sparkTarget = nodePositions[i].clone();
           impactFlash[i] = 1.0;
-          // Burst new sparks from this node
+          // Burst sparks from this node
           for (let p = 0; p < SPARK_COUNT; p++) {
             const theta = Math.random() * Math.PI * 2;
             const phi   = Math.random() * Math.PI;
@@ -976,7 +998,7 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
         impactFlash[i] = Math.max(0, impactFlash[i] - dt * 3.5);
 
         if (permanentLit[i]) {
-          // Healed: crisp ecto glow, engraved face, lifted aura
+          // Healed + struck: crisp ecto glow, lifted aura
           lMat.color.set(pal.ecto);
           lMat.emissive.set(pal.ecto);
           lMat.emissiveIntensity = 2.8 + pulse * 0.6;
@@ -985,9 +1007,9 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
           lLight.color.set(pal.ecto);
           lLight.intensity = 2.6 + pulse * 0.8;
           aMat.opacity = 0.55 + pulse * 0.20;
-          (aMat.color as THREE.Color) = new THREE.Color(pal.ecto);
+          aMat.color.set(pal.ecto);
         } else if (isLit) {
-          // Struck but not healed: intense arc impact then blood flicker
+          // Struck mid-arc (arc landing): intense impact flash then blood
           flickerPhase[i] += dt * 12;
           const flicker = 0.5 + 0.5 * Math.sin(flickerPhase[i]);
           const impactBoost = impactFlash[i] * 2.5;
@@ -1000,12 +1022,16 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
           stoneMats[i].emissiveIntensity = 0.06 + flicker * 0.04;
           aMat.opacity = (0.15 + flicker * 0.12) * 0.4;
         } else {
-          // Dark / idle: dim red ember glow
+          // Idle healed-candidate: pre-strike blood-red ember (reads as dead)
+          flickerPhase[i] += dt * 1.8;
+          const ember = 0.65 + 0.35 * Math.sin(flickerPhase[i]);
           lMat.color.set(pal.blood);
           lMat.emissive.set(pal.blood);
-          lMat.emissiveIntensity = 0.28;
-          lLight.intensity = 0;
-          stoneMats[i].emissiveIntensity = 0;
+          lMat.emissiveIntensity = 0.8 + ember * 0.5;
+          stoneMats[i].emissive.set(pal.blood);
+          stoneMats[i].emissiveIntensity = 0.03 + ember * 0.02;
+          lLight.color.set(pal.blood);
+          lLight.intensity = 0.3 + ember * 0.2;
           aMat.opacity = 0;
         }
 
@@ -1066,7 +1092,14 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
       motePosAttr.needsUpdate = true;
 
       // ── Lightning (3 strands + jitter) ───────────────────────────────────
-      if (gs.phase === "strikes" && gs.active !== null) {
+      // Only fire lightning at nodes that can be healed; unhealed (needs-you)
+      // nodes are never struck — they just stay blood-red throughout.
+      const lightningActive =
+        gs.phase === "strikes" &&
+        gs.active !== null &&
+        nodes[gs.active].healed;
+
+      if (lightningActive && gs.active !== null) {
         const target = nodePositions[gs.active];
         const arc    = gs.arc;
 
@@ -1108,8 +1141,6 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
         for (const line of lightningLines) line.visible = false;
         flashMat.opacity *= 0.80;
       }
-
-      // ── Label overlay ────────────────────────────────────────────────────
       const camDir = new THREE.Vector3();
       camera.getWorldDirection(camDir);
 
