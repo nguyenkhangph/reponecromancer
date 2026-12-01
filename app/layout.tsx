@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     "Exhume abandoned JavaScript projects, diagnose what killed them, transplant dead dependencies, patch breaking changes with AST codemods and check the result with generated regression tests run on both trees.",
   openGraph: {
     title: "RepoNecromancer — raise dead repos",
-    description: "Dead dependencies in, green tests out. Built with Kiro for Kiroween 2026.",
+    description: "Find what broke in an old Node.js repo, patch it with deterministic codemods, and see exactly how much is proven. Built with Kiro for Kiroween 2026.",
     siteName: "RepoNecromancer",
     type: "website",
   },

@@ -1,13 +1,13 @@
 # Devpost draft — RepoNecromancer
 
-**Live lab:** https://www.reponecromancer.fun · **For judges:** https://www.reponecromancer.fun/judge · **Real repos:** https://www.reponecromancer.fun/risen · **Repo:** https://github.com/nguyenkhangph/reponecromancer
+**Live lab:** https://www.reponecromancer.fun · **For judges:** https://www.reponecromancer.fun/judge · **Real repos:** https://www.reponecromancer.fun/risen · **Repo:** https://github.com/nguyenkhangph/reponecromancer · **Video:** https://youtu.be/UVqKUEVHdt0
 
 
 **Track:** Resurrection · **Bonus:** Best Demo
 
 ## Inspiration
 
-npm is a graveyard. Thousands of useful projects from 2012–2016 still work *in
+Thousands of useful projects from 2012–2016 still work *in
 principle* but won't install or boot on a modern Node: Express 3 lost Connect,
 Node 12 deleted `util.puts`, Bower's registry froze, Travis CI shut down,
 PhantomJS stopped downloading. Upgrading by hand is boring, risky and nobody
@@ -62,8 +62,10 @@ engine, lab and specs was drafted with Claude from our planning document, and
 then we moved into Kiro. `docs/KIRO.md` in the repo is the ledger — what Kiro
 wrote, what it did not, and which hooks we have actually seen fire.
 
-- **Spec-driven development.** Four EARS specs (`audit-engine`,
-  `migration-plan`, `test-generation`, `resurrection-lab-ui`) hold the
+- **Spec-driven development.** Seven specs in `.kiro/specs/`: five feature
+  specs (`audit-engine`, `migration-plan`, `test-generation`,
+  `resurrection-lab-ui`, `first-impression`) and two bugfix specs
+  (`golden-master-bugfix`, `node-eol-bugfix`). The first four hold the
   requirements, the key design decisions (codemods *before* the dependency
   audit; two-pass AST surgery; a `request`→`fetch` shim instead of a
   control-flow rewrite) and the task lists. In Kiro we implemented tasks
@@ -144,7 +146,7 @@ fflate · node:test · Vercel
 
 | Time | Shot | Voice-over |
 |---|---|---|
-| 0:00–0:15 | `/risen` → `LearnBoost/websocket.io`: Before/After board 2/8 → 8/8 | "npm is a graveyard. This 2012 WebSocket library now passes our generated suite on Node 22 — its own old tests are still red, and we show that too." |
+| 0:00–0:15 | `/risen` → `LearnBoost/websocket.io`: Before/After board 2/8 → 8/8 | "This 2012 WebSocket library now passes our generated suite on Node 22 — its own old tests are still red, and we show that too." |
 | 0:15–0:35 | Click "CI run ↗" → the GitHub Actions run | "Not a heuristic. Clone, install and test, both trees, in CI." |
 | 0:35–1:00 | `crypt-keeper` → Diagnose → Resurrect ritual | "Same engine on a Node 0.6 CLI: exhume, transplant, suture, galvanize, verify." |
 | 1:00–1:25 | Before/After 0/10 → 10/10, diff of `GLOBAL` → `globalThis` | "Same generated suite on both trees." |
