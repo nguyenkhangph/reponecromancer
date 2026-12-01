@@ -296,7 +296,7 @@ function EvidenceBanner({ bundle }: { bundle: LabBundle }) {
 
 type ChipState = "yes" | "no" | "grey";
 
-function NodeChip({ major, state }: { major: 22 | 24; state: ChipState }) {
+function NodeChip({ major, state, note }: { major: 22 | 24; state: ChipState; note?: string }) {
   const color =
     state === "yes"
       ? "var(--ecto)"
@@ -330,14 +330,14 @@ function NodeChip({ major, state }: { major: 22 | 24; state: ChipState }) {
         aria-hidden="true"
       />
       Node {major}
+      {note ? <span style={{ opacity: 0.8 }}>· {note}</span> : null}
     </span>
   );
 }
 
 function verdictChipState(v: RuntimeVerdict, col: "as-is" | "after"): ChipState {
   if (col === "as-is") {
-    // Red if there are unfixed fatal blockers OR declared range is all-eol.
-    return v.blockers > 0 || v.declaredState === "all-eol" ? "no" : "grey";
+    return v.asIs === "no" ? "no" : "grey";
   }
   // After-patch column.
   if (v.verdict === "after patch: yes (generated tests)") return "yes";
@@ -348,7 +348,7 @@ function verdictChipState(v: RuntimeVerdict, col: "as-is" | "after"): ChipState 
 
 function verdictLabel(v: RuntimeVerdict, col: "as-is" | "after"): string {
   if (col === "as-is") {
-    return v.blockers > 0 || v.declaredState === "all-eol" ? "no" : "?";
+    return v.asIs === "no" ? `no — ${v.asIsReason}` : v.asIsReason;
   }
   if (v.verdict === "after patch: yes (generated tests)") return "yes (generated tests)";
   if (v.verdict === "after patch: needs you") return "needs you";
@@ -368,7 +368,7 @@ function RuntimeVerdictCard({ bundle }: { bundle: LabBundle }) {
           <div className="rv-col-head">As-is</div>
           <div className="rv-chips">
             <NodeChip major={22} state={asisState} />
-            <NodeChip major={24} state={asisState} />
+            <NodeChip major={24} state="grey" note="not run" />
           </div>
           <div className="rv-col-label" style={{ color: asisState === "no" ? "var(--blood)" : "var(--faint)" }}>
             {verdictLabel(v, "as-is")}
@@ -379,7 +379,7 @@ function RuntimeVerdictCard({ bundle }: { bundle: LabBundle }) {
           <div className="rv-col-head">After our patch</div>
           <div className="rv-chips">
             <NodeChip major={22} state={afterState} />
-            <NodeChip major={24} state={afterState} />
+            <NodeChip major={24} state="grey" note={afterState === "yes" ? "in the new CI matrix, not run yet" : "not run"} />
           </div>
           <div
             className="rv-col-label"

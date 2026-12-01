@@ -13,11 +13,14 @@ export interface RuntimeVerdict {
   declared: string | null;
   /** Classification of the declared range against today. */
   declaredState: NodeState | "unknown";
-  /**
-   * Count of code findings with severity "fatal" that are not yet fixed —
-   * these would crash the process on load even after the patch is applied.
-   */
+  /** Fatal call sites in the original (unpatched) code that break it on modern Node. */
   blockers: number;
+  /** Fatal call sites the engine could not patch — still broken after our patch. */
+  unfixedBlockers: number;
+  /** As-is verdict for the original code on Node 22/24: "no" when we have evidence it breaks. */
+  asIs: "no" | "unknown";
+  /** Short reason for the as-is verdict, e.g. "0/10 tests on Node 22" or "11 fatal call sites". */
+  asIsReason: string;
   verdict:
     | "as-is: no"
     | "after patch: needs you"
@@ -33,16 +36,33 @@ export function runtimeVerdict(bundle: LabBundle, today: Date = new Date()): Run
   const declaredState: NodeState | "unknown" =
     declared ? stateOf(declared, today) : "unknown";
 
-  // Fatal findings that the engine could not auto-fix — crash on load.
-  const blockers = report.code.filter(
-    (c) => c.severity === "fatal" && !c.fixed
-  ).length;
+  // Fatal findings exist in the ORIGINAL code whether or not we patched them.
+  const fatal = report.code.filter((c) => c.severity === "fatal" && c.rule !== "callback-to-promise");
+  const blockers = fatal.length;
+  const unfixedBlockers = fatal.filter((c) => !c.fixed).length;
+
+  // As-is evidence, strongest first: a recorded run of the legacy tree, then fatal call sites, then engines.
+  const before = verify?.before;
+  let asIs: "no" | "unknown" = "unknown";
+  let asIsReason = "not run here";
+  if (before && (!before.install.ok || before.tests.fail > 0)) {
+    asIs = "no";
+    asIsReason = !before.install.ok
+      ? `install fails on Node ${verify!.node.replace(/^v/, "").split(".")[0]}`
+      : `${before.tests.pass}/${before.tests.pass + before.tests.fail} tests on Node ${verify!.node.replace(/^v/, "").split(".")[0]}`;
+  } else if (blockers > 0) {
+    asIs = "no";
+    asIsReason = `${blockers} fatal call site${blockers === 1 ? "" : "s"}`;
+  } else if (declaredState === "all-eol") {
+    asIs = "no";
+    asIsReason = `engines ${declared} is end-of-life`;
+  }
 
   // Any finding that remains unfixed after the patch (any severity).
   const hasUnfixed = report.code.some((c) => !c.fixed);
 
   // As-is verdict: bad if blockers present OR engine declares only EOL majors.
-  const asisNo = blockers > 0 || declaredState === "all-eol";
+  const asisNo = asIs === "no";
 
   let verdict: RuntimeVerdict["verdict"];
   let next: string;
@@ -79,5 +99,5 @@ export function runtimeVerdict(bundle: LabBundle, today: Date = new Date()): Run
     // Keep "not verified here" — the as-is state is captured in blockers/declaredState.
   }
 
-  return { declared, declaredState, blockers, verdict, next };
+  return { declared, declaredState, blockers, unfixedBlockers, asIs, asIsReason, verdict, next };
 }

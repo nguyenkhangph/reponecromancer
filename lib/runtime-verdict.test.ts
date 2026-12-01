@@ -64,7 +64,8 @@ describe("runtimeVerdict – ghost-todo-api (specimen)", () => {
 
   it("declared is 0.10.x", () => assert.equal(v.declared, "0.10.x"));
   it("declaredState is all-eol", () => assert.equal(v.declaredState, "all-eol"));
-  it("blockers is 0 (all fatal findings fixed)", () => assert.equal(v.blockers, 0));
+  it("no unfixed blockers (all fatal findings fixed)", () => assert.equal(v.unfixedBlockers, 0));
+  it("as-is is no: the legacy tree fails its tests on Node 22", () => { assert.equal(v.asIs, "no"); assert.match(v.asIsReason, /tests on Node 22|install fails/); });
   it("verdict is yes (generated tests)", () => assert.equal(v.verdict, "after patch: yes (generated tests)"));
   it("next is a non-empty string", () => assert.ok(v.next.length > 0));
   it("next does not say 'works' or 'alive'", () => {
@@ -80,7 +81,8 @@ describe("runtimeVerdict – crypt-keeper-cli (specimen)", () => {
   it("declared is >=0.6", () => assert.equal(v.declared, ">=0.6"));
   // >=0.6 resolves to [0, 4, 5, … 24]; Node 22 and 24 are still supported → floor-eol.
   it("declaredState is floor-eol", () => assert.equal(v.declaredState, "floor-eol"));
-  it("blockers is 0 (all fatal findings auto-fixed)", () => assert.equal(v.blockers, 0));
+  it("no unfixed blockers (all fatal findings auto-fixed)", () => assert.equal(v.unfixedBlockers, 0));
+  it("as-is is no: 0/10 tests on Node 22", () => { assert.equal(v.asIs, "no"); assert.equal(v.asIsReason, "0/10 tests on Node 22"); });
   it("verdict is yes (generated tests)", () => assert.equal(v.verdict, "after patch: yes (generated tests)"));
 });
 
@@ -90,7 +92,8 @@ describe("runtimeVerdict – bower-zombie-widget (specimen)", () => {
 
   it("declared is null (no engines field)", () => assert.equal(v.declared, null));
   it("declaredState is unknown", () => assert.equal(v.declaredState, "unknown"));
-  it("blockers is 0", () => assert.equal(v.blockers, 0));
+  it("no unfixed blockers", () => assert.equal(v.unfixedBlockers, 0));
+  it("as-is is no: install fails", () => { assert.equal(v.asIs, "no"); assert.match(v.asIsReason, /install fails/); });
   it("verdict is yes (generated tests)", () => assert.equal(v.verdict, "after patch: yes (generated tests)"));
 });
 
@@ -179,6 +182,6 @@ describe("runtimeVerdict – unfixed fatal blocker", () => {
   });
   const v = runtimeVerdict(bundle, TODAY);
 
-  it("blockers is 1", () => assert.equal(v.blockers, 1));
+  it("one unfixed blocker", () => assert.equal(v.unfixedBlockers, 1));
   it("verdict is needs you", () => assert.equal(v.verdict, "after patch: needs you"));
 });
