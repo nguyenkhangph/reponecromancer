@@ -12,7 +12,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --import tsx --test engine/engine.test.ts engine/node-eol.test.ts engine/configs.test.ts lib/summary.test.ts lib/errors.test.ts lib/risen-bundle.test.ts lib/i18n.test.ts lib/ring.test.ts lib/by-file.test.ts lib/reanimation.test.ts",
+    "test": "node --import tsx --test engine/engine.test.ts engine/node-eol.test.ts engine/configs.test.ts lib/summary.test.ts lib/errors.test.ts lib/risen-bundle.test.ts lib/i18n.test.ts lib/ring.test.ts lib/by-file.test.ts lib/reanimation.test.ts lib/galvanize.test.ts",
     "typecheck": "tsc --noEmit",
     "necro": "tsx cli/necro.ts",
     "necro:verify": "tsx scripts/verify-presets.ts",
@@ -33,7 +33,8 @@
     "magic-string": "^1.4.5",
     "next": "^16.4.6",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@babel/types": "^8.1.3",
@@ -42,6 +43,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "esbuild": "^0.28.2",
     "fast-check": "^4.11.0",
     "tsx": "^4.23.15",

@@ -44,3 +44,4 @@
 2026-12-01T02:50:17.729Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
 2026-12-01T03:29:28.241Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
 2026-12-01T03:40:45.361Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
+2026-12-01T04:24:14.788Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property

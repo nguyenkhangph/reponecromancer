@@ -78,8 +78,17 @@ button { font-family: inherit; }
 
 /* ---------- hero ---------- */
 .hero { padding: 72px 0 40px; position: relative; }
-.hero .wrap { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; }
-@media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } }
+/* hero-wrap: left column flexible, right column a fixed 520px graphic centred on the row */
+.hero-wrap { display: grid; grid-template-columns: 1fr 520px; gap: 48px; align-items: center; }
+@media (max-width: 900px) { .hero-wrap { grid-template-columns: 1fr; } }
+
+/* hero-graphic: centres the 3D canvas or 2D SVG in the right column */
+.hero-graphic { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+@media (max-width: 900px) { .hero-graphic { display: none; } }
+
+/* ---------- galvanize scene ---------- */
+/* canvas fills the wrapper; overflow hidden keeps labels clipped */
+.galvanize-wrap canvas { border-radius: 12px; }
 
 /* ---------- reanimation graph ---------- */
 .reanim-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
