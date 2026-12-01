@@ -64,7 +64,7 @@ export const EN: Strings = {
     notRun: "not run",
   },
   ritualLabels: {
-    specimenLives: "The specimen lives.",
+    specimenLives: "Risen under generated tests — synthetic specimen, its own tests not run.",
     risenOwnRed: "Risen under generated tests — its own tests are still red.",
     githubPatched: "Patched — not verified here. Run the tests on your machine or in CI.",
   },

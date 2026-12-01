@@ -21,7 +21,7 @@ export function isOwnTestRed(bundle: LabBundle): boolean {
 
 export function ritualHeading(bundle: LabBundle): { text: string; colour?: string } {
   if (bundle.source === "specimen") {
-    return { text: "The specimen lives." };
+    return { text: "Risen under generated tests — synthetic specimen, its own tests not run." };
   }
   if (bundle.source === "risen" && isOwnTestRed(bundle)) {
     return {
@@ -122,7 +122,11 @@ export function buildScriptLines(b: LabBundle): Line[][] {
       s[4].push({ text: "\n  ⚡ risen under generated tests — own tests still red", cls: "bad" });
     } else {
       const alive = after.install.ok && after.tests.fail === 0 && after.checks.every((c) => c.ok);
-      s[4].push({ text: alive ? `\n  ⚡ IT'S ALIVE. ⚡` : "\n  ☠ still twitching — see the test board", cls: alive ? "ok" : "bad" });
+      // A synthetic specimen has no own test suite we ran: say exactly what passed.
+      const win = b.source === "specimen"
+        ? "\n  ⚡ risen under generated tests — synthetic specimen, own tests not run"
+        : "\n  ⚡ IT'S ALIVE. ⚡";
+      s[4].push({ text: alive ? win : "\n  ☠ still twitching — see the test board", cls: alive ? "ok" : "bad" });
     }
   } else {
     s[4].push({ text: "  the web lab can't run npm for you — download the body and run:", cls: "dim" });

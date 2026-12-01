@@ -12,6 +12,7 @@ import { risenBundle } from "./risen.js";
 import { evidenceLevels } from "./summary.js";
 import { ritualHeading, buildScriptLines } from "./lab-logic.js";
 import type { RisenRecord } from "./risen.js";
+import { getSpecimen } from "./specimens.js";
 
 const req = createRequire(import.meta.url);
 
@@ -156,4 +157,16 @@ describe("buildScriptLines() on real risen receipts with ownTest.ok=false", () =
   it("danielbaulig--chat.io: output contains 'risen under generated tests — own tests still red'", () => {
     assert.match(flatText(risenBundle(chatIo)), /risen under generated tests.*own tests still red/i);
   });
+});
+
+describe("synthetic specimens never claim 'alive'", () => {
+  for (const id of ["crypt-keeper-cli", "ghost-todo-api", "bower-zombie-widget"]) {
+    it(`${id}: ritual heading and script say risen under generated tests`, () => {
+      const b = getSpecimen(id)!;
+      assert.match(ritualHeading(b).text, /^Risen under generated tests/);
+      const out = buildScriptLines(b).flat().map((l) => l.text).join("\n");
+      assert.doesNotMatch(out, /ALIVE|lives/);
+      assert.match(out, /risen under generated tests — synthetic specimen, own tests not run/);
+    });
+  }
 });
