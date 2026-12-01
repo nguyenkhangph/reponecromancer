@@ -94,7 +94,17 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; font-optical-sizing: a
 @media (max-width: 900px) { .hero-graphic { display: none; } }
 
 /* ---------- galvanize scene ---------- */
-.galvanize-wrap canvas { border-radius: 12px; }
+.galvanize-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.galvanize-wrap canvas {
+  display: block;
+  border-radius: 12px;
+  /* Fade the opaque-bg canvas edges into the page; bloom requires no alpha. */
+  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, black 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, black 55%, transparent 100%);
+}
 
 /* ---------- reanimation graph ---------- */
 .reanim-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
