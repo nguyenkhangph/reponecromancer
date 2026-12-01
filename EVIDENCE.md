@@ -37,3 +37,11 @@ on every CI run.
   their declared version and flagged, not upgraded.
 - The in-browser check on `/judge` runs the real engine on the rule fixtures;
   the property tests are the broader check.
+- A second batch on 2026-12-01 (11 more repos picked because the engine
+  could patch every fatal call site): [CI run](https://github.com/nguyenkhangph/reponecromancer/actions/runs/46625311672),
+  receipts on the branch `risen/46625311672`. Three passed the generated
+  suite after the patch (`timwhitlock/node-amf` went from 16/17 to 17/17;
+  `cloudkick/rate-limiter` and `steve-jansen/passport-reverseproxy` were
+  already green on it before the patch). None of the 11 had an original
+  test suite that passed, so this batch does not change the headline above
+  and is not merged into `/risen`.
