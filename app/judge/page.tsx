@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Footer, REPO_URL, TopBar } from "@/components/bits";
+import { Footer, TopBar } from "@/components/bits";
+import { REPO_URL } from "@/lib/repo";
 import { JudgeClient } from "@/components/JudgeClient";
 import { listRisen } from "@/lib/risen";
 import { RULES } from "@/engine/codemods";

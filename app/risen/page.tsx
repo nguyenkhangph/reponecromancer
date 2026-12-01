@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Ecg, Footer, REPO_URL, TopBar } from "@/components/bits";
+import { Ecg, Footer, TopBar } from "@/components/bits";
+import { REPO_URL } from "@/lib/repo";
 import { attemptVerdict, isRisen, listAttempts, listRisen, risenSummary } from "@/lib/risen";
 
 export const metadata = {

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 
-export const REPO_URL = "https://github.com/nguyenkhangph/reponecromancer";
+import { REPO_URL } from "@/lib/repo";
+export { REPO_URL };
 
 export function Sigil({ className = "sigil" }: { className?: string }) {
   // a coffin crossed by a lightning bolt
