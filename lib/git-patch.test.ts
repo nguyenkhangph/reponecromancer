@@ -67,7 +67,7 @@ function git(args: string[], cwd: string) {
  */
 function writeFiles(dir: string, files: FileMap) {
   for (const [relPath, content] of Object.entries(files)) {
-    const full = join(dir, relPath.replace(/\//g, "\\"));
+    const full = join(dir, ...relPath.split("/")); // join() uses the OS separator; a hard-coded "\\" broke Linux CI
     mkdirSync(dirname(full), { recursive: true });
     // Write as Buffer to avoid any Node runtime EOL translation
     writeFileSync(full, Buffer.from(content, "utf8"));

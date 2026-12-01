@@ -252,12 +252,13 @@ function CopyApplyCommand() {
 
   return (
     <div style={{ overflowX: "auto", maxWidth: "100%", paddingTop: 6 }}>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}>
+      <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
         <code
           style={{
             fontFamily: "var(--mono)",
             fontSize: 12,
-            color: "var(--bone)",
+            color: "var(--text)",
+            overflowWrap: "anywhere",
             opacity: 0.7,
             userSelect: "all",
           }}
