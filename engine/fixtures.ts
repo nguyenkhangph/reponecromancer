@@ -56,6 +56,18 @@ export const FIXTURES: Record<string, RuleFixture> = {
     after: /require\('events'\)\.EventEmitter/,
     notAfter: /process\.EventEmitter/,
   },
+  "process-eventemitter-new-call": {
+    path: "lib/a.js",
+    input: "module.exports = new process.EventEmitter();\n",
+    after: /new \(require\('events'\)\.EventEmitter\)\(\)/,
+    notAfter: /new require\('events'\)/,
+  },
+  "process-eventemitter-new-no-parens": {
+    path: "lib/a.js",
+    input: "var e = new process.EventEmitter;\n",
+    after: /new \(require\('events'\)\.EventEmitter\)/,
+    notAfter: /new require\('events'\)/,
+  },
   "express-create-server": {
     path: "app.js",
     input: "var express = require('express');\nvar app = express.createServer();\nmodule.exports = app;\n",

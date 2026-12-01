@@ -214,6 +214,46 @@ test("outdated packages without codemods are kept; known majors (express) are up
   assert.equal(r.deps.find((d) => d.name === "chalk")!.status, "outdated");
 });
 
+test("process-eventemitter: new process.EventEmitter() → new (require('events').EventEmitter)()", async () => {
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { createRequire } = await import("node:module");
+  const EventEmitter = (await import("node:events")).default;
+
+  const withParensInput = "module.exports = new process.EventEmitter();\n";
+  const r1 = run(withParensInput, "lib/a.js");
+  assert.match(r1.code, /new \(require\('events'\)\.EventEmitter\)\(\)/);
+  assert.doesNotMatch(r1.code, /new require\('events'\)/);
+  // evaluate: result must be a real EventEmitter instance
+  const dir = mkdtempSync(join(tmpdir(), "necro-ee-"));
+  const file = join(dir, "a.cjs");
+  writeFileSync(file, r1.code);
+  const val = createRequire(file)(file);
+  assert.ok(val instanceof EventEmitter, "new (require('events').EventEmitter)() must yield an EventEmitter instance");
+
+  const noParensInput = "var e = new process.EventEmitter;\n";
+  const r2 = run(noParensInput, "lib/a.js");
+  assert.match(r2.code, /new \(require\('events'\)\.EventEmitter\)/);
+  assert.doesNotMatch(r2.code, /new require\('events'\)/);
+
+  // idempotency: second pass must not change either output
+  assert.equal(run(r1.code, "lib/a.js").code, r1.code);
+  assert.equal(run(r2.code, "lib/a.js").code, r2.code);
+  // no process-eventemitter findings on already-transformed code
+  assert.equal(run(r1.code, "lib/a.js").findings.filter((f) => f.rule === "process-eventemitter").length, 0);
+  assert.equal(run(r2.code, "lib/a.js").findings.filter((f) => f.rule === "process-eventemitter").length, 0);
+});
+
+test("process-eventemitter: non-new uses (inherits, instanceof, plain ref) stay as today", () => {
+  const src = "util.inherits(A, process.EventEmitter);\nvar ok = x instanceof process.EventEmitter;\nvar EE = process.EventEmitter;\n";
+  const r = run(src, "lib/a.js");
+  // all three become require('events').EventEmitter — no wrapping parens needed
+  assert.doesNotMatch(r.code, /process\.EventEmitter/);
+  assert.doesNotMatch(r.code, /new \(require\('events'\)/);
+  assert.match(r.code, /require\('events'\)\.EventEmitter/);
+});
+
 test("a dead package that the code still require()s is kept, not swapped (jasmine-tool regression)", async () => {
   const registry = snapshotRegistry({ "coffee-script": { latest: "1.12.7" }, coffeescript: { latest: "2.7.0" }, "body-parser": { latest: "2.2.0" } });
   const files = {

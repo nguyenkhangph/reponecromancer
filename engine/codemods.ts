@@ -212,7 +212,9 @@ export function applyCodemods(path: string, input: string, allFiles: FileMap, op
       if (node.type === "MemberExpression") {
         const p = propName(node);
         if (node.object.type === "Identifier" && node.object.name === "process" && p === "EventEmitter") {
-          safe(() => ms.overwrite(node.start, node.end, "require('events').EventEmitter"), "process-eventemitter", node.start);
+          const isNewCallee = parent && parent.type === "NewExpression" && parent.callee === node;
+          const replacement = isNewCallee ? "(require('events').EventEmitter)" : "require('events').EventEmitter";
+          safe(() => ms.overwrite(node.start, node.end, replacement), "process-eventemitter", node.start);
         }
         const isBrowserObj = (n: AnyNode) => n.type === "MemberExpression" && n.object.type === "Identifier" && (n.object.name === "$" || n.object.name === "jQuery") && propName(n) === "browser";
         if (isBrowserObj(node.object) && p) {
