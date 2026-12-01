@@ -1,18 +1,30 @@
 "use client";
-
 import { useState } from "react";
 import { applyCodemods, RULES } from "@/engine/codemods";
 import { FIXTURES, fixtureProblems } from "@/engine/fixtures";
+import { sabotageRule, sabotageAll } from "@/lib/sabotage";
+import type { SabotageResult, SabotageAllResult } from "@/lib/sabotage";
 
-type Result = { runs: number; identical: number; ruleChecks: number; failures: string[]; ms: number };
+type IdempotencyResult = {
+  runs: number;
+  identical: number;
+  ruleChecks: number;
+  failures: string[];
+  ms: number;
+};
+
+const MUTATION_LOG_URL =
+  "https://github.com/nguyenkhangph/reponecromancer/tree/main/docs/mutation-runs";
+
+// ─── Idempotency panel (unchanged) ────────────────────────────────────────────
 
 /**
  * Runs the real engine in your browser: for N iterations, take a rule's legacy
  * fixture, apply the codemods twice, and require (1) the second pass to change
  * nothing and (2) the rule's own expectations to hold. Nothing is precomputed.
  */
-export function JudgeClient({ defaultRuns = 1000 }: { defaultRuns?: number }) {
-  const [res, setRes] = useState<Result | null>(null);
+function IdempotencyPanel({ defaultRuns = 1000 }: { defaultRuns?: number }) {
+  const [res, setRes] = useState<IdempotencyResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const ids = Object.keys(RULES);
@@ -83,5 +95,206 @@ export function JudgeClient({ defaultRuns = 1000 }: { defaultRuns?: number }) {
         )}
       </div>
     </div>
+  );
+}
+
+// ─── Sabotage panel ────────────────────────────────────────────────────────────
+
+function SabotagePanel() {
+  const ruleIds = Object.keys(RULES);
+  const [selectedId, setSelectedId] = useState("util-print");
+  const [singleRes, setSingleRes] = useState<SabotageResult | null>(null);
+  const [allRes, setAllRes] = useState<SabotageAllResult | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const runSingle = () => {
+    setBusy(true);
+    setAllRes(null);
+    // sabotageRule is synchronous; yield once so the button re-renders as busy
+    setTimeout(() => {
+      setSingleRes(sabotageRule(selectedId));
+      setBusy(false);
+    }, 0);
+  };
+
+  const runAll = () => {
+    setBusy(true);
+    setSingleRes(null);
+    setTimeout(() => {
+      setAllRes(sabotageAll());
+      setBusy(false);
+    }, 0);
+  };
+
+  return (
+    <div className="panel">
+      <header>
+        <h3>Break a codemod — watch the checks catch it</h3>
+        <span className="meta">{ruleIds.length} rules · no server calls</span>
+      </header>
+      <div style={{ padding: 18, display: "flex", flexDirection: "column", gap: 16 }}>
+        <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>
+          We switch one rule off, run it on that rule&apos;s fixture, and re-run the
+          same checks. If nothing turns red, the checks would be worthless.
+        </p>
+
+        {/* Controls */}
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <select
+            value={selectedId}
+            onChange={(e) => { setSelectedId(e.target.value); setSingleRes(null); setAllRes(null); }}
+            disabled={busy}
+            style={{
+              fontFamily: "var(--mono)",
+              fontSize: 13,
+              background: "var(--panel)",
+              color: "var(--text)",
+              border: "1px solid var(--line-2)",
+              borderRadius: 6,
+              padding: "6px 10px",
+              cursor: "pointer",
+            }}
+          >
+            {ruleIds.map((id) => (
+              <option key={id} value={id}>{id}</option>
+            ))}
+          </select>
+          <button className="btn btn-ghost" disabled={busy} onClick={runSingle}>
+            {busy ? "Running…" : "Break this rule"}
+          </button>
+          <button className="btn btn-ecto" disabled={busy} onClick={runAll}>
+            {busy ? "Running…" : `Break all ${ruleIds.length}`}
+          </button>
+        </div>
+
+        {/* Single-rule result */}
+        {singleRes && <SingleResult r={singleRes} />}
+
+        {/* Break-all result */}
+        {allRes && <AllResult r={allRes} />}
+      </div>
+    </div>
+  );
+}
+
+// ─── Single-rule result sub-component ─────────────────────────────────────────
+
+function SingleResult({ r }: { r: SabotageResult }) {
+  const verdictOk = r.caught;
+  const nRed = r.mutantProblems.length;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      {/* Two-column grid; collapses to one column on narrow viewports */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+          gap: 12,
+        }}
+      >
+        {/* Healthy column */}
+        <div>
+          <div
+            className="yes"
+            style={{ fontFamily: "var(--mono)", fontSize: 13, marginBottom: 6 }}
+          >
+            ✓ Healthy — checks pass
+          </div>
+          <pre className="logbox" style={{ maxHeight: 200 }}>
+            {r.healthyCode}
+          </pre>
+        </div>
+
+        {/* Sabotaged column */}
+        <div>
+          <div
+            className="no"
+            style={{ fontFamily: "var(--mono)", fontSize: 13, marginBottom: 6 }}
+          >
+            ✗ Sabotaged
+          </div>
+          {/* Problem lines — always shown */}
+          {r.mutantProblems.length > 0 && (
+            <pre className="logbox" style={{ maxHeight: 120, marginBottom: 8 }}>
+              {r.mutantProblems.join("\n")}
+            </pre>
+          )}
+          {/* Flag-only: code is unchanged — explain that instead of showing identical blocks */}
+          {r.flagOnly ? (
+            <p
+              style={{
+                margin: 0,
+                fontFamily: "var(--mono)",
+                fontSize: 12,
+                color: "var(--muted)",
+              }}
+            >
+              rule switched off: the finding disappeared
+            </p>
+          ) : (
+            <pre className="logbox" style={{ maxHeight: 200 }}>
+              {r.mutantCode}
+            </pre>
+          )}
+        </div>
+      </div>
+
+      {/* Verdict */}
+      <div
+        style={{
+          fontFamily: "var(--mono)",
+          fontSize: 13,
+          color: verdictOk ? "var(--ecto)" : "var(--blood)",
+        }}
+      >
+        {verdictOk
+          ? `Caught ✓ — ${nRed} check${nRed === 1 ? "" : "s"} went red`
+          : "Survived ✗"}
+      </div>
+    </div>
+  );
+}
+
+// ─── Break-all result sub-component ───────────────────────────────────────────
+
+function AllResult({ r }: { r: SabotageAllResult }) {
+  const allCaught = r.caught === r.total;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div
+        style={{
+          fontFamily: "var(--mono)",
+          fontSize: 14,
+          color: allCaught ? "var(--ecto)" : "var(--blood)",
+        }}
+      >
+        {r.caught} / {r.total} caught
+      </div>
+      {r.survivors.length > 0 && (
+        <pre className="logbox">
+          {"Surviving mutants:\n" + r.survivors.join("\n")}
+        </pre>
+      )}
+      <div className="note">
+        Same check runs in CI:{" "}
+        <code>npm run check:mutants</code>{" "}
+        —{" "}
+        <a href={MUTATION_LOG_URL} target="_blank" rel="noreferrer">
+          docs/mutation-runs/
+        </a>
+      </div>
+    </div>
+  );
+}
+
+// ─── Public export ─────────────────────────────────────────────────────────────
+
+export function JudgeClient({ defaultRuns = 1000 }: { defaultRuns?: number }) {
+  return (
+    <>
+      <IdempotencyPanel defaultRuns={defaultRuns} />
+      <SabotagePanel />
+    </>
   );
 }

@@ -1,19 +1,18 @@
 /**
  * Mutation check for the codemod engine.
  *
- * For every rule id in RULES, run the engine with that one rule sabotaged
- * (applyCodemods(..., { sabotage: id })) on the rule's fixture and require the
- * fixture checks to go red. A rule whose sabotage nobody notices is a surviving
- * mutant and fails the run. For rules that edit code we also require the
- * *output* assertions alone (ignoring findings) to catch the sabotage.
+ * For every rule id in RULES, delegates to sabotageRule() from lib/sabotage.ts
+ * so the CLI and the browser cannot drift apart. A rule whose sabotage nobody
+ * notices is a surviving mutant and fails the run.
  *
  *   npm run check:mutants
  *   npm run check:mutants -- --log     # also writes docs/mutation-runs/<date>.log
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { applyCodemods, RULES } from "../engine/codemods";
-import { FIXTURES, fixtureProblems } from "../engine/fixtures";
+import { RULES } from "../engine/codemods.js";
+import { FIXTURES } from "../engine/fixtures.js";
+import { sabotageRule } from "../lib/sabotage.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const lines: string[] = [];
@@ -40,20 +39,25 @@ for (const id of ids) {
     out(`SURVIVED  ${id.padEnd(28)} no fixture`);
     continue;
   }
-  const healthy = fixtureProblems(id, f, applyCodemods(f.path, f.input, {}));
-  if (healthy.length) {
+
+  const r = sabotageRule(id);
+
+  if (r.healthyProblems.length) {
     baselineBroken.push(id);
-    out(`BROKEN    ${id.padEnd(28)} fixture fails without sabotage: ${healthy.join("; ")}`);
+    out(`BROKEN    ${id.padEnd(28)} fixture fails without sabotage: ${r.healthyProblems.join("; ")}`);
     continue;
   }
-  const mutant = applyCodemods(f.path, f.input, {}, { sabotage: id });
-  const all = fixtureProblems(id, f, mutant);
-  const outputOnly = f.flagOnly ? [] : fixtureProblems(id, f, mutant, true);
-  if (!f.flagOnly) editing++;
-  if (all.length) {
+
+  if (!r.flagOnly) editing++;
+
+  if (r.mutantProblems.length) {
     killed++;
-    if (outputOnly.length) killedByOutput++;
-    const how = f.flagOnly ? "finding disappeared (flag-only rule)" : outputOnly.length ? `code check: ${outputOnly[0]}` : "finding check only";
+    if (r.outputOnlyProblems.length) killedByOutput++;
+    const how = r.flagOnly
+      ? "finding disappeared (flag-only rule)"
+      : r.outputOnlyProblems.length
+        ? `code check: ${r.outputOnlyProblems[0]}`
+        : "finding check only";
     out(`KILLED    ${id.padEnd(28)} ${how}`);
   } else {
     survivors.push(id);
@@ -74,4 +78,5 @@ if (process.argv.includes("--log")) {
   writeFileSync(file, lines.join("\n") + "\n");
   console.log(`\nlog written to ${file}`);
 }
+
 process.exit(survivors.length || baselineBroken.length ? 1 : 0);
