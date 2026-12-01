@@ -122,7 +122,7 @@ export function PulseRing({ value, tone, size = 96 }: Props) {
         fontWeight="bold"
         fontSize="18"
       >
-        {value === null ? "—" : value}
+        {label}
       </text>
     </svg>
   );
