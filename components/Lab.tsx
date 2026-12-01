@@ -17,6 +17,7 @@ import type { Line } from "@/lib/lab-logic";
 import { useStrings } from "@/lib/i18n";
 import { byFile } from "@/lib/by-file";
 import { causeOfDeath } from "@/lib/cause";
+import { agentBrief } from "@/lib/handoff";
 
 type Stage = "diagnose" | "ritual" | "compare";
 
@@ -168,6 +169,58 @@ function CopyLink({ label = "Copy link" }: { label?: string }) {
     <button className="btn btn-ghost btn-sm" onClick={copy} style={{ fontFamily: "var(--mono)" }}>
       {copied ? "Copied ✓" : label}
     </button>
+  );
+}
+
+function CopyAgentBrief({ bundle }: { bundle: LabBundle }) {
+  const [state, setState] = useState<"idle" | "copied">("idle");
+  const timer = useRef<number | null>(null);
+
+  const copy = useCallback(async () => {
+    const text = agentBrief(bundle);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      return;
+    }
+    setState("copied");
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setState("idle"), 3000);
+  }, [bundle]);
+
+  useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); }, []);
+
+  return (
+    <span style={{ position: "relative", display: "inline-flex", flexDirection: "column", alignItems: "flex-start" }}>
+      <button
+        className="btn btn-ghost btn-sm"
+        onClick={copy}
+        style={{ fontFamily: "var(--mono)" }}
+        aria-label="Copy prompt for your coding agent"
+      >
+        {state === "copied" ? "Copied ✓" : "Copy prompt for your coding agent"}
+      </button>
+      {state === "copied" ? (
+        <span
+          aria-live="polite"
+          role="status"
+          style={{
+            position: "absolute",
+            top: "calc(100% + 4px)",
+            left: 0,
+            whiteSpace: "nowrap",
+            fontSize: 12,
+            color: "var(--ecto)",
+            fontFamily: "var(--mono)",
+            pointerEvents: "none",
+          }}
+        >
+          Copied — paste it into Kiro, Cursor or Claude Code
+        </span>
+      ) : (
+        <span aria-live="polite" role="status" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }} />
+      )}
+    </span>
   );
 }
 
@@ -729,6 +782,7 @@ function Compare({ bundle }: { bundle: LabBundle }) {
   const download = () => {
     const tree = applyPatches(bundle.files, report);
     tree["NECROPSY.md"] = renderNecropsy(report, verify);
+    tree["AGENTS.md"] = agentBrief(bundle);
     const zip = zipSync(Object.fromEntries(Object.entries(tree).map(([p, c]) => [`${bundle.report.vitals.name}-resurrected/${p}`, strToU8(c)])), { level: 6 });
     const url = URL.createObjectURL(new Blob([zip as BlobPart], { type: "application/zip" }));
     const a = document.createElement("a");
@@ -783,11 +837,15 @@ function Compare({ bundle }: { bundle: LabBundle }) {
                 Open the CI run ↗
               </a>
             ) : null}
+            <CopyAgentBrief bundle={bundle} />
           </>
         ) : (
-          <button className="btn btn-ecto btn-sm" onClick={download}>
-            ⬇ Download resurrected repo (.zip)
-          </button>
+          <>
+            <button className="btn btn-ecto btn-sm" onClick={download}>
+              ⬇ Download resurrected repo (.zip)
+            </button>
+            <CopyAgentBrief bundle={bundle} />
+          </>
         )}
       </div>
 
