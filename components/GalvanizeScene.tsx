@@ -18,12 +18,12 @@ interface Props {
 }
 
 // ─── palette (mirrors CSS variables) ──────────────────────────────────────────
-const C_ECTO = 0x8dff5c;
-const C_BLOOD = 0xff4d5e;
-const C_FOG = 0x050807;
-const C_LIGHTNING = 0xe9ffd9;
-const C_TOMBSTONE = 0x3a0d12;
-const C_TOMBSTONE_EMISSIVE = 0xff4d5e;
+const C_ECTO = 0x5cb39a;
+const C_BLOOD = 0xe0473f;
+const C_FOG = 0x18141a;
+const C_LIGHTNING = 0xe0e8d8;
+const C_TOMBSTONE = 0x2a1a28;
+const C_TOMBSTONE_EMISSIVE = 0xe0473f;
 
 // ─── scene geometry constants ─────────────────────────────────────────────────
 const RING_RADIUS = 2.6;
@@ -98,7 +98,7 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
 
     const sphereGeo = new THREE.SphereGeometry(0.42, 20, 20);
     const sphereMat = new THREE.MeshStandardMaterial({
-      color: 0x1a3a10,
+      color: 0x0d2820,
       emissive: new THREE.Color(C_ECTO),
       emissiveIntensity: 0.9,
       roughness: 0.3,
@@ -176,7 +176,7 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
       // Green sphere (hidden until healed strike lands)
       const gsGeo = new THREE.SphereGeometry(0.22, 14, 14);
       const gsMat = new THREE.MeshStandardMaterial({
-        color: 0x0d2a06,
+        color: 0x0d2820,
         emissive: new THREE.Color(C_ECTO),
         emissiveIntensity: 1.4,
         roughness: 0.2,
@@ -266,7 +266,7 @@ export function GalvanizeScene({ nodes: rawNodes, repo }: Props) {
     const labelSpans: HTMLSpanElement[] = [];
     const repoSpan = document.createElement("span");
     repoSpan.textContent = repo.replace(/\/.*/, "") === repo ? repo : repo.split("/")[1] ?? repo;
-    repoSpan.style.cssText = "position:absolute;font-family:var(--mono);font-size:11px;color:var(--ecto);letter-spacing:0.08em;pointer-events:none;white-space:nowrap;text-shadow:0 0 8px rgba(141,255,92,0.6);transform:translate(-50%,-50%)";
+    repoSpan.style.cssText = "position:absolute;font-family:var(--mono);font-size:11px;color:var(--ecto);letter-spacing:0.08em;pointer-events:none;white-space:nowrap;text-shadow:0 0 8px var(--ecto-dim);transform:translate(-50%,-50%)";
     labelsEl.appendChild(repoSpan);
 
     for (let i = 0; i < n; i++) {

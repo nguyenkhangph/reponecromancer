@@ -8,8 +8,8 @@ export function Sigil({ className = "sigil" }: { className?: string }) {
   // a coffin crossed by a lightning bolt
   return (
     <svg className={className} viewBox="0 0 32 32" aria-hidden>
-      <path d="M11 2h10l5 8-3 20H9L6 10z" fill="none" stroke="#efe6d2" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M18 7l-6 10h5l-3 9 8-12h-5l3-7z" fill="#8dff5c" />
+      <path d="M11 2h10l5 8-3 20H9L6 10z" fill="none" stroke="var(--bone)" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M18 7l-6 10h5l-3 9 8-12h-5l3-7z" fill="var(--ecto)" />
     </svg>
   );
 }

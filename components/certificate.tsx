@@ -12,7 +12,8 @@ export interface CertData {
   footnote: string;
 }
 
-const C = { bg: "#050807", panel: "#0b1311", line: "#24392f", ecto: "#8dff5c", blood: "#ff4d5e", bone: "#efe6d2", muted: "#7f958d", kiro: "#a983ff" };
+// next/og renders in a canvas — CSS variables are unavailable, so hex values are intentional here.
+const C = { bg: "#18141A", panel: "#241E24", line: "#3a3036", ecto: "#5CB39A", blood: "#E0473F", bone: "#EFE7DA", muted: "#A39890", kiro: "#B4A0FF" };
 
 /** "Death → Rebirth" certificate used as the Open Graph image for labs. */
 export function certificate(d: CertData) {
