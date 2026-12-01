@@ -1,6 +1,6 @@
 # Devpost draft — RepoNecromancer
 
-**Live lab:** https://www.reponecromancer.fun · **For judges:** https://www.reponecromancer.fun/judge · **Real repos:** https://www.reponecromancer.fun/risen · **Repo:** https://github.com/nguyenkhangph/reponecromancer · **Video:** https://youtu.be/92HS2tp68_Q
+**Live lab:** https://www.reponecromancer.fun · **For judges:** https://www.reponecromancer.fun/judge · **Real repos:** https://www.reponecromancer.fun/risen · **Repo:** https://github.com/nguyenkhangph/reponecromancer · **Video:** https://youtu.be/Qrsk0IhzSvU
 
 
 **Track:** Resurrection · **Bonus:** Best Demo
