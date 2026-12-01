@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Ecg, Footer, TopBar } from "@/components/bits";
 import { ExhumeForm } from "@/components/ExhumeForm";
 import { SPECIMENS, specimenSummary, getSpecimen } from "@/lib/specimens";
 import { RULES } from "@/engine/codemods";
 import { HeroSection } from "@/components/HeroSection";
 import { reanimationNodes } from "@/lib/reanimation";
+import { normaliseRepoParam } from "@/lib/repo-param";
 
 const RULE_COUNT = Object.keys(RULES).length;
 
@@ -16,7 +18,15 @@ const PHASES = [
   { n: "05", t: "Verify", d: "Install and test both the corpse and the resurrected tree on modern Node. Evidence, not vibes.", k: "hook: verify-specimens" },
 ];
 
-export default function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ repo?: string }>;
+}) {
+  const params = await searchParams;
+  const repo = normaliseRepoParam(params.repo);
+  if (repo) redirect(`/exhume?repo=${encodeURIComponent(repo)}`);
+
   const cryptBundle = getSpecimen("crypt-keeper-cli");
   const graphNodes = cryptBundle ? reanimationNodes(cryptBundle.report) : [];
 

@@ -31,7 +31,7 @@ export function ExhumeForm({ label = "⚡ Analyze" }: { label?: string }) {
       >
         <label className="field">
           <span>github.com/</span>
-          <input value={value} onChange={(e) => setValue(e.target.value)} placeholder="owner/abandoned-repo" spellCheck={false} autoComplete="off" aria-label="GitHub repository" />
+          <input value={value} onChange={(e) => setValue(e.target.value)} placeholder="owner/your-old-side-project" spellCheck={false} autoComplete="off" aria-label="GitHub repository" />
         </label>
         <button className="btn btn-ecto" type="submit">
           {label}

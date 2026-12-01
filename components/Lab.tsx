@@ -147,7 +147,7 @@ function runSummary(r: RunResult) {
   return `${r.tests.pass}/${r.tests.pass + r.tests.fail}`;
 }
 
-function CopyLink({ label = "Copy link" }: { label?: string }) {
+function CopyLink({ label = "Share this autopsy" }: { label?: string }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | null>(null);
 
@@ -391,6 +391,14 @@ export function Lab({ bundle }: { bundle: LabBundle }) {
       </div>
 
       <SummaryStrip report={report} />
+      {bundle.source === "github" && (
+        <div style={{ fontFamily: "var(--mono)", fontSize: 12, color: "var(--faint)", padding: "6px 0 2px", letterSpacing: 0 }}>
+          Run it yourself:{" "}
+          <span style={{ color: "var(--bone)", opacity: 0.6 }}>
+            npm run necro -- {bundle.meta.id} --out ./out{"  ·  "}cd out &amp;&amp; npm install &amp;&amp; npm test
+          </span>
+        </div>
+      )}
       <EvidenceBanner bundle={bundle} />
 
       <div className="stages" role="tablist">
