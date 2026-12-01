@@ -12,8 +12,10 @@ export interface LabBundle {
   repoUrl?: string;
   /** GitHub Actions run that produced the verification (Hall of the Risen) */
   ciRunUrl?: string | null;
+  /** Result of running the original `npm test` on the legacy tree (risen only). */
+  legacyOwnTest?: { ok: boolean } | null;
   /** Result of running the repo's own npm test after resurrection (risen only). */
-  ownTest?: { command: string; ok: boolean; log?: string } | null;
+  ownTest?: { command: string; ok: boolean; log?: string; original?: boolean } | null;
   notes?: string[];
 }
 

@@ -73,7 +73,8 @@ export interface EvidenceRow {
 export type EvidenceLevels = [EvidenceRow, EvidenceRow, EvidenceRow];
 
 type EvidenceBundle = Pick<LabBundle, "source" | "ciRunUrl"> & {
-  ownTest?: { ok: boolean } | null;
+  ownTest?: { ok: boolean; original?: boolean } | null;
+  legacyOwnTest?: { ok: boolean } | null;
 };
 
 /** English defaults — used when no labels are passed (e.g. in tests). */
@@ -88,6 +89,8 @@ const EN_LABELS: Strings["evidenceLabels"] = {
   ownPass: "pass",
   ownRed: "still red",
   notRun: "not run",
+  ownReplaced: "not run (replaced by generated tests)",
+  ownRoseToGreen: "red → green (author's tests)",
 };
 
 export function evidenceLevels(
@@ -132,7 +135,24 @@ export function evidenceLevels(
   // Row 2: own tests — only meaningful for "risen"
   let ownRow: EvidenceRow;
   if (source === "risen") {
-    if (ownTest?.ok === false) {
+    // ownSuiteRose: author's command went red → green
+    const ownSuiteRose =
+      bundle.legacyOwnTest?.ok === false &&
+      ownTest?.ok === true &&
+      ownTest?.original === true;
+    // original === false means the engine replaced the author's command
+    const replaced = ownTest?.original === false;
+
+    if (ownSuiteRose) {
+      ownRow = {
+        label: labels.ownTestsRow,
+        status: labels.ownRoseToGreen,
+        colour: "green",
+        href: ciRunUrl ?? undefined,
+      };
+    } else if (replaced) {
+      ownRow = { label: labels.ownTestsRow, status: labels.ownReplaced, colour: "grey" };
+    } else if (ownTest?.ok === false) {
       ownRow = { label: labels.ownTestsRow, status: labels.ownRed, colour: "red" };
     } else {
       ownRow = { label: labels.ownTestsRow, status: labels.ownPass, colour: "green" };

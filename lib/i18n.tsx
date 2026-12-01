@@ -24,6 +24,8 @@ export interface Strings {
     ownPass: string;
     ownRed: string;
     notRun: string;
+    ownReplaced: string;
+    ownRoseToGreen: string;
   };
   ritualLabels: {
     specimenLives: string;
@@ -62,6 +64,8 @@ export const EN: Strings = {
     ownPass: "pass",
     ownRed: "still red",
     notRun: "not run",
+    ownReplaced: "not run (replaced by generated tests)",
+    ownRoseToGreen: "red → green (author's tests)",
   },
   ritualLabels: {
     specimenLives: "Risen under generated tests — synthetic specimen, its own tests not run.",

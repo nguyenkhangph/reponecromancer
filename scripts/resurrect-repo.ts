@@ -34,7 +34,12 @@ export interface RisenRecord {
   ciRunUrl: string | null;
   report: NecropsyReport;
   verify: VerifyRecord;
-  ownTest: { command: string; ok: boolean; log: string } | null;
+  /** Result of running the original `npm test` on the legacy (before) tree. null when the
+   *  legacy tree did not install or the original package.json has no real test script. */
+  legacyOwnTest: { command: string; ok: boolean; log: string } | null;
+  /** Result of running `npm test` on the resurrected (after) tree.
+   *  `original` is true when the resurrected scripts.test starts with the original command. */
+  ownTest: { command: string; ok: boolean; log: string; original: boolean } | null;
   green: boolean;
   notes: string[];
 }
@@ -108,13 +113,57 @@ async function resurrectOne(spec: string): Promise<RisenRecord | null> {
 
   const verify = verifyTrees({ beforeDir, afterDir, testFiles, checks: [] });
 
+  // Run the ORIGINAL scripts.test on the legacy tree so the receipt can prove
+  // the author's suite went red → green.  We catch all errors so a hanging or
+  // crashing legacy suite never aborts the receipt.
+  let legacyOwnTest: RisenRecord["legacyOwnTest"] = null;
+  const originalTestCmd: string | undefined = pkg.scripts?.test;
+  const hasRealTestCmd =
+    typeof originalTestCmd === "string" &&
+    !/no test specified/.test(originalTestCmd.trim());
+  if (verify.before.install.ok && hasRealTestCmd) {
+    try {
+      const r = spawnSync("npm", ["test", "--silent"], {
+        cwd: beforeDir,
+        encoding: "utf8",
+        timeout: 300_000,
+        env: { ...process.env, CI: "1", NODE_ENV: "test" },
+      });
+      const raw = ((r.stdout ?? "") + (r.stderr ?? "")).replace(/\x1b\[[0-9;]*m/g, "");
+      const log = raw.length > 4000 ? "…" + raw.slice(-4000) : raw;
+      legacyOwnTest = {
+        command: `npm test → ${originalTestCmd!.trim()}`,
+        ok: r.status === 0,
+        log,
+      };
+    } catch (err) {
+      legacyOwnTest = {
+        command: `npm test → ${originalTestCmd!.trim()}`,
+        ok: false,
+        log: `Error running legacy npm test: ${err instanceof Error ? err.message : String(err)}`,
+      };
+    }
+  }
+
   // The resurrected tree's own `npm test` (legacy suite + generated suite), informational
   let ownTest: RisenRecord["ownTest"] = null;
   const afterPkg = JSON.parse(readFileSync(join(afterDir, "package.json"), "utf8"));
   if (verify.after.install.ok && afterPkg.scripts?.test) {
     const r = spawnSync("npm", ["test", "--silent"], { cwd: afterDir, encoding: "utf8", timeout: 300_000, env: { ...process.env, CI: "1", NODE_ENV: "test" } });
-    const log = ((r.stdout ?? "") + (r.stderr ?? "")).replace(/\x1b\[[0-9;]*m/g, "");
-    ownTest = { command: `npm test → ${afterPkg.scripts.test}`, ok: r.status === 0, log: log.length > 4000 ? "…" + log.slice(-4000) : log };
+    const raw = ((r.stdout ?? "") + (r.stderr ?? "")).replace(/\x1b\[[0-9;]*m/g, "");
+    const log = raw.length > 4000 ? "…" + raw.slice(-4000) : raw;
+    // original: true when the resurrected scripts.test still starts with the original command.
+    // The engine appends "&& node --test …" to the original, so startsWith is the right predicate.
+    const original =
+      hasRealTestCmd &&
+      typeof afterPkg.scripts.test === "string" &&
+      afterPkg.scripts.test.trim().startsWith(originalTestCmd!.trim());
+    ownTest = {
+      command: `npm test → ${afterPkg.scripts.test}`,
+      ok: r.status === 0,
+      log,
+      original,
+    };
   }
 
   const a = verify.after;
@@ -138,13 +187,16 @@ async function resurrectOne(spec: string): Promise<RisenRecord | null> {
     ciRunUrl,
     report,
     verify,
+    legacyOwnTest,
     ownTest,
     green,
     notes,
   };
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, `${id}.json`), JSON.stringify(record));
-  console.log(`   before: ${fmtRun(verify.before)}\n   after:  ${fmtRun(verify.after)}\n   own npm test: ${ownTest ? (ownTest.ok ? "ok" : "FAILED") : "n/a"}\n   → ${green ? "RISEN" : "still dead"}  (data/risen/${id}.json)`);
+  const legacyLabel = legacyOwnTest ? (legacyOwnTest.ok ? "ok" : "FAILED") : "n/a";
+  const ownLabel = ownTest ? (ownTest.ok ? (ownTest.original ? "ok (original)" : "ok (generated)") : (ownTest.original ? "FAILED (original)" : "FAILED (generated)")) : "n/a";
+  console.log(`   before: ${fmtRun(verify.before)}\n   after:  ${fmtRun(verify.after)}\n   own suite before: ${legacyLabel}\n   own suite after:  ${ownLabel}\n   → ${green ? "RISEN" : "still dead"}  (data/risen/${id}.json)`);
   return record;
 }
 

@@ -80,7 +80,30 @@ export default function RisenPage() {
                   </div>
                   <div className="dod">
                     verified {r.verifiedAt.slice(0, 10)} on {r.node} · pulse {s.pulseBefore}% → {s.pulseAfter}%
-                    {r.ownTest ? ` · own npm test ${r.ownTest.ok ? "✓" : "✗"}` : ""}
+                    {(() => {
+                      const ownSuiteRose =
+                        r.legacyOwnTest?.ok === false &&
+                        r.ownTest?.ok === true &&
+                        r.ownTest?.original === true;
+                      const replaced = r.ownTest != null && r.ownTest.original === false;
+                      if (ownSuiteRose) {
+                        return (
+                          <>
+                            {" · "}
+                            <span style={{ color: "var(--ecto)", fontWeight: 600 }}>
+                              own test suite: red → green (author&rsquo;s tests)
+                            </span>
+                          </>
+                        );
+                      }
+                      if (replaced) {
+                        return <> · own test suite: not run (replaced by generated tests)</>;
+                      }
+                      if (r.ownTest) {
+                        return <> · own npm test {r.ownTest.ok ? "✓" : "✗"}</>;
+                      }
+                      return null;
+                    })()}
                   </div>
                 </div>
               );
