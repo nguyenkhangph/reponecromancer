@@ -49,10 +49,16 @@ tests", not "restored": both repos' own 2012 `npm test` suites are still red
 it. A third repo, `3rd-Eden/jackpot`, is different: its author's own mocha
 suite (`make test`) exits 1 on Node 22 and exits 0 after the patch, in the
 same CI run. Only the test file needed the fix (`process.EventEmitter` at
-`test/jackpot.test.js:20`); the library already loaded. We attempted 14
-repos and list the 11 that did not rise, with the reason, on the same page. Two
-later batches (27 more repos) produced no new risen repo and one regression
-in our `request` shim; their CI runs are linked in EVIDENCE.md.
+`test/jackpot.test.js:20`); the library already loaded. Two more,
+`cloudhead/eyes.js` and `gmalysa/spyglass`, rose the same way after a
+fix to our engine (it used to drop author test scripts that do not use
+`describe`/`it`): the author's `node test/*-test.js` crashed on `util.puts`
+before and runs to the end after. Those two scripts print values and have no
+assertions, and spyglass is derived from eyes.js, so they are weaker evidence
+than jackpot's mocha suite. We attempted 16
+repos and list the 11 that did not rise, with the reason, on the same page.
+Other batches (33 more repos) found two engine bugs, both now fixed
+with specs; their CI runs are linked in EVIDENCE.md.
 
 **Quality gates.** fast-check properties (idempotent, output always parses,
 inert code untouched, each rule fires inside random noise; 1,000 runs each in
