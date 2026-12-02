@@ -54888,6 +54888,7 @@ async function resurrect(files, opts) {
   }
   for (const m of stuck) migrated.delete(m);
   const hasLegacySuite = Object.keys(files).some((f) => /(^|\/)(test|tests|spec)\/.+\.(c?js)$/.test(f) && /\b(describe|it)\(/.test(files[f]));
+  const hasAuthorTests = hasLegacySuite || Object.keys(files).some((f) => /^(test|tests|spec)\/.+\.(c?js)$/.test(f) && !f.startsWith("test/necro/"));
   const deps = await auditDependencies(pkg, opts.registry, {
     migrated,
     stuck,
@@ -54904,7 +54905,7 @@ async function resurrect(files, opts) {
   const scripts = { ...pkg.scripts ?? {} };
   const necroTest = testPaths.length ? `node --test ${testPaths.join(" ")}` : null;
   if (necroTest) {
-    if (hasLegacySuite && scripts.test && !/no test specified/.test(scripts.test)) scripts.test = `${scripts.test} && ${necroTest}`;
+    if (hasAuthorTests && scripts.test && !/no test specified/.test(scripts.test) && !/\b(grunt|bower)\b/.test(scripts.test)) scripts.test = `${scripts.test} && ${necroTest}`;
     else scripts.test = necroTest;
   }
   for (const [k, v] of Object.entries(configs.scripts)) scripts[k] = v;
