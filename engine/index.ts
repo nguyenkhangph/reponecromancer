@@ -88,6 +88,8 @@ export async function resurrect(files: FileMap, opts: ResurrectOptions): Promise
 
   const hasLegacySuite = Object.keys(files).some((f) => /(^|\/)(test|tests|spec)\/.+\.(c?js)$/.test(f) && /\b(describe|it)\(/.test(files[f]));
 
+  // The author's own test command is kept when there is a describe/it suite or any plain test file.
+  const hasAuthorTests = hasLegacySuite || Object.keys(files).some((f) => /^(test|tests|spec)\/.+\.(c?js)$/.test(f) && !f.startsWith("test/necro/"));
   // 3. Transplant: dependency audit + new package.json
   const deps = await auditDependencies(pkg, opts.registry, {
     migrated,
@@ -108,7 +110,7 @@ export async function resurrect(files: FileMap, opts: ResurrectOptions): Promise
   const scripts: Record<string, string> = { ...(pkg.scripts ?? {}) };
   const necroTest = testPaths.length ? `node --test ${testPaths.join(" ")}` : null;
   if (necroTest) {
-    if (hasLegacySuite && scripts.test && !/no test specified/.test(scripts.test)) scripts.test = `${scripts.test} && ${necroTest}`;
+    if (hasAuthorTests && scripts.test && !/no test specified/.test(scripts.test) && !/\b(grunt|bower)\b/.test(scripts.test)) scripts.test = `${scripts.test} && ${necroTest}`;
     else scripts.test = necroTest;
   }
   for (const [k, v] of Object.entries(configs.scripts)) scripts[k] = v;

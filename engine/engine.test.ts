@@ -330,3 +330,48 @@ test("a dead package that the code still require()s is kept, not swapped (jasmin
   assert.equal(pkg.dependencies.coffeescript, undefined);
   assert.equal(r.deps.find((d) => d.name === "coffee-script")!.action.type, "keep");
 });
+
+const authorSuiteReg = () => snapshotRegistry({});
+const authorSuiteRun = async (files: Record<string, string>) => {
+  const r = await resurrect(files, { registry: authorSuiteReg(), today: new Date("2026-11-29") });
+  const out = applyPatches(files, r);
+  return { out, test: JSON.parse(out["package.json"]).scripts.test as string };
+};
+
+test("author suite: plain `node test/*-test.js` + assert is kept and patched", async () => {
+  const { out, test: cmd } = await authorSuiteRun({
+    "package.json": JSON.stringify({ name: "x", scripts: { test: "node test/*-test.js" } }),
+    "lib/a.js": `exports.a = function () { return 1; };\n`,
+    "test/a-test.js": `var util = require('util');\nvar assert = require('assert');\nvar a = require('../lib/a');\nassert.equal(a.a(), 1);\nutil.puts('ok');\n`,
+  });
+  assert.ok(cmd.startsWith("node test/*-test.js && node --test"), cmd);
+  assert.ok(!/util\.puts/.test(out["test/a-test.js"]));
+});
+
+test("author suite: mocha script with no test files is replaced by the generated command", async () => {
+  const { test: cmd } = await authorSuiteRun({
+    "package.json": JSON.stringify({ name: "x", scripts: { test: "mocha test" } }),
+    "lib/a.js": `exports.a = function () { return 1; };\n`,
+  });
+  assert.ok(cmd.startsWith("node --test"), cmd);
+  assert.ok(!cmd.includes("mocha"));
+});
+
+test("author suite: grunt script is replaced even when test files exist", async () => {
+  const { test: cmd } = await authorSuiteRun({
+    "package.json": JSON.stringify({ name: "x", scripts: { test: "grunt test" } }),
+    "lib/a.js": `exports.a = function () { return 1; };\n`,
+    "test/x.js": `require('assert').ok(true);\n`,
+  });
+  assert.ok(cmd.startsWith("node --test"), cmd);
+  assert.ok(!cmd.includes("grunt"));
+});
+
+test("author suite: describe/it suite is still kept", async () => {
+  const { test: cmd } = await authorSuiteRun({
+    "package.json": JSON.stringify({ name: "x", scripts: { test: "mocha test" }, devDependencies: { mocha: "1.0.0" } }),
+    "lib/a.js": `exports.a = function () { return 1; };\n`,
+    "test/a.js": `describe('a', function () { it('works', function () {}); });\n`,
+  });
+  assert.ok(cmd.startsWith("mocha test && node --test"), cmd);
+});
