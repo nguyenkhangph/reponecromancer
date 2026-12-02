@@ -61,3 +61,4 @@
 2026-12-01T16:25:20.206Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
 2026-12-01T16:43:21.598Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
 2026-12-01T17:09:36.826Z | stop-gate | pass | hook event on stdin (Stop), keys: session_id,hook_event_name,cwd | test,test:property
+2026-12-02T20:26:32.728Z | pre-push-gate | pass | hook event on stdin (PreToolUse), keys: session_id,hook_event_name,cwd,tool_name,tool_input | git add -A; git commit --author "Pham Nguyen Khang <pnkhang2703@gmail.com>" -m "Kiro: request.defaults() in request compat shim (bugfix spec)" 2>&1 | Select -Last 3; git push 2>&1; git log -1

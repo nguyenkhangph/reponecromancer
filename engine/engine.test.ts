@@ -137,6 +137,69 @@ test("compat shims keep request (callback) and request-promise (body, rejects no
   }
 });
 
+test("request.defaults() merges defaults into every call, stacks, and leaves plain request unchanged", async () => {
+  const { mkdtempSync, writeFileSync, mkdirSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { createRequire } = await import("node:module");
+  const http = await import("node:http");
+  const { REQUEST_SHIM, REQUEST_PROMISE_SHIM } = await import("./shims");
+  const dir = mkdtempSync(join(tmpdir(), "necro-shim-defaults-"));
+  mkdirSync(join(dir, "necro-compat"));
+  writeFileSync(join(dir, "necro-compat", "request.js"), REQUEST_SHIM);
+  writeFileSync(join(dir, "necro-compat", "request-promise.js"), REQUEST_PROMISE_SHIM);
+  const req = createRequire(join(dir, "x.js"));
+  const request = req("./necro-compat/request.js");
+  const rp = req("./necro-compat/request-promise.js");
+  const server = http.createServer((q, s) => {
+    s.setHeader("content-type", "application/json");
+    s.end(JSON.stringify({ method: q.method, url: q.url, a: q.headers.a, b: q.headers.b }));
+  });
+  await new Promise<void>((res) => server.listen(0, "127.0.0.1", () => res()));
+  const base = `http://127.0.0.1:${(server.address() as any).port}`;
+  const call = (fn: any, ...args: any[]) => new Promise<any>((res, rej) => fn(...args, (e: any, r: any, body: any) => (e ? rej(e) : res({ r, body }))));
+  try {
+    const d = request.defaults({ headers: { a: "1" } });
+    for (const m of ["get", "post", "put", "patch", "head", "delete", "del", "defaults"]) assert.equal(typeof d[m], "function", m);
+    // 1. default header is sent
+    assert.equal(JSON.parse((await call(d.get, base + "/x")).body).a, "1");
+    // 2. per-call headers are added; per-call value wins on conflict
+    const added = JSON.parse((await call(d.get, base + "/x", { headers: { b: "2" } })).body);
+    assert.deepEqual([added.a, added.b], ["1", "2"]);
+    const won = JSON.parse((await call(d.get, base + "/x", { headers: { a: "9" } })).body);
+    assert.equal(won.a, "9");
+    // callable form with an options object, and the method is kept
+    const posted = JSON.parse((await call(d, { uri: base + "/x", method: "POST" })).body);
+    assert.deepEqual([posted.method, posted.a], ["POST", "1"]);
+    // 3. defaults({ json: true }) parses the body
+    const j = await call(request.defaults({ json: true }).get, base + "/x");
+    assert.equal(typeof j.body, "object");
+    assert.equal(j.body.method, "GET");
+    // 4. stacking keeps the first defaults and adds qs; outer overrides inner
+    const stacked = d.defaults({ qs: { x: "1" }, json: true });
+    const s1 = (await call(stacked.get, base + "/x")).body;
+    assert.deepEqual([s1.a, s1.url], ["1", "/x?x=1"]);
+    const over = JSON.parse((await call(d.defaults({ headers: { a: "8" } }).get, base + "/x")).body);
+    assert.equal(over.a, "8");
+    // per-call qs is merged with default qs
+    const q = (await call(stacked.get, base + "/x", { qs: { y: "2" } })).body;
+    assert.equal(q.url, "/x?x=1&y=2");
+    // the defaults object is not mutated and the original request is unaffected
+    const plain = JSON.parse((await call(request, base + "/x")).body);
+    assert.deepEqual([plain.method, plain.a], ["GET", undefined]);
+    // 5. plain request(url, cb) and request.post still work as before
+    const plain2 = await call(request, { uri: base + "/y", json: true });
+    assert.deepEqual([plain2.r.statusCode, plain2.body.url], [200, "/y"]);
+    assert.equal(JSON.parse((await call(request.post, base + "/x")).body).method, "POST");
+    // request-promise has the same gap and the same fix
+    const rpd = rp.defaults({ headers: { a: "1" }, json: true });
+    assert.equal((await rpd.get(base + "/x", { headers: { b: "2" } })).b, "2");
+    assert.equal((await rpd(base + "/x")).a, "1");
+    assert.equal((await rp({ uri: base + "/x", json: true })).a, undefined);
+  } finally {
+    server.close();
+  }
+});
 test("jsonShape reduces nested objects, arrays, null, and primitives", () => {
   assert.deepEqual(jsonShape(null), "null");
   assert.deepEqual(jsonShape("hello"), "string");

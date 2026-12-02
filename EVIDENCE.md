@@ -55,7 +55,8 @@ on every CI run.
   own suite already passed before the patch; in 10 it failed before and after
   (the failures are not the APIs we patch); 2 did not install. One got worse:
   `rgrove/node-elastical` loads before the patch and fails after it, because
-  our `request` compatibility shim has no `request.defaults()`. That is a real
-  engine bug we found this way and have not fixed before the deadline.
+  our `request` compatibility shim has no `request.defaults()`. That was a real
+  engine bug we found this way. It is fixed afterwards in `request-defaults-bugfix`
+  (shim `defaults()` plus tests); that fix has not been re-run on real repos in CI.
   This batch is not merged into `/risen` either; together with batch 2 that
   is 27 more repos tried and 0 more risen.

@@ -67,11 +67,11 @@ engine, lab and specs was drafted with Claude from our planning document, and
 then we moved into Kiro. `docs/KIRO.md` in the repo is the ledger — what Kiro
 wrote, what it did not, and which hooks we have actually seen fire.
 
-- **Spec-driven development.** Eleven specs in `.kiro/specs/`: eight in the
+- **Spec-driven development.** Twelve specs in `.kiro/specs/`: eight in the
   requirements format (`audit-engine`, `migration-plan`, `test-generation`,
   `resurrection-lab-ui`, `first-impression`, `sabotage-proof`,
-  `git-patch-export`, `own-suite-evidence`) and three bugfix specs
-  (`golden-master-bugfix`, `node-eol-bugfix`, `new-eventemitter-bugfix`). The first four hold the
+  `git-patch-export`, `own-suite-evidence`) and four bugfix specs
+  (`golden-master-bugfix`, `node-eol-bugfix`, `new-eventemitter-bugfix`, `request-defaults-bugfix`). The first four hold the
   requirements, the key design decisions (codemods *before* the dependency
   audit; two-pass AST surgery; a `request`→`fetch` shim instead of a
   control-flow rewrite) and the task lists. In Kiro we implemented tasks
