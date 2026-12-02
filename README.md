@@ -117,9 +117,8 @@ Everything Kiro uses lives in [`/.kiro`](.kiro) and is committed on purpose.
 The full ledger — what Kiro wrote, what it did not, and which hooks we have
 actually seen fire — is in [`docs/KIRO.md`](docs/KIRO.md).
 
-- **Specs** (`.kiro/specs/`): `audit-engine`, `migration-plan`,
-  `test-generation`, `resurrection-lab-ui` — EARS `requirements.md`,
-  `design.md`, `tasks.md` — plus the bugfix spec `golden-master-bugfix`.
+- **Specs** (`.kiro/specs/`, 11): eight with EARS `requirements.md`,
+  `design.md`, `tasks.md`; three bugfix specs with `bugfix.md`.
 - **Steering** (`.kiro/steering/`): always-on `product.md`, `tech.md`,
   `structure.md`; `fileMatch` `codemods.md` (engine) and `lab-ui.md` (UI);
   manual `#devpost-writeup`.

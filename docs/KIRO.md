@@ -12,8 +12,8 @@ If a fact below is not backed by a file, a commit or a screenshot, treat it as a
 
 | Surface | Where | Used how |
 |---|---|---|
-| Specs (EARS) | `.kiro/specs/{audit-engine,migration-plan,test-generation,resurrection-lab-ui,first-impression,sabotage-proof,git-patch-export}` | Requirements → design → tasks; Kiro sessions implemented tasks against them (see §3). The last two were written by Kiro on 2026-12-01 and reviewed by us before any code |
-| Bugfix spec | `.kiro/specs/golden-master-bugfix/` | Records a defect from a Kiro task (`bad1027`), its fix (`b1794bb`) and the guard test |
+| Specs (EARS) | `.kiro/specs/{audit-engine,migration-plan,test-generation,resurrection-lab-ui,first-impression,sabotage-proof,git-patch-export,own-suite-evidence}` | Requirements → design → tasks; Kiro sessions implemented tasks against them (see §3). The last three were written by Kiro on 2026-12-01 and reviewed by us before any code |
+| Bugfix specs | `.kiro/specs/{golden-master-bugfix,node-eol-bugfix,new-eventemitter-bugfix}/` | Each records a defect, its fix and the guard test; the first came from a Kiro task (`bad1027` → `b1794bb`), the last from a real repo (`c6438ab`) |
 | Steering | `.kiro/steering/` | Always-on `product`, `tech`, `structure`; `fileMatch` `codemods.md` (engine) and `lab-ui.md` (UI); manual `#devpost-writeup` |
 | Hooks | `.kiro/hooks/` | PostFileSave: engine tests, new-codemod checklist, specimen re-verify. Stop: `Keep specs honest` (agent) and `stop-gate` (command). PreToolUse: `pre-push-gate` on `git push` / `gh pr create` |
 | Custom agents | `.kiro/agents/` | `coroner` (read-only), `surgeon` (writes only `engine/**`, never pushes), `verifier` (runs checks, never writes) |
@@ -106,6 +106,7 @@ The Stop hook appends to `docs/kiro-log.md` from 2026-11-28.
 | 2026-12-01 | Kiro IDE, Default mode, bugfix spec first (`.kiro/specs/new-eventemitter-bugfix/`; at review we told it to skip `necro:verify`, which would have rewritten the generated specimen data from a dev machine) | `new process.EventEmitter()` became `new require('events').EventEmitter()`, which JavaScript parses as `(new require('events')).EventEmitter()` and returns `undefined`; now `new (require('events').EventEmitter)()`. Tests evaluate the output and check `instanceof EventEmitter`, plus idempotency. No specimen or receipt contained the pattern | unknown | `c6438ab` |
 | 2026-12-02 | Kiro IDE, hand edit after CI went red (no agent). Drafted by Claude, applied and committed by us | `c6438ab` changed the engine but not the bundled Kiro Power (`powers/reponecromancer/server/necro.mjs`), so CI's "rebuilt Power must match" gate failed. Rebuilt with `npm run build:power` on Linux, as CI does | 0 | `b674b9b` |
 | 2026-12-02 | Kiro IDE, hand edit after an outside review (no agent). Drafted by Claude, applied and committed by us | Every GitHub link on /judge, and the `resurrect.yml` link on /risen, rendered as `function(){throw Error("Attempted to call REPO_URL() from the server…")}`: server pages imported a string constant from a `"use client"` module and got a client reference instead. The constant now lives in `lib/repo.ts`. EVIDENCE.md and DEVPOST.md updated to 3 risen / 14 tried and 11 specs | 0 | `97a490c` |
+| 2026-12-02 | Kiro IDE, hand edit after an outside review (no agent). Drafted by Claude, applied and committed by us | Spec count corrected: `own-suite-evidence` was asked for as a bugfix spec but Kiro wrote it in the requirements format, so the 11 specs are 8 requirements-format + 3 bugfix. README, DEVPOST, this table and the /judge rows now say so and link all three bugfix specs | 0 | (this commit) |
 
 ## 4. Hooks and when they fired
 
