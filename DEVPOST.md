@@ -50,7 +50,9 @@ it. A third repo, `3rd-Eden/jackpot`, is different: its author's own mocha
 suite (`make test`) exits 1 on Node 22 and exits 0 after the patch, in the
 same CI run. Only the test file needed the fix (`process.EventEmitter` at
 `test/jackpot.test.js:20`); the library already loaded. We attempted 14
-repos and list the 11 that did not rise, with the reason, on the same page.
+repos and list the 11 that did not rise, with the reason, on the same page. Two
+later batches (27 more repos) produced no new risen repo and one regression
+in our `request` shim; their CI runs are linked in EVIDENCE.md.
 
 **Quality gates.** fast-check properties (idempotent, output always parses,
 inert code untouched, each rule fires inside random noise; 1,000 runs each in

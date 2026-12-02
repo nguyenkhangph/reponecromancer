@@ -49,3 +49,13 @@ on every CI run.
   already green on it before the patch). None of the 11 had an original
   test suite that passed, so this batch does not change the headline above
   and is not merged into `/risen`.
+- A third batch on 2026-12-02 (16 repos where the engine keeps the author's
+  test command): [CI run](https://github.com/nguyenkhangph/reponecromancer/actions/runs/46828132731),
+  receipts on the branch `risen/46828132731`. None rose. In 3 the author's
+  own suite already passed before the patch; in 10 it failed before and after
+  (the failures are not the APIs we patch); 2 did not install. One got worse:
+  `rgrove/node-elastical` loads before the patch and fails after it, because
+  our `request` compatibility shim has no `request.defaults()`. That is a real
+  engine bug we found this way and have not fixed before the deadline.
+  This batch is not merged into `/risen` either; together with batch 2 that
+  is 27 more repos tried and 0 more risen.

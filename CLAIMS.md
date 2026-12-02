@@ -16,5 +16,5 @@ PARTIAL row must start its proof with `Missing:`.
 | C8 | "**31/31 mutants killed**" | README.md:69 | TRUE | `npm run check:mutants`; `docs/mutation-runs/2026-11-28.log` |
 | C9 | "1,000 runs per property in CI" | README.md:66 | TRUE | `.github/workflows/ci.yml` sets `NECRO_PBT_RUNS=1000` for `npm run test:property` |
 | C10 | "We attempted 14" | DEVPOST.md:52 | TRUE | 14 receipts in `data/risen/`, 3 risen, 11 listed on `/risen` |
-| C11 | "the first version of the" | DEVPOST.md:63 | TRUE | `docs/KIRO.md` §1 "What Kiro did not write" |
+| C11 | "the first version of the" | DEVPOST.md:65 | TRUE | `docs/KIRO.md` §1 "What Kiro did not write" |
 | C12 | "Generates `node:test` suites" | README.md:27 | PARTIAL | Missing: for websocket.io and chat.io the resurrected tree's own legacy `npm test` (make + 2012 test deps) still fails (jackpot's own suite passes); green means the generated characterization suite. Stated in EVIDENCE.md "Honest limits". |
