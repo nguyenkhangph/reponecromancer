@@ -53767,21 +53767,51 @@ function send(opts, callback) {
   return promise;
 }
 
-function request(uri, options, callback) {
-  var n = normalize(uri, options, callback);
-  return send(n.opts, n.callback);
+function mergeDefaults(defs, opts) {
+  if (!defs) {
+    return opts;
+  }
+  var out = Object.assign({}, defs, opts);
+  ['headers', 'qs'].forEach(function (k) {
+    if (defs[k] || opts[k]) {
+      out[k] = Object.assign({}, defs[k]);
+      Object.keys(opts[k] || {}).forEach(function (key) {
+        if (k === 'headers') {
+          Object.keys(out[k]).forEach(function (d) { if (d.toLowerCase() === key.toLowerCase()) { delete out[k][d]; } });
+        }
+        out[k][key] = opts[k][key];
+      });
+    }
+  });
+  var u = opts.uri || opts.url;
+  if (u) {
+    out.uri = u;
+  }
+  return out;
 }
-
-['get', 'post', 'put', 'patch', 'head', 'delete'].forEach(function (m) {
-  request[m] = function (uri, options, callback) {
+function makeRequest(defs) {
+  function call(uri, options, callback, method) {
     var n = normalize(uri, options, callback);
-    n.opts.method = m;
-    return send(n.opts, n.callback);
+    if (method) {
+      n.opts.method = method;
+    }
+    return send(mergeDefaults(defs, n.opts), n.callback);
+  }
+  function request(uri, options, callback) {
+    return call(uri, options, callback);
+  }
+  ['get', 'post', 'put', 'patch', 'head', 'delete'].forEach(function (m) {
+    request[m] = function (uri, options, callback) {
+      return call(uri, options, callback, m);
+    };
+  });
+  request.del = request.delete;
+  request.defaults = function (more) {
+    return makeRequest(mergeDefaults(defs, Object.assign({}, more)));
   };
-});
-request.del = request.delete;
-
-module.exports = request;
+  return request;
+}
+module.exports = makeRequest();
 `;
 var REQUEST_PROMISE_SHIM_PATH = "necro-compat/request-promise.js";
 var REQUEST_PROMISE_SHIM = `'use strict';
@@ -53799,28 +53829,55 @@ function StatusCodeError(statusCode, body, options, response) {
   return err;
 }
 
-function wrap(method) {
-  return function (uri, options) {
-    var opts = typeof uri === 'object' && uri !== null ? Object.assign({}, uri) : Object.assign({}, options, { uri: uri });
-    if (method) {
-      opts.method = method;
+function mergeDefaults(defs, opts) {
+  if (!defs) {
+    return opts;
+  }
+  var out = Object.assign({}, defs, opts);
+  ['headers', 'qs'].forEach(function (k) {
+    if (defs[k] || opts[k]) {
+      out[k] = Object.assign({}, defs[k]);
+      Object.keys(opts[k] || {}).forEach(function (key) {
+        if (k === 'headers') {
+          Object.keys(out[k]).forEach(function (d) { if (d.toLowerCase() === key.toLowerCase()) { delete out[k][d]; } });
+        }
+        out[k][key] = opts[k][key];
+      });
     }
-    var call = method ? request[method] : request;
-    return call(opts).then(function (res) {
-      var ok = res.statusCode >= 200 && res.statusCode < 300;
-      if (!ok && opts.simple !== false) {
-        throw StatusCodeError(res.statusCode, res.body, opts, res);
-      }
-      return opts.resolveWithFullResponse ? res : res.body;
-    });
-  };
+  });
+  var u = opts.uri || opts.url;
+  if (u) {
+    out.uri = u;
+  }
+  return out;
 }
-
-var rp = wrap(null);
-['get', 'post', 'put', 'patch', 'head', 'delete'].forEach(function (m) { rp[m] = wrap(m); });
-rp.del = rp.delete;
-
-module.exports = rp;
+function makeRp(defs) {
+  function wrap(method) {
+    return function (uri, options) {
+      var opts = typeof uri === 'object' && uri !== null ? Object.assign({}, uri) : Object.assign({}, options, { uri: uri });
+      if (method) {
+        opts.method = method;
+      }
+      opts = mergeDefaults(defs, opts);
+      var call = method ? request[method] : request;
+      return call(opts).then(function (res) {
+        var ok = res.statusCode >= 200 && res.statusCode < 300;
+        if (!ok && opts.simple !== false) {
+          throw StatusCodeError(res.statusCode, res.body, opts, res);
+        }
+        return opts.resolveWithFullResponse ? res : res.body;
+      });
+    };
+  }
+  var rp = wrap(null);
+  ['get', 'post', 'put', 'patch', 'head', 'delete'].forEach(function (m) { rp[m] = wrap(m); });
+  rp.del = rp.delete;
+  rp.defaults = function (more) {
+    return makeRp(mergeDefaults(defs, Object.assign({}, more)));
+  };
+  return rp;
+}
+module.exports = makeRp();
 `;
 
 // engine/codemods.ts
