@@ -564,6 +564,7 @@ export function Lab({ bundle }: { bundle: LabBundle }) {
           <div className={`pulse ${resurrected ? "alive" : "pending"}`}>
             <div className="lbl" title="pulse: 0–100 health score">pulse · after</div>
             <PulseRing value={resurrected ? v.pulseAfter : null} tone={resurrected ? "alive" : "pending"} />
+            {!resurrected ? <div className="lbl">after Resurrect ↓</div> : null}
           </div>
         </div>
       </div>

@@ -8,6 +8,12 @@ import { RULES } from "@/engine/codemods";
 export const metadata = {
   title: "For judges — RepoNecromancer",
   description: "A 60-second path through RepoNecromancer, a live idempotency check, and where every Kiro feature lives in the repo.",
+  openGraph: {
+    title: "For judges — RepoNecromancer",
+    description: "Run all 31 codemods twice, 1,000 times, in your browser. Break one and watch the checks catch it. Every Kiro feature, linked to its file.",
+    siteName: "RepoNecromancer",
+    type: "website",
+  },
 };
 
 const gh = (path: string) => `${REPO_URL}/blob/main/${path}`;

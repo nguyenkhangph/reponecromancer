@@ -14,12 +14,13 @@ on every CI run.
 | ghost-todo-api 16/17 → 17/17 | legacy server dies on `util.puts`; resurrected tree green + lint, golden-master route shapes match | `npm run necro:verify -- ghost-todo-api` | `data/presets/ghost-todo-api.json` |
 | crypt-keeper-cli 0/10 → 10/10 | legacy modules die on `GLOBAL`; resurrected tree green | `npm run necro:verify -- crypt-keeper-cli` | `data/presets/crypt-keeper-cli.json` |
 | bower-zombie-widget install fails → 7/7 | Bower postinstall fails on the corpse; resurrected tree installs, 7/7, lint + build | `npm run necro:verify -- bower-zombie-widget` | `data/presets/bower-zombie-widget.json` |
-| 5 real public repos risen | CI-verified: legacy tree fails, resurrected tree fully green (same generated suite), or the author's own suite fails before and passes after | Actions → *Resurrect real repos* with `LearnBoost/websocket.io DanielBaulig/chat.io 3rd-Eden/jackpot@7da2fbf` | `data/risen/*.json` (each has `ciRunUrl`); `/risen` <br>Re-verified 2026-11-30 after `node-eol-bugfix` (run 46308494087): same results, receipts now recommend `>=22` |
+| 6 real public repos risen | CI-verified: legacy tree fails, resurrected tree fully green (same generated suite), or the author's own suite fails before and passes after | Actions → *Resurrect real repos* with `LearnBoost/websocket.io DanielBaulig/chat.io 3rd-Eden/jackpot@7da2fbf` | `data/risen/*.json` (each has `ciRunUrl`); `/risen` <br>Re-verified 2026-11-30 after `node-eol-bugfix` (run 46308494087): same results, receipts now recommend `>=22` |
 | LearnBoost/websocket.io 2/8 → 8/8 | `process.EventEmitter` removed from Node broke 6 of 8 modules at load | as above | `data/risen/learnboost--websocket.io.json` |
 | DanielBaulig/chat.io 0/1 → 1/1 | `process.EventEmitter` broke the library at load | as above | `data/risen/danielbaulig--chat.io.json` |
 | 3rd-Eden/jackpot: author's suite exits 1 → 0 | the author's own `make test` (mocha) fails on Node 22 before the patch and passes after, same CI run; the fix is `process.EventEmitter` in `test/jackpot.test.js:20`; the generated suite was 1/1 before and after (the library already loaded) | as above ([run 46691958106](https://github.com/nguyenkhangph/reponecromancer/actions/runs/46691958106)) | `data/risen/3rd-eden--jackpot.json` (`legacyOwnTest`, `ownTest.original`) |
 | cloudhead/eyes.js and gmalysa/spyglass: author's test script crashes → runs to the end | the author's `node test/*-test.js` dies on `util.puts` before the patch and runs to the end after, same CI run. Both scripts only print values: no assertions, so this shows they run, not that the output is right. spyglass is a rewrite based on eyes.js with an adapted copy of its test | Actions → *Resurrect real repos* with `cloudhead/eyes.js gmalysa/spyglass` ([run 46970955598](https://github.com/nguyenkhangph/reponecromancer/actions/runs/46970955598)) | `data/risen/cloudhead--eyes.js.json`, `data/risen/gmalysa--spyglass.json` |
-| 16 real repos attempted, 11 did not rise | every attempt keeps its receipt and verdict | `/risen` → "Attempts that did not rise" | `data/risen/*.json` |
+| observing/eventreactor: author's mocha + should suite exits 1 → 0 | `make test` runs mocha with `should` assertions over `tests/*.test.js`. On Node 22 it exits 1 (`process.EventEmitter` on line 1 of `tests/default.test.js`, and in `lib/index.js`); after the patch it exits 0, same CI run. As with jackpot, mocha's own output is not in the stored log, only the exit codes | Actions → *Resurrect real repos* with `observing/eventreactor` ([run 47132609650](https://github.com/nguyenkhangph/reponecromancer/actions/runs/47132609650)) | `data/risen/observing--eventreactor.json` |
+| 24 real repos attempted, 18 did not rise | every attempt keeps its receipt and verdict | `/risen` → "Attempts that did not rise" | `data/risen/*.json` |
 | 6 properties, 1,000 runs each in CI | idempotent, parseable output, inert code untouched (×2), each rule fires inside random noise | `NECRO_PBT_RUNS=1000 npm run test:property` | `engine/codemods.property.test.ts` |
 | 31/31 mutants killed | each rule disabled in turn; its fixture checks must go red (27/27 code-editing rules caught by output assertions alone) | `npm run check:mutants` | `scripts/mutants.ts`, `docs/mutation-runs/2026-11-28.log` |
 | 2 engine bugs found by the new checks | property test P1 (a `var` required twice was only half removed); Hall of the Risen (a dead package swapped while still required) | `git show 3df969e`, `git show 7d1100d` | `engine/engine.test.ts` regression tests |
@@ -82,3 +83,19 @@ on every CI run.
   `ricardobeat/less-less` is the same case (author's `make test` passes after
   the patch, generated suite 39/40 because `lib/less/rhino.js` is
   Rhino-only); `jedp/node-rot13` needs a C++ build that no longer installs.
+- From here on every repo we run is merged into `/risen`, risen or not. From
+  the fourth batch's re-run that adds `koles/ya-csv` and `danthareja/emojify`
+  (described above).
+- A fifth batch on 2026-12-03, chosen for author suites with real assertions
+  that crash on APIs our codemods handle
+  ([run 47132609650](https://github.com/nguyenkhangph/reponecromancer/actions/runs/47132609650)):
+  `observing/eventreactor` rose (above). The other five are on `/risen`:
+  `astro/bitorama`'s tape suite now gets through four test files that used to
+  crash, then dies inside a dependency (`bittorrent-protocol` still uses
+  `process.EventEmitter`, and we do not patch `node_modules`);
+  `evo-cloud/incubator`'s mocha suite passes after the patch, but one generated
+  boot test needs a package path it is never given (16/17 before and after);
+  `erikhazzard/Bragi-Node`'s own mocha suite already passed (52 passing) and
+  our generated suite fails 3 example scripts both times; `alejandro/Houston`
+  still fails to load; `simwood/node-qrcode` needs a native `canvas` build that
+  no longer installs.

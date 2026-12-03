@@ -7,6 +7,12 @@ import { ownSuiteCaveat } from "@/lib/risen-caveats";
 export const metadata = {
   title: "Hall of the Risen — RepoNecromancer",
   description: "Real public GitHub repos resurrected and verified with npm install + tests on Node 22 in GitHub Actions.",
+  openGraph: {
+    title: "Hall of the Risen — RepoNecromancer",
+    description: "Real abandoned repos, pinned to a commit, installed and tested before and after on Node 22 in GitHub Actions. The ones that did not rise are listed too.",
+    siteName: "RepoNecromancer",
+    type: "website",
+  },
 };
 
 export default function RisenPage() {

@@ -205,7 +205,7 @@ export default function Image() {
                 letterSpacing: "0.04em",
               }}
             >
-              16 tried · 5 rose in CI
+              24 tried · 6 rose in CI
             </div>
 
             {/* Pill 3 — violet border */}

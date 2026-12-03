@@ -13,7 +13,7 @@ resurrected tree on Node 22.
 Built for **Kiroween 2026, Resurrection track**, using Kiro specs, steering,
 hooks and MCP (see [`/.kiro`](.kiro) and the "Built with Kiro" section below).
 
-> Live lab: https://www.reponecromancer.fun · For judges: [/judge](https://www.reponecromancer.fun/judge) · Real repos: [/risen](https://www.reponecromancer.fun/risen) · Demo video: [2:57 on YouTube](https://youtu.be/4bpz5FbCkA0)
+> Live lab: https://www.reponecromancer.fun · For judges: [/judge](https://www.reponecromancer.fun/judge) · Real repos: [/risen](https://www.reponecromancer.fun/risen) · Demo video: [2:57 on YouTube](https://youtu.be/4bpz5FbCkA0) · Write-up: [Raising dead Node.js repos with Kiro — and saying exactly how much is proven](https://www.linkedin.com/pulse/raising-dead-nodejs-repos-kiro-saying-exactly-how-much-pham-80p5c) (LinkedIn) · [Post on X](https://x.com/tomdrawneth/status/2127864433976504552)
 
 ---
 
@@ -41,7 +41,7 @@ abandoned public repos — that is what the Hall of the Risen is for.
 
 ### Hall of the Risen (real public repos, verified in GitHub Actions)
 
-5 real public repos risen so far: the legacy tree fails, the resurrected tree
+6 real public repos risen so far: the legacy tree fails, the resurrected tree
 is fully green, both on Node 22 in CI — not a heuristic pulse.
 
 | Repo (pinned) | Legacy tree | Resurrected tree | What killed it |
@@ -51,8 +51,9 @@ is fully green, both on Node 22 in CI — not a heuristic pulse.
 | [`3rd-Eden/jackpot`](https://github.com/3rd-Eden/jackpot/tree/7da2fbf) | author's `make test` (mocha) exits 1 | **exits 0** | `process.EventEmitter` in `test/jackpot.test.js:20`. The library itself already loaded; the author's own suite was what broke |
 | [`cloudhead/eyes.js`](https://github.com/cloudhead/eyes.js/tree/1cfb963) | author's `node test/*-test.js` crashes | **runs to the end** | `util.puts` (removed in Node 12) in `test/eyes-test.js`. That test script prints values and has no assertions, so this proves it runs, not that its output is right |
 | [`gmalysa/spyglass`](https://github.com/gmalysa/spyglass/tree/3ec2dbb) | same | **runs to the end** | same as eyes.js: spyglass is a rewrite based on eyes.js and its test script is an adapted copy, also with no assertions |
+| [`observing/eventreactor`](https://github.com/observing/eventreactor/tree/1609083) | author's `make test` (mocha + should) exits 1 | **exits 0** | `process.EventEmitter` on line 1 of `tests/default.test.js` and in `lib/index.js`. A real assertion suite, like jackpot's |
 
-We tried 16 repos; the 11 that did not rise are listed on
+We tried 24 repos; the 18 that did not rise are listed on
 [/risen](https://www.reponecromancer.fun/risen) with the reason (native
 modules that no longer build, `process.binding('net')`, browser-only code,
 repos that were never dead). One attempt exposed a real engine bug — it

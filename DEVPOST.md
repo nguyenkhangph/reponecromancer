@@ -55,10 +55,12 @@ fix to our engine (it used to drop author test scripts that do not use
 `describe`/`it`): the author's `node test/*-test.js` crashed on `util.puts`
 before and runs to the end after. Those two scripts print values and have no
 assertions, and spyglass is derived from eyes.js, so they are weaker evidence
-than jackpot's mocha suite. We attempted 16
-repos and list the 11 that did not rise, with the reason, on the same page.
-Other batches (33 more repos) found two engine bugs, both now fixed
-with specs; their CI runs are linked in EVIDENCE.md.
+than jackpot's mocha suite. A fifth batch, picked for author suites with real
+assertions, added `observing/eventreactor`: its mocha + should suite exits 1
+on Node 22 and 0 after the patch. We attempted 24 repos and list the 18 that
+did not rise, with the reason, on the same page; since the fourth batch every
+repo we ran is listed there. Earlier batches (33 more repos) found two engine
+bugs, both now fixed with specs; their CI runs are linked in EVIDENCE.md.
 
 **Quality gates.** fast-check properties (idempotent, output always parses,
 inert code untouched, each rule fires inside random noise; 1,000 runs each in
