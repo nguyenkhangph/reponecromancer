@@ -1,6 +1,6 @@
 # ⚰️⚡ RepoNecromancer
 
-[![CI](https://github.com/nguyenkhangph/reponecromancer/actions/workflows/ci.yml/badge.svg)](https://github.com/nguyenkhangph/reponecromancer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-8dff5c.svg)](LICENSE) [![Live lab](https://img.shields.io/badge/live-reponecromancer.fun-a983ff.svg)](https://www.reponecromancer.fun) [![Demo video](https://img.shields.io/badge/demo-2%3A57%20video-e0473f.svg)](https://youtu.be/4bpz5FbCkA0)
+[![CI](https://github.com/nguyenkhangph/reponecromancer/actions/workflows/ci.yml/badge.svg)](https://github.com/nguyenkhangph/reponecromancer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-8dff5c.svg)](LICENSE) [![Live lab](https://img.shields.io/badge/live-reponecromancer.fun-a983ff.svg)](https://www.reponecromancer.fun) [![Demo video](https://img.shields.io/badge/demo-2%3A57%20video-e0473f.svg)](https://youtu.be/MVgP_p6DgCc)
 
 **Raise dead repos — and say exactly how much is proven.**
 
@@ -13,7 +13,7 @@ resurrected tree on Node 22.
 Built for **Kiroween 2026, Resurrection track**, using Kiro specs, steering,
 hooks and MCP (see [`/.kiro`](.kiro) and the "Built with Kiro" section below).
 
-> Live lab: https://www.reponecromancer.fun · For judges: [/judge](https://www.reponecromancer.fun/judge) · Real repos: [/risen](https://www.reponecromancer.fun/risen) · Demo video: [2:57 on YouTube](https://youtu.be/4bpz5FbCkA0) · Write-up: [Raising dead Node.js repos with Kiro — and saying exactly how much is proven](https://www.linkedin.com/pulse/raising-dead-nodejs-repos-kiro-saying-exactly-how-much-pham-80p5c) (LinkedIn) · [Post on X](https://x.com/tomdrawneth/status/2127864433976504552)
+> Live lab: https://www.reponecromancer.fun · For judges: [/judge](https://www.reponecromancer.fun/judge) · Real repos: [/risen](https://www.reponecromancer.fun/risen) · Demo video: [2:57 on YouTube](https://youtu.be/MVgP_p6DgCc) · Write-up: [Raising dead Node.js repos with Kiro — and saying exactly how much is proven](https://www.linkedin.com/pulse/raising-dead-nodejs-repos-kiro-saying-exactly-how-much-pham-80p5c) (LinkedIn) · [Post on X](https://x.com/tomdrawneth/status/2127864433976504552)
 
 ---
 
