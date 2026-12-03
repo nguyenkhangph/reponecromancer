@@ -75,6 +75,7 @@ export type EvidenceLevels = [EvidenceRow, EvidenceRow, EvidenceRow];
 type EvidenceBundle = Pick<LabBundle, "source" | "ciRunUrl"> & {
   ownTest?: { ok: boolean; original?: boolean } | null;
   legacyOwnTest?: { ok: boolean } | null;
+  ownCaveat?: string | null;
 };
 
 /** English defaults — used when no labels are passed (e.g. in tests). */
@@ -146,7 +147,7 @@ export function evidenceLevels(
     if (ownSuiteRose) {
       ownRow = {
         label: labels.ownTestsRow,
-        status: labels.ownRoseToGreen,
+        status: bundle.ownCaveat ? `${labels.ownRoseToGreen} — ${bundle.ownCaveat}` : labels.ownRoseToGreen,
         colour: "green",
         href: ciRunUrl ?? undefined,
       };

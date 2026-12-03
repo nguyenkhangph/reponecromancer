@@ -7,6 +7,7 @@ import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import type { NecropsyReport, VerifyRecord } from "@/engine/types";
 import type { LabBundle } from "@/lib/specimens";
+import { ownSuiteCaveat } from "@/lib/risen-caveats";
 
 export interface RisenRecord {
   id: string;
@@ -110,6 +111,7 @@ export function risenBundle(r: RisenRecord): LabBundle {
     repoUrl: r.htmlUrl,
     ciRunUrl: r.ciRunUrl,
     legacyOwnTest: r.legacyOwnTest ?? null,
+    ownCaveat: ownSuiteCaveat(r.id),
     ownTest: r.ownTest,
     notes: [
       `Real public repository, pinned at ${r.sha.slice(0, 12)}. Installed and tested before/after on Node ${r.node.replace(/^v/, "")} in GitHub Actions — not a heuristic.`,
@@ -118,6 +120,7 @@ export function risenBundle(r: RisenRecord): LabBundle {
           ? [`The resurrected tree ran only the generated \`npm test\` suite (the original test command was replaced): ${r.ownTest.ok ? "passed" : "failed — see the CI log"}.`]
           : [`The resurrected tree's own \`npm test\` (${r.ownTest.command.replace(/^npm test → /, "")}): ${r.ownTest.ok ? "passed" : "failed — see the CI log"}.`]
         : []),
+      ...(ownSuiteCaveat(r.id) ? [`Caveat: the author's own suite goes red → green, but ${ownSuiteCaveat(r.id)} — so this shows it runs on Node 22, not that its output is right.`] : []),
       ...r.notes,
     ],
   };

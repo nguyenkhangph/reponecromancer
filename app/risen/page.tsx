@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Ecg, Footer, TopBar } from "@/components/bits";
 import { REPO_URL } from "@/lib/repo";
 import { attemptVerdict, isRisen, listAttempts, listRisen, risenSummary } from "@/lib/risen";
+import { ownSuiteCaveat } from "@/lib/risen-caveats";
 
 export const metadata = {
   title: "Hall of the Risen — RepoNecromancer",
@@ -94,6 +95,7 @@ export default function RisenPage() {
                             <span style={{ color: "var(--ecto)", fontWeight: 600 }}>
                               own test suite: red → green (author&rsquo;s tests)
                             </span>
+                            {ownSuiteCaveat(r.id) ? <> ({ownSuiteCaveat(r.id)})</> : null}
                           </>
                         );
                       }

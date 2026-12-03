@@ -14,6 +14,8 @@ export interface LabBundle {
   ciRunUrl?: string | null;
   /** Result of running the original `npm test` on the legacy tree (risen only). */
   legacyOwnTest?: { ok: boolean } | null;
+  /** Short caveat shown next to "red → green" when the evidence is weaker than it looks. */
+  ownCaveat?: string | null;
   /** Result of running the repo's own npm test after resurrection (risen only). */
   ownTest?: { command: string; ok: boolean; log?: string; original?: boolean } | null;
   notes?: string[];
